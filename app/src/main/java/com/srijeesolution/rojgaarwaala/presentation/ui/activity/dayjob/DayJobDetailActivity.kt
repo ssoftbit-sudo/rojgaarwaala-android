@@ -291,7 +291,18 @@ class DayJobDetailActivity : AppCompatActivity() {
         } else {
             job.slots.filter { it.left > 0 }.forEach { slot ->
                 if (slot.trade in myTrades) {
-                    actions.addView(button("✓  हाँ, ${slot.label} बनकर आऊँगा", 0) { confirmAccept(job, slot.trade, slot.label) })
+                    actions.addView(button("", 0) { confirmAccept(job, slot.trade, slot.label) }.apply {
+                        // The trade stands out, so with 2-3 kinds of work on one job nobody picks the wrong one.
+                        val label = " ${slot.label} "
+                        text = android.text.SpannableStringBuilder("✓  हाँ, ").apply {
+                            val from = length
+                            append(label)
+                            setSpan(android.text.style.BackgroundColorSpan(0xFF1E1E1E.toInt()), from, length, 0)
+                            setSpan(android.text.style.ForegroundColorSpan(android.graphics.Color.WHITE), from, length, 0)
+                            setSpan(android.text.style.RelativeSizeSpan(1.2f), from, length, 0)
+                            append(" बनकर आऊँगा")
+                        }
+                    })
                 } else {
                     actions.addView(note("${slot.label}: यह जगह लेने के लिए 'काम ढूँढें' में 'बदलें' से इसे अपने काम में जोड़ें।"))
                 }
@@ -1069,10 +1080,22 @@ class DayJobDetailActivity : AppCompatActivity() {
                     }
                 }
                 is DayJobOutcome.Fail -> if (failAsDialog) {
+                    // Refused for an unfilled profile: the button takes them straight there.
+                    val needsProfile = result.message.contains("प्रोफ़ाइल पूरी करें")
                     AlertDialog.Builder(this@DayJobDetailActivity, R.style.Theme_Rojgaarwaala_AlertDialog)
                         .setTitle("यह नहीं हो सका")
                         .setMessage(result.message)
-                        .setPositiveButton("ठीक है", null)
+                        .apply {
+                            if (needsProfile) {
+                                setPositiveButton("प्रोफ़ाइल पूरी करें") { _, _ ->
+                                    startActivity(Intent(this@DayJobDetailActivity, com.srijeesolution.rojgaarwaala.presentation.ui.activity.ProfileActivity::class.java)
+                                        .putExtra(com.srijeesolution.rojgaarwaala.presentation.ui.activity.ProfileFragment.EXTRA_SHOW_WORK_DETAILS, true))
+                                }
+                                setNegativeButton("बाद में", null)
+                            } else {
+                                setPositiveButton("ठीक है", null)
+                            }
+                        }
                         .show()
                     com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.speak(this@DayJobDetailActivity, result.message)
                 } else {

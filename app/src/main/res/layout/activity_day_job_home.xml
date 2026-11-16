@@ -296,10 +296,10 @@
                         android:layout_width="match_parent"
                         android:layout_height="52dp"
                         android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_free_job_map_button"
+                        android:background="@drawable/bg_brand_button"
                         android:gravity="center"
                         android:text="सब काम देखें ›"
-                        android:textColor="@color/brand_color_yellow"
+                        android:textColor="@color/on_brand"
                         android:textSize="18sp"
                         android:textStyle="bold"
                         android:visibility="gone" />
