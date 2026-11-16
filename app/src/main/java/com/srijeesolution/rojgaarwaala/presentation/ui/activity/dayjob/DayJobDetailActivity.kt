@@ -98,6 +98,39 @@ class DayJobDetailActivity : AppCompatActivity() {
         }
     }
 
+    /** A push about any job, or every 20 seconds while a job is moving: fetch it again quietly. */
+    private val changed = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) = quietReload()
+    }
+    private var watching: kotlinx.coroutines.Job? = null
+
+    override fun onStart() {
+        super.onStart()
+        androidx.core.content.ContextCompat.registerReceiver(this, changed,
+            android.content.IntentFilter(DayJobFlash.ACTION_CHANGED), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+        watching = lifecycleScope.launch {
+            while (isActive) {
+                delay(20_000)
+                if (job?.status in setOf("open", "full", "closed", "in_review")) quietReload()
+            }
+        }
+    }
+
+    override fun onStop() {
+        runCatching { unregisterReceiver(changed) }
+        watching?.cancel()
+        super.onStop()
+    }
+
+    private fun quietReload() {
+        val id = intent.getIntExtra(EXTRA_ID, 0)
+        lifecycleScope.launch {
+            val fresh = (repository.show(id) as? DayJobOutcome.Ok)?.data ?: return@launch
+            // Only redraw when something changed, so the screen does not jump.
+            if (fresh != job) render(fresh)
+        }
+    }
+
     private fun tickCountdown() {
         lifecycleScope.launch {
             var tick = 0

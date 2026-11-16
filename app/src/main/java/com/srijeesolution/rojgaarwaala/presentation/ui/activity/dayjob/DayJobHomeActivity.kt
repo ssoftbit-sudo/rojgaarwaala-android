@@ -434,14 +434,24 @@ class DayJobHomeActivity : AppCompatActivity() {
         }
     }
 
+    /** Something moved on a job (accepted, arrived, started, done): show it without a manual refresh. */
+    private val changed = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (meta != null) refresh()
+        }
+    }
+
     override fun onStart() {
         super.onStart()
         androidx.core.content.ContextCompat.registerReceiver(this, newWork,
             android.content.IntentFilter(DayJobFlash.ACTION_NEW_WORK), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+        androidx.core.content.ContextCompat.registerReceiver(this, changed,
+            android.content.IntentFilter(DayJobFlash.ACTION_CHANGED), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
     override fun onStop() {
         runCatching { unregisterReceiver(newWork) }
+        runCatching { unregisterReceiver(changed) }
         super.onStop()
     }
 

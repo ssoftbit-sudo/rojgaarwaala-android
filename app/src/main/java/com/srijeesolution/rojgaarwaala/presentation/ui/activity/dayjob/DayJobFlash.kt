@@ -30,6 +30,8 @@ object DayJobFlash {
 
     /** Sent inside the app when a new-job or team-pick push arrives. */
     const val ACTION_NEW_WORK = "com.srijeesolution.rojgaarwaala.DAY_JOB_NEW_WORK"
+    /** Any 1 Day Job push: open screens fetch again so the next step shows at once. */
+    const val ACTION_CHANGED = "com.srijeesolution.rojgaarwaala.DAY_JOB_CHANGED"
 
     private const val PREFS = "day_job"
     private const val KEY_SEEN = "flash_seen"
