@@ -515,12 +515,12 @@ class DayJobHomeActivity : AppCompatActivity() {
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                 })
                 if (o.bookingIds.isNotEmpty()) addView(rebookButton("कल वाले लेबर बुलाएँ (${o.bookingIds.size})") {
-                    DayJobRebook.edit(this@DayJobHomeActivity, "कल वाले ${o.bookingIds.size} लेबर को किस दिन बुलाएँ?", o.wagePerDay) { date, time, wage ->
+                    DayJobRebook.edit(this@DayJobHomeActivity, "कल वाले ${o.bookingIds.size} लेबर को किस दिन बुलाएँ?", o.wagePerDay, o.startTime) { date, time, wage ->
                         rebookAct { o.bookingIds.map { repository.rebook(it, date, time, wage) }.let { all -> all.firstOrNull { it !is DayJobOutcome.Ok } ?: all.first() } }
                     }
                 })
                 addView(rebookButton("नए लेबर बुलाएँ") {
-                    DayJobRebook.edit(this@DayJobHomeActivity, "नए लेबर किस दिन चाहिए?", o.wagePerDay) { date, time, wage ->
+                    DayJobRebook.edit(this@DayJobHomeActivity, "नए लेबर किस दिन चाहिए?", o.wagePerDay, o.startTime) { date, time, wage ->
                         rebookAct { repository.repost(o.id, date, time, wage) }
                     }
                 })

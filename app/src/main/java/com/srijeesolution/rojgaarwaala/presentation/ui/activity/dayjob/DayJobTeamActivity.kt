@@ -220,6 +220,7 @@ class DayJobTeamActivity : AppCompatActivity() {
 
     private fun askText(title: String, hint: String, type: Int, onOk: (String) -> Unit) {
         val input = EditText(this).apply {
+            DayJobUi.readable(this)
             this.hint = hint
             inputType = type
             setTextColor(ContextCompat.getColor(context, R.color.white))

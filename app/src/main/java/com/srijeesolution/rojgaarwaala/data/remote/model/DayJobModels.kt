@@ -263,6 +263,7 @@ data class DayJobRebookOption(
     @SerializedName("title") val title: String = "",
     @SerializedName("wage_per_day") val wagePerDay: Int? = null,
     @SerializedName("work_date") val workDate: String = "",
+    @SerializedName("start_time") val startTime: String? = null,
     @SerializedName("needed_total") val neededTotal: Int = 0,
     @SerializedName("trades") val trades: List<String> = emptyList(),
     @SerializedName("booking_ids") val bookingIds: List<Int> = emptyList(),

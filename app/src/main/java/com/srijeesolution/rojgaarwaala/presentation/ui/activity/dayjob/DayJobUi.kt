@@ -69,6 +69,13 @@ internal object DayJobUi {
     }
 
 
+    /** Typed text on the dark dialogs: light text, visible hint, big enough to read. */
+    fun readable(input: android.widget.EditText) {
+        input.setTextColor(androidx.core.content.ContextCompat.getColor(input.context, com.srijeesolution.rojgaarwaala.R.color.white))
+        input.setHintTextColor(androidx.core.content.ContextCompat.getColor(input.context, com.srijeesolution.rojgaarwaala.R.color.gray_light_3))
+        input.textSize = 18f
+    }
+
     fun dp(context: Context, value: Int) = (value * context.resources.displayMetrics.density).toInt()
 
     /** Amber when chosen, dark otherwise; same look as the resume builder chips. */

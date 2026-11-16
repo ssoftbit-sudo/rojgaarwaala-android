@@ -722,6 +722,7 @@ class DayJobDetailActivity : AppCompatActivity() {
     /** The supervisor asks the worker for their 4-digit code and types it here. */
     private fun askStartCode(bookingId: Int, name: String) {
         val input = android.widget.EditText(this).apply {
+            DayJobUi.readable(this)
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             filters = arrayOf(android.text.InputFilter.LengthFilter(4))
             hint = "4 अंक का कोड"
@@ -744,6 +745,7 @@ class DayJobDetailActivity : AppCompatActivity() {
     /** Work over: the supervisor types the worker's done code and gives stars. */
     private fun askDoneCode(bookingId: Int, name: String) {
         val input = android.widget.EditText(this).apply {
+            DayJobUi.readable(this)
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             filters = arrayOf(android.text.InputFilter.LengthFilter(4))
             hint = "4 अंक का कोड"
@@ -963,6 +965,7 @@ class DayJobDetailActivity : AppCompatActivity() {
             val hours = choices[i]
             val suggested = (job.hourlyRate * hours).toInt()
             val input = android.widget.EditText(this).apply {
+                DayJobUi.readable(this)
                 inputType = android.text.InputType.TYPE_CLASS_NUMBER
                 setText(suggested.toString())
                 setSelectAllOnFocus(true)
@@ -985,6 +988,7 @@ class DayJobDetailActivity : AppCompatActivity() {
     /** A worker offered OT: yes (amount editable) or no. */
     private fun decideOvertime(b: com.srijeesolution.rojgaarwaala.data.remote.model.DayJobBooking) {
         val input = android.widget.EditText(this).apply {
+            DayJobUi.readable(this)
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             setText((b.otAmount ?: 0).toString())
             // Selected, so typing a new amount replaces the suggestion.
@@ -1022,7 +1026,7 @@ class DayJobDetailActivity : AppCompatActivity() {
     }
 
     private fun editRebook(title: String, wageNow: Int? = job?.wagePerDay, then: (String, String?, Int?) -> Unit) =
-        DayJobRebook.edit(this, title, wageNow, then)
+        DayJobRebook.edit(this, title, wageNow, job?.startTime, then)
 
     /** Runs an action, shows the server's message, and reloads (or opens the new job). */
     /** [failAsDialog]: a refusal the worker must read (e.g. Job Done pending) stays on screen instead of a toast. */
