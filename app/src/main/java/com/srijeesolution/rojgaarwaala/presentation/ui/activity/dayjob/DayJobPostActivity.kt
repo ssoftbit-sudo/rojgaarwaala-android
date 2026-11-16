@@ -180,9 +180,11 @@ class DayJobPostActivity : AppCompatActivity() {
         binding.postDescription.setText(job.description.orEmpty())
         binding.postWage.setText(job.wagePerDay.toString())
         binding.postHours.setSelection((job.hours - 1).coerceIn(0, 11))
-        workDate = LocalDate.now()
-        (binding.postDateChips.getChildAt(0) as? com.google.android.material.chip.Chip)?.isChecked = true
-        startTime = DayJobRebook.startFor(LocalDate.now(), job.startTime)
+        // Today if there is still time to reach the site today, else tomorrow.
+        val today = DayJobRebook.startFor(LocalDate.now(), job.startTime)
+        workDate = if (today != null) LocalDate.now() else LocalDate.now().plusDays(1)
+        (binding.postDateChips.getChildAt(if (today != null) 0 else 1) as? com.google.android.material.chip.Chip)?.isChecked = true
+        startTime = today ?: DayJobRebook.startFor(workDate!!, job.startTime)
         binding.postTime.text = DayJobFormat.whenText(LocalDate.now().toString(), startTime!!).substringAfter(", ")
         lat = job.latitude; lng = job.longitude
         siteName = job.areaName ?: job.location.orEmpty()
