@@ -51,6 +51,15 @@
             <TextView style="@style/ResumeLabel" android:text="मज़दूर किस नंबर पर Call करें *" />
             <EditText android:id="@+id/companyPhone" style="@style/ResumeField" android:inputType="phone" android:maxLength="10" />
 
+            <TextView style="@style/ResumeLabel" android:text="साइट पर किससे बात करें (नाम)" />
+            <EditText android:id="@+id/companyContactName" style="@style/ResumeField" android:hint="जैसे: सुपरवाइज़र राजू" android:textColorHint="@color/search_hint" android:inputType="textPersonName|textCapWords" />
+
+            <TextView style="@style/ResumeLabel" android:text="उनका मोबाइल नंबर" />
+            <EditText android:id="@+id/companyContactPhone" style="@style/ResumeField" android:inputType="phone" android:maxLength="10" />
+
+            <TextView style="@style/ResumeLabel" android:text="GST नंबर (ज़रूरी नहीं)" />
+            <EditText android:id="@+id/companyGst" style="@style/ResumeField" android:hint="जैसे: 22ABCDE1234F1Z5" android:textColorHint="@color/search_hint" android:inputType="textCapCharacters" android:maxLength="15" />
+
             <TextView style="@style/ResumeLabel" android:text="ऑफ़िस / साइट का पता" />
             <TextView
                 android:id="@+id/companyAddress"

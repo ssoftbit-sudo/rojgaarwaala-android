@@ -66,6 +66,9 @@ class DayJobCompanyActivity : AppCompatActivity() {
         binding.companyOwner.setText(company.ownerName.orEmpty())
         binding.companyPhone.setText(company.phone.orEmpty())
         binding.companyAddress.text = company.address.orEmpty()
+        binding.companyContactName.setText(company.contactName.orEmpty())
+        binding.companyContactPhone.setText(company.contactPhone.orEmpty())
+        binding.companyGst.setText(company.gstNumber.orEmpty())
         lat = company.latitude
         lng = company.longitude
         binding.companyDistrict.setSelection(districts.indexOf(company.district).coerceAtLeast(0))
@@ -88,6 +91,9 @@ class DayJobCompanyActivity : AppCompatActivity() {
             ownerName = binding.companyOwner.text.toString().trim().ifBlank { null },
             phone = phone,
             address = binding.companyAddress.text.toString().ifBlank { null },
+            gstNumber = binding.companyGst.text.toString().trim().uppercase().ifBlank { null },
+            contactName = binding.companyContactName.text.toString().trim().ifBlank { null },
+            contactPhone = binding.companyContactPhone.text.toString().filter { it.isDigit() }.ifBlank { null },
             district = district,
             latitude = lat,
             longitude = lng,
