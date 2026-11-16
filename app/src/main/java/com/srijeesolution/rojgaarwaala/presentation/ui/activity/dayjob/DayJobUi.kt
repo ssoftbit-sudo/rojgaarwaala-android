@@ -76,6 +76,32 @@ internal object DayJobUi {
         input.textSize = 18f
     }
 
+    /** Large phone photos are cut down to about 1280 px so the upload stays small. */
+    fun shrinkPhoto(context: Context, uri: android.net.Uri): java.io.File? = runCatching {
+        val contentResolver = context.contentResolver
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 1280) sample *= 2
+        val bitmap = contentResolver.openInputStream(uri)?.use {
+            android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
+        } ?: return null
+        // Camera photos are often stored sideways with a note saying how to turn them.
+        val turn = contentResolver.openInputStream(uri)?.use {
+            when (android.media.ExifInterface(it).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1)) {
+                android.media.ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                android.media.ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                android.media.ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
+            }
+        } ?: 0f
+        val upright = if (turn == 0f) bitmap
+        else android.graphics.Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, android.graphics.Matrix().apply { postRotate(turn) }, true)
+        java.io.File(context.cacheDir, "day_job_${System.nanoTime()}.jpg").also { out ->
+            out.outputStream().use { upright.compress(android.graphics.Bitmap.CompressFormat.JPEG, 82, it) }
+        }
+    }.getOrNull()
+
     fun dp(context: Context, value: Int) = (value * context.resources.displayMetrics.density).toInt()
 
     /** Amber when chosen, dark otherwise; same look as the resume builder chips. */

@@ -75,12 +75,14 @@ class ProfileFragment : Fragment() {
     private var workPhotoLabel: android.widget.TextView? = null
     private val workPhotoLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri == null) return@registerForActivityResult
-        val file = File(requireContext().cacheDir, "worker_photo.jpg")
-        runCatching {
-            requireContext().contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { input.copyTo(it) } }
-            workPhoto = file
-            workPhotoLabel?.text = "✓ फ़ोटो चुनी गई"
+        // Phone photos run to several MB; cut down they upload in a moment.
+        val file = com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob.DayJobUi.shrinkPhoto(requireContext(), uri)
+        if (file == null) {
+            Toast.makeText(requireContext(), "यह फ़ोटो नहीं खुली। दूसरी फ़ोटो चुनें।", Toast.LENGTH_SHORT).show()
+            return@registerForActivityResult
         }
+        workPhoto = file
+        workPhotoLabel?.text = "✓ फ़ोटो चुनी गई। अब नीचे सेव करें दबाएँ।"
     }
 
     /** 1 Day Job details, for people who work through it. The address is the one on this page. */
@@ -162,11 +164,16 @@ class ProfileFragment : Fragment() {
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setPadding(0, dp(14), 0, dp(14))
             setBackgroundResource(R.drawable.bg_day_job_green_button)
-            setOnClickListener {
+            setOnClickListener { button ->
+                if (!button.isEnabled) return@setOnClickListener
+                button.isEnabled = false
+                text = "सेव हो रहा है…"
                 viewLifecycleOwner.lifecycleScope.launch {
                     val result = dayJobRepository.saveWorkerProfile(age.text.toString().trim(), experience.text.toString().trim(),
                         address.text.toString().trim(), emergency.text.toString().trim(), workPhoto)
                     val failed = result as? com.srijeesolution.rojgaarwaala.data.repository.DayJobOutcome.Fail
+                    button.isEnabled = true
+                    text = "सेव करें"
                     Toast.makeText(context, failed?.message ?: "जानकारी सेव हो गई", Toast.LENGTH_SHORT).show()
                     if (failed == null && only) requireActivity().finish()
                 }
