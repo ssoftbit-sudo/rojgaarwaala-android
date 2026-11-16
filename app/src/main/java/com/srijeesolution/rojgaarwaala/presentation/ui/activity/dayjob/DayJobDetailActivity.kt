@@ -400,13 +400,8 @@ class DayJobDetailActivity : AppCompatActivity() {
         val sharingHere = com.srijeesolution.rojgaarwaala.utils.DayJobTrackingService.activeBooking(this) == booking.id
         when {
             booking.arrived -> actions.addView(note("✓ आप काम की जगह पहुँच गए।", R.color.day_job_green))
-            sharingHere -> {
-                actions.addView(note("● कंपनी आपको नक्शे पर देख रही है। पहुँचते ही अपने-आप बंद हो जाएगा।", R.color.day_job_green))
-                actions.addView(button("⏹  लोकेशन भेजना रोकें", 1) {
-                    com.srijeesolution.rojgaarwaala.utils.DayJobTrackingService.stop(this)
-                    binding.root.postDelayed({ load() }, 800)
-                })
-            }
+            // Once on the way the company keeps seeing them until they arrive; no stop button.
+            sharingHere -> actions.addView(note("● कंपनी आपको नक्शे पर देख रही है। पहुँचते ही अपने-आप बंद हो जाएगा।", R.color.day_job_green))
             booking.canShareLocation -> actions.addView(button("🛵  घर से निकल पड़ा", 0) { askToShare(booking.id, job.id) })
         }
         actions.addView(button("📞  कंपनी को Call करें", 2) { DayJobUi.call(this, job.company.phone) })

@@ -144,15 +144,12 @@ class DayJobTrackingService : Service() {
         }
         val open = PendingIntent.getActivity(this, 1, DayJobDetailActivity.intent(this, jobId),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val stop = PendingIntent.getService(this, 2, Intent(this, DayJobTrackingService::class.java).setAction(ACTION_STOP),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle("कंपनी आपकी लोकेशन देख रही है")
             .setContentText("काम की जगह पहुँचते ही अपने-आप बंद हो जाएगा।")
             .setOngoing(true)
             .setContentIntent(open)
-            .addAction(0, "रोकें", stop)
             .build()
     }
 }
