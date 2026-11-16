@@ -19,6 +19,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.srijeesolution.rojgaarwaala.R
+import com.srijeesolution.rojgaarwaala.data.remote.model.DayJob
 import com.srijeesolution.rojgaarwaala.data.remote.model.DayJobTrade
 import com.srijeesolution.rojgaarwaala.data.repository.DayJobDraft
 import com.srijeesolution.rojgaarwaala.data.repository.DayJobOutcome
@@ -51,6 +52,11 @@ class DayJobPostActivity : AppCompatActivity() {
     private val photos = mutableListOf<File>()
     private var district: String? = null
     private var hintFor: String? = null
+    /** Opened from a finished job: its form comes filled in. */
+    private var fromJob: DayJob? = null
+    private val callBack get() = intent.getBooleanExtra(EXTRA_CALL_BACK, false)
+    /** "कल वाले लेबर": the people to call back, ticked by default; untick to leave someone out. */
+    private val callBackIds = linkedSetOf<Int>()
 
     private val pickSite = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val data = result.data ?: return@registerForActivityResult
@@ -162,7 +168,59 @@ class DayJobPostActivity : AppCompatActivity() {
                 }
                 is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobPostActivity, result.message)
             }
+            val from = intent.getIntExtra(EXTRA_FROM_JOB, 0)
+            if (from > 0) (repository.show(from) as? DayJobOutcome.Ok)?.data?.let { fillFrom(it) }
         }
+    }
+
+    /** Everything of the old job, for today; the company changes only what is different. */
+    private fun fillFrom(job: DayJob) {
+        fromJob = job
+        binding.postTitle.setText(job.title)
+        binding.postDescription.setText(job.description.orEmpty())
+        binding.postWage.setText(job.wagePerDay.toString())
+        binding.postHours.setSelection((job.hours - 1).coerceIn(0, 11))
+        workDate = LocalDate.now()
+        (binding.postDateChips.getChildAt(0) as? com.google.android.material.chip.Chip)?.isChecked = true
+        startTime = DayJobRebook.startFor(LocalDate.now(), job.startTime)
+        binding.postTime.text = DayJobFormat.whenText(LocalDate.now().toString(), startTime!!).substringAfter(", ")
+        lat = job.latitude; lng = job.longitude
+        siteName = job.areaName ?: job.location.orEmpty()
+        binding.postSite.text = siteName.ifBlank { "नक्शे पर लगा दी" }
+        val form = binding.postPhotos.parent as LinearLayout
+        if (job.photos.isNotEmpty()) form.addView(TextView(this).apply {
+            text = "पिछले काम की ${job.photos.size} फ़ोटो साथ रहेंगी। नई फ़ोटो जोड़ेंगे तो उनकी जगह नई लगेंगी।"
+            textSize = 13f
+            setTextColor(ContextCompat.getColor(context, R.color.search_hint))
+        }, form.indexOfChild(binding.postPhotos) + 1)
+        if (!callBack) {
+            counts.clear()
+            job.slots.forEach { counts[it.trade] = it.needed }
+            renderSlots()
+            return
+        }
+        // Calling the same people back: their seats come from them, not from the counter.
+        val only = intent.getIntExtra(EXTRA_ONLY_BOOKING, 0)
+        val people = job.bookings.orEmpty().filter { it.canRebook && (only == 0 || it.id == only) }
+        callBackIds.clear()
+        callBackIds.addAll(people.map { it.id })
+        val box = binding.postSlots
+        box.removeAllViews()
+        box.addView(TextView(this).apply {
+            text = "किसे बुलाना है? जिसे नहीं बुलाना, उसका ✓ हटा दें।"
+            setTextColor(ContextCompat.getColor(context, R.color.white))
+        })
+        people.forEach { b ->
+            box.addView(android.widget.CheckBox(this).apply {
+                text = "${b.name ?: "मज़दूर"} · ${b.tradeLabel ?: b.trade.orEmpty()}"
+                textSize = 17f
+                isChecked = true
+                setTextColor(ContextCompat.getColor(context, R.color.white))
+                buttonTintList = android.content.res.ColorStateList.valueOf(ContextCompat.getColor(context, R.color.brand_color_yellow))
+                setOnCheckedChangeListener { _, on -> if (on) callBackIds.add(b.id) else callBackIds.remove(b.id) }
+            })
+        }
+        binding.postSubmit.text = "कल वाले लेबर बुलाएँ"
     }
 
     private fun addMicButton() {
@@ -367,7 +425,9 @@ class DayJobPostActivity : AppCompatActivity() {
     private fun draft(): DayJobDraft? {
         val title = binding.postTitle.text.toString().trim()
         val wage = binding.postWage.text.toString().toIntOrNull()
-        val slots = counts.filterValues { it > 0 }
+        val slots = if (callBack) fromJob?.bookings.orEmpty().filter { it.id in callBackIds }
+            .groupingBy { it.trade.orEmpty() }.eachCount()
+        else counts.filterValues { it > 0 }
         val errors = DayJobFormat.postErrors(title, slots, wage, workDate != null, startTime != null, lat != null)
         if (errors.isNotEmpty()) {
             AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
@@ -389,11 +449,21 @@ class DayJobPostActivity : AppCompatActivity() {
             longitude = lng!!,
             description = binding.postDescription.text.toString().trim(),
             photos = photos.toList(),
+            repostedFromId = fromJob?.id,
         )
     }
 
     private fun preview() {
         val draft = draft() ?: return
+        if (callBack) {
+            AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
+                .setTitle("${callBackIds.size} लेबर को बुलाएँ?")
+                .setMessage("${draft.title}\n${DayJobFormat.wageText(draft.wagePerDay)} · ${DayJobFormat.whenText(draft.workDate, draft.startTime)}\n\nहर लेबर को 1 घंटे तक यह काम सिर्फ़ उसके लिए दिखेगा।")
+                .setPositiveButton("बुलाएँ") { _, _ -> callBackAll(draft) }
+                .setNegativeButton("बदलें", null)
+                .show()
+            return
+        }
         val who = draft.slots.entries.joinToString(", ") { (key, n) -> "$n ${trades.firstOrNull { it.key == key }?.label ?: key}" }
         val summary = listOf(
             draft.title,
@@ -409,6 +479,27 @@ class DayJobPostActivity : AppCompatActivity() {
             .setPositiveButton("काम डालें") { _, _ -> publish(draft) }
             .setNegativeButton("बदलें", null)
             .show()
+    }
+
+    private fun callBackAll(draft: DayJobDraft) {
+        binding.postSubmit.isEnabled = false
+        binding.postSubmit.text = "भेज रहे हैं…"
+        lifecycleScope.launch {
+            val results = callBackIds.toList().map {
+                repository.rebook(it, draft.workDate, draft.startTime, draft.wagePerDay, draft.title, draft.description, draft.hours)
+            }
+            binding.postSubmit.isEnabled = true
+            binding.postSubmit.text = "कल वाले लेबर बुलाएँ"
+            val failed = results.firstOrNull { it is DayJobOutcome.Fail } as? DayJobOutcome.Fail
+            if (failed != null) {
+                DayJobUi.toast(this@DayJobPostActivity, failed.message)
+                if (results.none { it is DayJobOutcome.Ok }) return@launch
+            } else {
+                DayJobUi.toast(this@DayJobPostActivity, "${results.size} लेबर को ख़बर भेजी। 1 घंटे तक काम उन्हीं के लिए है।")
+            }
+            setResult(RESULT_OK)
+            finish()
+        }
     }
 
     private fun publish(draft: DayJobDraft) {
@@ -428,5 +519,16 @@ class DayJobPostActivity : AppCompatActivity() {
                 is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobPostActivity, result.message)
             }
         }
+    }
+
+    companion object {
+        private const val EXTRA_FROM_JOB = "from_job"
+        private const val EXTRA_CALL_BACK = "call_back"
+        private const val EXTRA_ONLY_BOOKING = "only_booking"
+
+        /** The form filled from [jobId]: for new people, or to call back its workers ([onlyBooking] = just one). */
+        fun again(context: android.content.Context, jobId: Int, callBack: Boolean, onlyBooking: Int = 0) =
+            Intent(context, DayJobPostActivity::class.java)
+                .putExtra(EXTRA_FROM_JOB, jobId).putExtra(EXTRA_CALL_BACK, callBack).putExtra(EXTRA_ONLY_BOOKING, onlyBooking)
     }
 }

@@ -525,14 +525,10 @@ class DayJobHomeActivity : AppCompatActivity() {
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                 })
                 if (o.bookingIds.isNotEmpty()) addView(rebookButton("कल वाले लेबर बुलाएँ (${o.bookingIds.size})") {
-                    DayJobRebook.edit(this@DayJobHomeActivity, "कल वाले ${o.bookingIds.size} लेबर को किस दिन बुलाएँ?", o.wagePerDay, o.startTime) { date, time, wage ->
-                        rebookAct { o.bookingIds.map { repository.rebook(it, date, time, wage) }.let { all -> all.firstOrNull { it !is DayJobOutcome.Ok } ?: all.first() } }
-                    }
+                    returnRefresh.launch(DayJobPostActivity.again(this@DayJobHomeActivity, o.id, callBack = true))
                 })
                 addView(rebookButton("नए लेबर बुलाएँ") {
-                    DayJobRebook.edit(this@DayJobHomeActivity, "नए लेबर किस दिन चाहिए?", o.wagePerDay, o.startTime) { date, time, wage ->
-                        rebookAct { repository.repost(o.id, date, time, wage) }
-                    }
+                    returnRefresh.launch(DayJobPostActivity.again(this@DayJobHomeActivity, o.id, callBack = false))
                 })
             })
         }
@@ -548,18 +544,6 @@ class DayJobHomeActivity : AppCompatActivity() {
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, DayJobUi.dp(context, 48))
             .apply { topMargin = DayJobUi.dp(context, 8) }
         setOnClickListener { onClick() }
-    }
-
-    private fun rebookAct(block: suspend () -> DayJobOutcome<DayJob?>) {
-        lifecycleScope.launch {
-            when (val result = block()) {
-                is DayJobOutcome.Ok -> {
-                    DayJobUi.toast(this@DayJobHomeActivity, result.message)
-                    result.data?.let { openJob(it) } ?: loadCompanyJobs()
-                }
-                is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobHomeActivity, result.message)
-            }
-        }
     }
 
     private fun setupMap() {

@@ -108,6 +108,7 @@ class DayJobDetailActivity : AppCompatActivity() {
         super.onStart()
         androidx.core.content.ContextCompat.registerReceiver(this, changed,
             android.content.IntentFilter(DayJobFlash.ACTION_CHANGED), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+        if (job != null) quietReload()
         watching = lifecycleScope.launch {
             while (isActive) {
                 delay(20_000)
@@ -1036,25 +1037,18 @@ class DayJobDetailActivity : AppCompatActivity() {
             .show()
     }
 
-    /** Same worker, a new date; the job is theirs for an hour. */
-    private fun askRebook(bookingId: Int, name: String) {
-        editRebook("$name को किस दिन बुलाएँ?") { date, time, wage -> act { repository.rebook(bookingId, date, time, wage) } }
+    /** Same worker, a new date; the form comes filled in to change what is different. */
+    private fun askRebook(bookingId: Int, @Suppress("UNUSED_PARAMETER") name: String) {
+        job?.let { startActivity(DayJobPostActivity.again(this, it.id, callBack = true, onlyBooking = bookingId)) }
     }
 
-    private fun askRebookAll(bookings: List<com.srijeesolution.rojgaarwaala.data.remote.model.DayJobBooking>) {
-        editRebook("कल वाले ${bookings.size} लेबर को किस दिन बुलाएँ?") { date, time, wage ->
-            act { bookings.map { repository.rebook(it.id, date, time, wage) }.let { all -> all.firstOrNull { it !is DayJobOutcome.Ok } ?: all.first() } }
-        }
+    private fun askRebookAll(@Suppress("UNUSED_PARAMETER") bookings: List<com.srijeesolution.rojgaarwaala.data.remote.model.DayJobBooking>) {
+        job?.let { startActivity(DayJobPostActivity.again(this, it.id, callBack = true)) }
     }
 
     private fun askRepost(job: DayJob) {
-        editRebook("किस तारीख़ के लिए दोबारा डालें?", job.wagePerDay) { date, time, wage ->
-            act { repository.repost(job.id, date, time, wage) }
-        }
+        startActivity(DayJobPostActivity.again(this, job.id, callBack = false))
     }
-
-    private fun editRebook(title: String, wageNow: Int? = job?.wagePerDay, then: (String, String?, Int?) -> Unit) =
-        DayJobRebook.edit(this, title, wageNow, job?.startTime, then)
 
     /** Runs an action, shows the server's message, and reloads (or opens the new job). */
     /** [failAsDialog]: a refusal the worker must read (e.g. Job Done pending) stays on screen instead of a toast. */

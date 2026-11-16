@@ -46,6 +46,8 @@ data class DayJobDraft(
     val longitude: Double,
     val description: String,
     val photos: List<File>,
+    /** Posting the edited form of this older job; its photos stay unless new ones are added. */
+    val repostedFromId: Int? = null,
 )
 
 @Singleton
@@ -159,8 +161,9 @@ class DayJobRepository @Inject constructor() {
     suspend fun companyCancel(bookingId: Int, reason: String): DayJobOutcome<Any?> =
         call { api.companyCancel(bookingId, com.srijeesolution.rojgaarwaala.data.remote.model.DayJobCompanyCancelRequest(reason)) }
 
-    suspend fun rebook(bookingId: Int, workDate: String, startTime: String? = null, wage: Int? = null): DayJobOutcome<DayJob?> =
-        call { api.rebook(bookingId, DayJobRepostRequest(workDate, startTime, wage)) }.mapData { it.job }
+    suspend fun rebook(bookingId: Int, workDate: String, startTime: String? = null, wage: Int? = null,
+                       title: String? = null, description: String? = null, hours: Int? = null): DayJobOutcome<DayJob?> =
+        call { api.rebook(bookingId, DayJobRepostRequest(workDate, startTime, wage, title, description, hours)) }.mapData { it.job }
 
     suspend fun cancelJob(id: Int): DayJobOutcome<DayJob?> = call { api.cancel(id) }.mapData { it.job }
 
@@ -229,6 +232,7 @@ class DayJobRepository @Inject constructor() {
         put("latitude", draft.latitude)
         put("longitude", draft.longitude)
         if (draft.description.isNotBlank()) put("description", draft.description)
+        draft.repostedFromId?.let { put("reposted_from_id", it) }
         draft.slots.entries.forEachIndexed { i, (trade, count) ->
             put("slots[$i][trade]", trade)
             put("slots[$i][count]", count)

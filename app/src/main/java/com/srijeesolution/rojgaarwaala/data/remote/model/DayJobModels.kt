@@ -336,6 +336,9 @@ data class DayJobRepostRequest(
     @SerializedName("work_date") val workDate: String,
     @SerializedName("start_time") val startTime: String?,
     @SerializedName("wage_per_day") val wagePerDay: Int?,
+    @SerializedName("title") val title: String? = null,
+    @SerializedName("description") val description: String? = null,
+    @SerializedName("hours") val hours: Int? = null,
 )
 
 data class DayJobWageHint(
