@@ -6,6 +6,7 @@ import com.srijeesolution.rojgaarwaala.data.remote.model.DayJobCompany
 import com.srijeesolution.rojgaarwaala.data.remote.model.DayJobCompanyRequest
 import com.srijeesolution.rojgaarwaala.data.remote.model.DayJobEnvelope
 import com.srijeesolution.rojgaarwaala.data.remote.model.DayJobListData
+import com.srijeesolution.rojgaarwaala.data.remote.model.DayJobRebookOption
 import com.srijeesolution.rojgaarwaala.data.remote.model.DayJobMeta
 import com.srijeesolution.rojgaarwaala.data.remote.model.DayJobRepostRequest
 import com.srijeesolution.rojgaarwaala.data.remote.model.DayJobWorker
@@ -116,8 +117,11 @@ class DayJobRepository @Inject constructor() {
     suspend fun nearby(latitude: Double?, longitude: Double?): DayJobOutcome<DayJobListData> =
         call { api.nearby(latitude, longitude) }
 
-    suspend fun mine(history: Boolean): DayJobOutcome<List<DayJob>> =
-        call { api.mine(if (history) "history" else "active") }.mapData { it.jobs }
+    suspend fun mine(): DayJobOutcome<List<DayJob>> =
+        call { api.mine() }.mapData { it.jobs }
+
+    suspend fun rebookOptions(): DayJobOutcome<List<DayJobRebookOption>> =
+        call { api.rebookOptions() }.mapData { it.jobs }
 
     suspend fun myBookings(): DayJobOutcome<List<DayJob>> = call { api.myBookings() }.mapData { it.jobs }
 

@@ -9,6 +9,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import android.widget.LinearLayout
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -55,7 +56,6 @@ class DayJobHomeActivity : AppCompatActivity() {
     private lateinit var binding: ActivityDayJobHomeBinding
     private var mode = MODE_WORK
     private var meta: DayJobMeta? = null
-    private var historyTab = false
     private var map: GoogleMap? = null
     private var pendingMapJobs: List<DayJob> = emptyList()
     private var center: LatLng? = null
@@ -152,8 +152,6 @@ class DayJobHomeActivity : AppCompatActivity() {
         binding.dayJobRegisterCompany.setOnClickListener { openCompanyForm() }
         binding.dayJobCompanyEdit.setOnClickListener { openCompanyForm() }
         binding.dayJobAddJob.setOnClickListener { returnRefresh.launch(Intent(this, DayJobPostActivity::class.java)) }
-        binding.dayJobTabActive.setOnClickListener { historyTab = false; styleTabs(); loadCompanyJobs() }
-        binding.dayJobTabHistory.setOnClickListener { historyTab = true; styleTabs(); loadCompanyJobs() }
 
         setupMap()
         setMode(mode)
@@ -172,7 +170,6 @@ class DayJobHomeActivity : AppCompatActivity() {
         styleToggle(binding.dayJobModeHire, !work)
         binding.dayJobWorkerPanel.visibility = if (work) View.VISIBLE else View.GONE
         binding.dayJobCompanyPanel.visibility = if (work) View.GONE else View.VISIBLE
-        styleTabs()
         if (meta == null) loadMeta() else render()
         // First visit to each side: how it works, end to end.
         if (tutorial?.isShowing != true) tutorial = DayJobTutorial.showOnce(this, forCompany = !work) ?: tutorial
@@ -183,11 +180,6 @@ class DayJobHomeActivity : AppCompatActivity() {
     private fun styleToggle(view: android.widget.TextView, on: Boolean) {
         view.setBackgroundResource(if (on) R.drawable.bg_day_job_toggle_on else android.R.color.transparent)
         view.setTextColor(ContextCompat.getColor(this, if (on) R.color.on_brand else R.color.search_hint))
-    }
-
-    private fun styleTabs() {
-        styleToggle(binding.dayJobTabActive, !historyTab)
-        styleToggle(binding.dayJobTabHistory, historyTab)
     }
 
     private fun refresh() {
@@ -491,11 +483,68 @@ class DayJobHomeActivity : AppCompatActivity() {
 
     private fun loadCompanyJobs() {
         lifecycleScope.launch {
-            when (val result = repository.mine(historyTab)) {
+            when (val result = repository.mine()) {
                 is DayJobOutcome.Ok -> {
                     companyAdapter.submit(result.data)
                     binding.dayJobCompanyEmpty.visibility = if (result.data.isEmpty()) View.VISIBLE else View.GONE
-                    binding.dayJobCompanyEmpty.text = if (historyTab) "पूरे और रद्द हुए काम यहाँ दिखेंगे।" else "अभी कोई काम नहीं। मज़दूर चाहिए तो '+ काम डालें' दबाएँ।"
+                    binding.dayJobCompanyEmpty.text = "अभी कोई काम नहीं। मज़दूर चाहिए तो '+ काम डालें' दबाएँ।"
+                }
+                is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobHomeActivity, result.message)
+            }
+            showRebookBox((repository.rebookOptions() as? DayJobOutcome.Ok)?.data.orEmpty())
+        }
+    }
+
+    /** Finished work does not stay on screen; only the two call-back buttons do. */
+    private fun showRebookBox(options: List<com.srijeesolution.rojgaarwaala.data.remote.model.DayJobRebookOption>) {
+        val box = binding.dayJobRebookBox
+        box.removeAllViews()
+        box.visibility = if (options.isEmpty()) View.GONE else View.VISIBLE
+        options.forEach { o ->
+            box.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setBackgroundResource(R.drawable.bg_day_job_toggle)
+                val pad = DayJobUi.dp(context, 12)
+                setPadding(pad, pad, pad, pad)
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                    .apply { bottomMargin = DayJobUi.dp(context, 8) }
+                addView(android.widget.TextView(context).apply {
+                    text = "🔁 काम दोबारा करवाना है?\n${o.title} · ${o.trades.joinToString(", ")}"
+                    textSize = 16f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                })
+                if (o.bookingIds.isNotEmpty()) addView(rebookButton("कल वाले लेबर बुलाएँ (${o.bookingIds.size})") {
+                    DayJobRebook.edit(this@DayJobHomeActivity, "कल वाले ${o.bookingIds.size} लेबर को किस दिन बुलाएँ?", o.wagePerDay) { date, time, wage ->
+                        rebookAct { o.bookingIds.map { repository.rebook(it, date, time, wage) }.let { all -> all.firstOrNull { it !is DayJobOutcome.Ok } ?: all.first() } }
+                    }
+                })
+                addView(rebookButton("नए लेबर बुलाएँ") {
+                    DayJobRebook.edit(this@DayJobHomeActivity, "नए लेबर किस दिन चाहिए?", o.wagePerDay) { date, time, wage ->
+                        rebookAct { repository.repost(o.id, date, time, wage) }
+                    }
+                })
+            })
+        }
+    }
+
+    private fun rebookButton(label: String, onClick: () -> Unit) = android.widget.TextView(this).apply {
+        text = label
+        gravity = android.view.Gravity.CENTER
+        textSize = 16f
+        setTypeface(typeface, android.graphics.Typeface.BOLD)
+        setTextColor(ContextCompat.getColor(context, R.color.on_brand))
+        setBackgroundResource(R.drawable.bg_brand_button)
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, DayJobUi.dp(context, 48))
+            .apply { topMargin = DayJobUi.dp(context, 8) }
+        setOnClickListener { onClick() }
+    }
+
+    private fun rebookAct(block: suspend () -> DayJobOutcome<DayJob?>) {
+        lifecycleScope.launch {
+            when (val result = block()) {
+                is DayJobOutcome.Ok -> {
+                    DayJobUi.toast(this@DayJobHomeActivity, result.message)
+                    result.data?.let { openJob(it) } ?: loadCompanyJobs()
                 }
                 is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobHomeActivity, result.message)
             }

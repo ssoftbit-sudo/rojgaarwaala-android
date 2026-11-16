@@ -257,6 +257,18 @@ data class DayJobListData(
     @SerializedName("latitude") val latitude: Double? = null,
     @SerializedName("longitude") val longitude: Double? = null,
 )
+/** Finished work the company can call back: only what the two buttons need. */
+data class DayJobRebookOption(
+    @SerializedName("id") val id: Int,
+    @SerializedName("title") val title: String = "",
+    @SerializedName("wage_per_day") val wagePerDay: Int? = null,
+    @SerializedName("work_date") val workDate: String = "",
+    @SerializedName("needed_total") val neededTotal: Int = 0,
+    @SerializedName("trades") val trades: List<String> = emptyList(),
+    @SerializedName("booking_ids") val bookingIds: List<Int> = emptyList(),
+)
+data class DayJobRebookData(@SerializedName("jobs") val jobs: List<DayJobRebookOption> = emptyList())
+
 data class DayJobData(@SerializedName("job") val job: DayJob? = null)
 data class DayJobCompanyData(@SerializedName("company") val company: DayJobCompany? = null)
 data class DayJobWorkerData(@SerializedName("worker") val worker: DayJobWorker? = null)

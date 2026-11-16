@@ -8,6 +8,7 @@ import com.srijeesolution.rojgaarwaala.data.remote.model.DayJobCompanyRequest
 import com.srijeesolution.rojgaarwaala.data.remote.model.DayJobData
 import com.srijeesolution.rojgaarwaala.data.remote.model.DayJobEnvelope
 import com.srijeesolution.rojgaarwaala.data.remote.model.DayJobListData
+import com.srijeesolution.rojgaarwaala.data.remote.model.DayJobRebookData
 import com.srijeesolution.rojgaarwaala.data.remote.model.DayJobMeta
 import com.srijeesolution.rojgaarwaala.data.remote.model.DayJobRepostRequest
 import com.srijeesolution.rojgaarwaala.data.remote.model.DayJobWorkerData
@@ -50,7 +51,10 @@ interface DayJobApi {
     ): Response<DayJobEnvelope<DayJobData>>
 
     @GET("day-jobs/mine")
-    suspend fun mine(@Query("tab") tab: String): Response<DayJobEnvelope<DayJobListData>>
+    suspend fun mine(): Response<DayJobEnvelope<DayJobListData>>
+
+    @GET("day-jobs/rebook-options")
+    suspend fun rebookOptions(): Response<DayJobEnvelope<DayJobRebookData>>
 
     @GET("day-jobs/nearby")
     suspend fun nearby(

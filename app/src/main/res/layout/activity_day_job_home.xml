@@ -423,31 +423,12 @@
                             android:textStyle="bold" />
 
                         <LinearLayout
+                            android:id="@+id/dayJobRebookBox"
                             android:layout_width="match_parent"
-                            android:layout_height="44dp"
+                            android:layout_height="wrap_content"
                             android:layout_marginTop="16dp"
-                            android:background="@drawable/bg_day_job_toggle"
-                            android:orientation="horizontal"
-                            android:padding="4dp">
-
-                            <TextView
-                                android:id="@+id/dayJobTabActive"
-                                android:layout_width="0dp"
-                                android:layout_height="match_parent"
-                                android:layout_weight="1"
-                                android:gravity="center"
-                                android:text="चालू"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/dayJobTabHistory"
-                                android:layout_width="0dp"
-                                android:layout_height="match_parent"
-                                android:layout_weight="1"
-                                android:gravity="center"
-                                android:text="पुराने"
-                                android:textStyle="bold" />
-                        </LinearLayout>
+                            android:orientation="vertical"
+                            android:visibility="gone" />
 
                         <androidx.recyclerview.widget.RecyclerView
                             android:id="@+id/dayJobCompanyList"
