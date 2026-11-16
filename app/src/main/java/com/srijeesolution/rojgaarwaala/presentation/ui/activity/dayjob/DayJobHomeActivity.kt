@@ -511,6 +511,7 @@ class DayJobHomeActivity : AppCompatActivity() {
                 addView(android.widget.TextView(context).apply {
                     text = "🔁 काम दोबारा करवाना है?\n${o.title} · ${o.trades.joinToString(", ")}"
                     textSize = 16f
+                    setTextColor(ContextCompat.getColor(context, R.color.white))
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                 })
                 if (o.bookingIds.isNotEmpty()) addView(rebookButton("कल वाले लेबर बुलाएँ (${o.bookingIds.size})") {
