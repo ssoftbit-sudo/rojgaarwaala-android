@@ -970,7 +970,7 @@ class DayJobDetailActivity : AppCompatActivity() {
     private fun askToShare(bookingId: Int, jobId: Int) {
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
             .setTitle("काम पर निकल रहे हैं?")
-            .setMessage("रास्ते में कंपनी आपको नक्शे पर देख सकेगी। काम की जगह पहुँचते ही लोकेशन भेजना अपने-आप बंद हो जाएगा। आप कभी भी रोक सकते हैं।")
+            .setMessage("रास्ते में कंपनी आपको नक्शे पर देख सकेगी। काम की जगह पहुँचते ही लोकेशन भेजना अपने-आप बंद हो जाएगा।")
             .setPositiveButton("हाँ, निकल पड़ा") { _, _ ->
                 val fine = android.Manifest.permission.ACCESS_FINE_LOCATION
                 if (androidx.core.content.ContextCompat.checkSelfPermission(this, fine) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
