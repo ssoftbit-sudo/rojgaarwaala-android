@@ -48,6 +48,8 @@ data class DayJobDraft(
     val photos: List<File>,
     /** Posting the edited form of this older job; its photos stay unless new ones are added. */
     val repostedFromId: Int? = null,
+    /** Trades paid differently from [wagePerDay]. */
+    val slotWages: Map<String, Int> = emptyMap(),
 )
 
 @Singleton
@@ -236,6 +238,7 @@ class DayJobRepository @Inject constructor() {
         draft.slots.entries.forEachIndexed { i, (trade, count) ->
             put("slots[$i][trade]", trade)
             put("slots[$i][count]", count)
+            draft.slotWages[trade]?.let { put("slots[$i][wage]", it) }
         }
         val photos = draft.photos.mapIndexed { i, file ->
             MultipartBody.Part.createFormData("photos[$i]", file.name, file.asRequestBody("image/jpeg".toMediaType()))

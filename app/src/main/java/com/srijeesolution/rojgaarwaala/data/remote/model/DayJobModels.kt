@@ -111,6 +111,8 @@ data class DayJobSlot(
     @SerializedName("trade") val trade: String = "",
     @SerializedName("label") val label: String = "",
     @SerializedName("needed") val needed: Int = 0,
+    /** This trade's day wage (the job's when all trades are paid the same). */
+    @SerializedName("wage_per_day") val wagePerDay: Int? = null,
     @SerializedName("filled") val filled: Int = 0,
 ) {
     val left: Int get() = (needed - filled).coerceAtLeast(0)
@@ -211,6 +213,8 @@ data class DayJob(
     @SerializedName("speech_hi") val speechHi: Map<String, String>? = null,
     @SerializedName("description") val description: String? = null,
     @SerializedName("wage_per_day") val wagePerDay: Int = 0,
+    /** "₹650/दिन", or each trade's wage when they differ. */
+    @SerializedName("wage_text") val wageText: String? = null,
     @SerializedName("work_date") val workDate: String = "",
     @SerializedName("start_time") val startTime: String = "",
     @SerializedName("starts_at") val startsAt: String? = null,

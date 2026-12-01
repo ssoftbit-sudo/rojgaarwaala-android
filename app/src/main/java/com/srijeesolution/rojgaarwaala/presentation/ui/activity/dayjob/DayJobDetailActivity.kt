@@ -157,7 +157,7 @@ class DayJobDetailActivity : AppCompatActivity() {
             DayJobUi.ratingText(job.company.ratingAvg, job.company.ratingCount).ifBlank { null },
             job.company.paidRate?.let { "$it% मज़दूरों को समय पर पैसा मिला" },
         ).joinToString(" · ")
-        binding.detailWage.text = DayJobFormat.wageText(job.wagePerDay)
+        binding.detailWage.text = DayJobFormat.wageText(job)
         binding.detailWhen.text = "${DayJobFormat.whenText(job.workDate, job.startTime)} · ${job.hours} घंटे"
         binding.detailPlace.text = listOfNotNull(job.place.ifBlank { null }, job.district).joinToString(" · ")
         binding.detailDistance.text = if (isOwner) "" else DayJobFormat.distanceText(job.distanceKm)
@@ -301,6 +301,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                             setSpan(android.text.style.ForegroundColorSpan(android.graphics.Color.WHITE), from, length, 0)
                             setSpan(android.text.style.RelativeSizeSpan(1.2f), from, length, 0)
                             append(" बनकर आऊँगा")
+                            if (job.slots.mapNotNull { it.wagePerDay }.distinct().size > 1) slot.wagePerDay?.let { append(" · ₹$it") }
                         }
                     })
                 } else {
@@ -875,7 +876,7 @@ class DayJobDetailActivity : AppCompatActivity() {
         actions.addView(TextView(this).apply {
             text = "Booking Summary\n\n" +
                 "काम: ${job.title} · $trade\n" +
-                "मज़दूरी: ${DayJobFormat.wageText(job.wagePerDay)}\n" +
+                "मज़दूरी: ${DayJobFormat.wageText(job)}\n" +
                 "कब: ${DayJobFormat.whenText(job.workDate, job.startTime)} · ${job.hours} घंटे\n" +
                 (job.place.ifBlank { job.district.orEmpty() }.takeIf { it.isNotBlank() }?.let { "कहाँ: $it\n" } ?: "") +
                 "कंपनी: ${job.company.name}"

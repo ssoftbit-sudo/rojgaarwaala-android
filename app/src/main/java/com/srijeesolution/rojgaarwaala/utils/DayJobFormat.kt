@@ -44,6 +44,9 @@ object DayJobFormat {
 
     fun wageText(wage: Int): String = "₹$wage/दिन"
 
+    /** The job's pay as the server words it: one wage, or each trade's own. */
+    fun wageText(job: com.srijeesolution.rojgaarwaala.data.remote.model.DayJob): String = job.wageText ?: wageText(job.wagePerDay)
+
     fun distanceText(km: Double?): String = when {
         km == null -> ""
         km < 1 -> "${(km * 1000).toInt()} मीटर दूर"
@@ -62,7 +65,7 @@ object DayJobFormat {
     /** The short card a worker sees in the list: label to value, in this order. */
     fun cardFacts(job: DayJob): List<Pair<String, String>> = listOf(
         "👷 काम" to job.slots.joinToString(", ") { it.label },
-        "💰 रोज़ी" to wageText(job.wagePerDay),
+        "💰 रोज़ी" to wageText(job),
         "🪑 खाली जगह" to (job.neededTotal - job.filledTotal).coerceAtLeast(0).toString(),
         "📍 आपसे दूरी" to distanceText(job.distanceKm).removeSuffix(" दूर"),
         "🏢 कंपनी" to job.company.name,
@@ -72,7 +75,7 @@ object DayJobFormat {
     fun jobCardFacts(job: DayJob): List<Pair<String, String>> = listOf(
         "🛠️ काम" to job.title,
         "👷 किसकी ज़रूरत" to slotsText(job),
-        "💰 रोज़ी" to wageText(job.wagePerDay),
+        "💰 रोज़ी" to wageText(job),
         "🪑 खाली जगह" to seatsLeftText(job),
         "📅 कब" to whenText(job.workDate, job.startTime),
         "⏱️ कितने घंटे" to "${job.hours} घंटे",

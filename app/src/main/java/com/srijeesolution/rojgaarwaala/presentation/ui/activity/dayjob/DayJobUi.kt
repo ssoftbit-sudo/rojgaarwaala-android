@@ -262,7 +262,7 @@ internal class DayJobAdapter(
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val job = items[position]
         holder.title.text = job.title
-        holder.wage.text = DayJobFormat.wageText(job.wagePerDay)
+        holder.wage.text = DayJobFormat.wageText(job)
         holder.slots.text = DayJobFormat.slotsText(job)
         val meta = listOf(
             if (forCompany) "" else job.company.name,
@@ -292,7 +292,7 @@ internal class DayJobAdapter(
         listOf(holder.wage, holder.slots, holder.meta).forEach { it.visibility = if (forCompany) View.VISIBLE else View.GONE }
         if (!forCompany) holder.facts.text = DayJobUi.factsText(DayJobFormat.cardFacts(job))
         if (compact) {
-            holder.title.text = "${job.title} · ${DayJobFormat.wageText(job.wagePerDay)}"
+            holder.title.text = "${job.title} · ${DayJobFormat.wageText(job)}"
             holder.facts.visibility = View.GONE
             holder.meta.visibility = View.VISIBLE
             holder.meta.text = listOf(DayJobFormat.whenText(job.workDate, job.startTime), DayJobFormat.distanceText(job.distanceKm))

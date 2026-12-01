@@ -57,6 +57,8 @@ class DayJobPostActivity : AppCompatActivity() {
     private val callBack get() = intent.getBooleanExtra(EXTRA_CALL_BACK, false)
     /** "कल वाले लेबर": the people to call back, ticked by default; untick to leave someone out. */
     private val callBackIds = linkedSetOf<Int>()
+    /** A trade's own wage, when it differs from the one for all. */
+    private val tradeWages = linkedMapOf<String, Int>()
 
     private val pickSite = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val data = result.data ?: return@registerForActivityResult
@@ -195,10 +197,15 @@ class DayJobPostActivity : AppCompatActivity() {
             textSize = 13f
             setTextColor(ContextCompat.getColor(context, R.color.search_hint))
         }, form.indexOfChild(binding.postPhotos) + 1)
+        tradeWages.clear()
+        if (job.slots.mapNotNull { it.wagePerDay }.distinct().size > 1) {
+            job.slots.forEach { s -> s.wagePerDay?.let { tradeWages[s.trade] = it } }
+        }
         if (!callBack) {
             counts.clear()
             job.slots.forEach { counts[it.trade] = it.needed }
             renderSlots()
+            renderWages()
             return
         }
         // Calling the same people back: their seats come from them, not from the counter.
@@ -219,10 +226,14 @@ class DayJobPostActivity : AppCompatActivity() {
                 isChecked = true
                 setTextColor(ContextCompat.getColor(context, R.color.white))
                 buttonTintList = android.content.res.ColorStateList.valueOf(ContextCompat.getColor(context, R.color.brand_color_yellow))
-                setOnCheckedChangeListener { _, on -> if (on) callBackIds.add(b.id) else callBackIds.remove(b.id) }
+                setOnCheckedChangeListener { _, on ->
+                    if (on) callBackIds.add(b.id) else callBackIds.remove(b.id)
+                    renderWages()
+                }
             })
         }
         binding.postSubmit.text = "कल वाले लेबर बुलाएँ"
+        renderWages()
     }
 
     private fun addMicButton() {
@@ -363,6 +374,7 @@ class DayJobPostActivity : AppCompatActivity() {
                     counts[trade.key] = ((counts[trade.key] ?: 0) + delta).coerceIn(0, 200)
                     show()
                     loadWageHint()
+                    renderWages()
                 }
             }
             row.addView(label)
@@ -371,6 +383,53 @@ class DayJobPostActivity : AppCompatActivity() {
             row.addView(stepper("+", 1))
             show()
             box.addView(row)
+        }
+    }
+
+    /** The trades this post is for: the counted ones, or those of the people being called back. */
+    private fun tradesInPlay(): List<String> = if (callBack)
+        fromJob?.bookings.orEmpty().filter { it.id in callBackIds }.mapNotNull { it.trade }.distinct()
+    else counts.filterValues { it > 0 }.keys.toList()
+
+    /** With two or more trades, each gets its own wage box; left empty it pays the wage above. */
+    private fun renderWages() {
+        val box = binding.postWages
+        box.removeAllViews()
+        val inPlay = tradesInPlay()
+        box.visibility = if (inPlay.size > 1) android.view.View.VISIBLE else android.view.View.GONE
+        if (inPlay.size < 2) return
+        box.addView(TextView(this).apply {
+            text = "हर काम की अलग मज़दूरी (ख़ाली छोड़ें तो ऊपर वाली लगेगी)"
+            textSize = 14f
+            setTextColor(ContextCompat.getColor(context, R.color.search_hint))
+            setPadding(0, DayJobUi.dp(context, 10), 0, DayJobUi.dp(context, 4))
+        })
+        inPlay.forEach { trade ->
+            box.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(TextView(context).apply {
+                    text = trades.firstOrNull { it.key == trade }?.label ?: trade
+                    textSize = 16f
+                    setTextColor(ContextCompat.getColor(context, R.color.white))
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                })
+                addView(android.widget.EditText(context).apply {
+                    DayJobUi.readable(this)
+                    hint = "₹ " + (binding.postWage.text.toString().ifBlank { "600" })
+                    inputType = android.text.InputType.TYPE_CLASS_NUMBER
+                    filters = arrayOf(android.text.InputFilter.LengthFilter(4))
+                    tradeWages[trade]?.let { setText(it.toString()) }
+                    layoutParams = LinearLayout.LayoutParams(DayJobUi.dp(context, 120), LinearLayout.LayoutParams.WRAP_CONTENT)
+                    addTextChangedListener(object : android.text.TextWatcher {
+                        override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                        override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                        override fun afterTextChanged(s: android.text.Editable?) {
+                            s.toString().toIntOrNull()?.let { tradeWages[trade] = it } ?: tradeWages.remove(trade)
+                        }
+                    })
+                })
+            })
         }
     }
 
@@ -426,7 +485,11 @@ class DayJobPostActivity : AppCompatActivity() {
 
     private fun draft(): DayJobDraft? {
         val title = binding.postTitle.text.toString().trim()
+        val inPlay = tradesInPlay()
+        val own = if (inPlay.size > 1) tradeWages.filterKeys { it in inPlay } else emptyMap()
+        // No wage for all but one for every trade: the lowest stands as the job's wage.
         val wage = binding.postWage.text.toString().toIntOrNull()
+            ?: own.values.minOrNull()?.takeIf { own.keys.containsAll(inPlay) }
         val slots = if (callBack) fromJob?.bookings.orEmpty().filter { it.id in callBackIds }
             .groupingBy { it.trade.orEmpty() }.eachCount()
         else counts.filterValues { it > 0 }
@@ -452,6 +515,7 @@ class DayJobPostActivity : AppCompatActivity() {
             description = binding.postDescription.text.toString().trim(),
             photos = photos.toList(),
             repostedFromId = fromJob?.id,
+            slotWages = own.filterValues { it != wage },
         )
     }
 
@@ -470,7 +534,8 @@ class DayJobPostActivity : AppCompatActivity() {
         val summary = listOf(
             draft.title,
             "मज़दूर: $who",
-            "मज़दूरी: ${DayJobFormat.wageText(draft.wagePerDay)}",
+            "मज़दूरी: " + if (draft.slotWages.isEmpty()) DayJobFormat.wageText(draft.wagePerDay)
+            else draft.slots.keys.joinToString(", ") { key -> "${trades.firstOrNull { it.key == key }?.label ?: key} ₹${draft.slotWages[key] ?: draft.wagePerDay}" },
             "कब: ${DayJobFormat.whenText(draft.workDate, draft.startTime)} · ${draft.hours} घंटे",
             "कहाँ: ${draft.areaName.ifBlank { "नक्शे पर लगा दी" }}",
             "फ़ोटो: ${draft.photos.size}",
@@ -487,8 +552,10 @@ class DayJobPostActivity : AppCompatActivity() {
         binding.postSubmit.isEnabled = false
         binding.postSubmit.text = "भेज रहे हैं…"
         lifecycleScope.launch {
+            val people = fromJob?.bookings.orEmpty().associateBy { it.id }
             val results = callBackIds.toList().map {
-                repository.rebook(it, draft.workDate, draft.startTime, draft.wagePerDay, draft.title, draft.description, draft.hours)
+                val pay = draft.slotWages[people[it]?.trade] ?: draft.wagePerDay
+                repository.rebook(it, draft.workDate, draft.startTime, pay, draft.title, draft.description, draft.hours)
             }
             binding.postSubmit.isEnabled = true
             binding.postSubmit.text = "कल वाले लेबर बुलाएँ"

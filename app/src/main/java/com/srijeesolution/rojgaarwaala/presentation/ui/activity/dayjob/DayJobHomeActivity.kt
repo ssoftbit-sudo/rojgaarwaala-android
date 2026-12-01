@@ -578,7 +578,7 @@ class DayJobHomeActivity : AppCompatActivity() {
             val point = LatLng(job.latitude, job.longitude)
             googleMap.addMarker(
                 MarkerOptions().position(point)
-                    .title("${DayJobFormat.wageText(job.wagePerDay)} · ${job.title}")
+                    .title("${DayJobFormat.wageText(job)} · ${job.title}")
                     .snippet(DayJobFormat.whenText(job.workDate, job.startTime) + " · खोलने के लिए छुएँ")
                     .anchor(0.5f, 0.5f)
                     .icon(DayJobPins.mapPin(this, ContextCompat.getColor(this, R.color.brand_color_yellow), R.drawable.ic_day_job_site, 40)),
