@@ -422,9 +422,14 @@ data class DayJobTeamOption(
     @SerializedName("trades") val trades: List<DayJobTrade> = emptyList(),
     @SerializedName("available") val available: Boolean = false,
     @SerializedName("reason") val reason: String? = null,
+    /** The leader themself. */
+    @SerializedName("is_me") val isMe: Boolean = false,
 )
 
-data class DayJobTeamOptionsData(@SerializedName("people") val people: List<DayJobTeamOption> = emptyList())
+data class DayJobTeamOptionsData(
+    @SerializedName("people") val people: List<DayJobTeamOption> = emptyList(),
+    @SerializedName("seats_left") val seatsLeft: Map<String, Int> = emptyMap(),
+)
 
 data class DayJobTeamNameRequest(@SerializedName("name") val name: String)
 data class DayJobTeamInviteRequest(@SerializedName("mobile") val mobile: String)

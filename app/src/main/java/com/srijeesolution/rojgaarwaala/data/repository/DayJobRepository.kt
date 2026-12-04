@@ -206,8 +206,8 @@ class DayJobRepository @Inject constructor() {
 
     suspend fun disbandTeam(): DayJobOutcome<com.srijeesolution.rojgaarwaala.data.remote.model.DayJobTeamData> = call { api.disbandTeam() }
 
-    suspend fun teamOptions(jobId: Int): DayJobOutcome<List<com.srijeesolution.rojgaarwaala.data.remote.model.DayJobTeamOption>> =
-        call { api.teamOptions(jobId) }.mapData { it.people }
+    suspend fun teamOptions(jobId: Int): DayJobOutcome<com.srijeesolution.rojgaarwaala.data.remote.model.DayJobTeamOptionsData> =
+        call { api.teamOptions(jobId) }
 
     suspend fun acceptForTeam(jobId: Int, picks: List<com.srijeesolution.rojgaarwaala.data.remote.model.DayJobTeamPick>): DayJobOutcome<DayJob?> =
         call { api.acceptForTeam(jobId, com.srijeesolution.rojgaarwaala.data.remote.model.DayJobTeamAcceptRequest(picks)) }.mapData { it.job }

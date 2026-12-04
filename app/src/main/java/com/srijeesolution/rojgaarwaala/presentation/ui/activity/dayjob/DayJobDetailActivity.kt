@@ -971,27 +971,48 @@ class DayJobDetailActivity : AppCompatActivity() {
     }
 
     /** The leader ticks who goes and as what; all seats are taken together or none. */
+    /**
+     * The leader books the team in one go: only people who can go now are listed, the leader
+     * first, and everyone is ticked up to the seats left, so one press sends it to them all.
+     */
     private fun pickTeam(job: DayJob) {
         binding.detailLoading.visibility = View.VISIBLE
         lifecycleScope.launch {
             val result = repository.teamOptions(job.id)
             binding.detailLoading.visibility = View.GONE
-            val people = (result as? DayJobOutcome.Ok)?.data ?: run {
+            val options = (result as? DayJobOutcome.Ok)?.data ?: run {
                 DayJobUi.toast(this@DayJobDetailActivity, (result as DayJobOutcome.Fail).message); return@launch
             }
-            val ready = people.filter { it.available }
+            val ready = options.people.filter { it.available }.sortedByDescending { it.isMe }
             if (ready.isEmpty()) {
                 DayJobUi.toast(this@DayJobDetailActivity, "टीम में अभी कोई इस काम के लिए खाली नहीं है।")
                 return@launch
             }
             // One row per person and work they can do, e.g. "Ramesh · हेल्पर".
-            val rows = ready.flatMap { p -> p.trades.map { t -> Triple(p.userId, t.key, "${p.name ?: "मज़दूर"} · ${t.label}") } }
-            val checked = BooleanArray(rows.size)
-            val busy = people.filter { !it.available }.joinToString("\n") { "${it.name}: ${it.reason.orEmpty()}" }
-            AlertDialog.Builder(this@DayJobDetailActivity, R.style.Theme_Rojgaarwaala_AlertDialog)
-                .setTitle("कौन जाएगा?")
-                .setMultiChoiceItems(rows.map { it.third }.toTypedArray(), checked) { _, i, on -> checked[i] = on }
-                .setPositiveButton("सबसे पूछें") { _, _ ->
+            val rows = ready.flatMap { p -> p.trades.map { t -> Triple(p.userId, t.key, "${if (p.isMe) "आप खुद" else p.name ?: "मज़दूर"} · ${t.label}") } }
+            val left = options.seatsLeft.toMutableMap()
+            val taken = mutableSetOf<Int>()
+            val checked = BooleanArray(rows.size) { i ->
+                val (user, trade) = rows[i]
+                val free = (left[trade] ?: 0) > 0 && user !in taken
+                if (free) { left[trade] = (left[trade] ?: 0) - 1; taken += user }
+                free
+            }
+            fun count() = rows.filterIndexed { i, _ -> checked[i] }.distinctBy { it.first }.size
+            val dialog = AlertDialog.Builder(this@DayJobDetailActivity, R.style.Theme_Rojgaarwaala_AlertDialog)
+                .setTitle("कौन जाएगा? (${options.seatsLeft.values.sum()} जगह खाली)")
+                .setMultiChoiceItems(rows.map { it.third }.toTypedArray(), checked) { d, i, on ->
+                    checked[i] = on
+                    // One person goes for one work only.
+                    if (on) rows.forEachIndexed { j, r ->
+                        if (j != i && r.first == rows[i].first && checked[j]) {
+                            checked[j] = false
+                            (d as AlertDialog).listView.setItemChecked(j, false)
+                        }
+                    }
+                    (d as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE)?.text = "${count()} लोगों को भेजें"
+                }
+                .setPositiveButton("${count()} लोगों को भेजें") { _, _ ->
                     val picks = rows.filterIndexed { i, _ -> checked[i] }.distinctBy { it.first }
                         .map { com.srijeesolution.rojgaarwaala.data.remote.model.DayJobTeamPick(it.first, it.second) }
                     if (picks.isEmpty()) {
@@ -1005,8 +1026,8 @@ class DayJobDetailActivity : AppCompatActivity() {
                     }
                 }
                 .setNegativeButton("रहने दें", null)
-                .show()
-            if (busy.isNotBlank()) DayJobUi.toast(this@DayJobDetailActivity, "नहीं जा सकते:\n$busy")
+                .create()
+            dialog.show()
         }
     }
 

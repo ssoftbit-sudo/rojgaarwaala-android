@@ -298,6 +298,10 @@
             android:windowSoftInputMode="adjustPan|stateHidden"/>
 
         <receiver
+            android:name=".utils.DayJobTeamAnswerReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".utils.PunchReminderReceiver"
             android:exported="true">
             <intent-filter>

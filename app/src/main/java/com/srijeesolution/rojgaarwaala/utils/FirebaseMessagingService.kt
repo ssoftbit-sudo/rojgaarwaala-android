@@ -91,7 +91,7 @@ class FirebaseMessagingService : FirebaseMessagingService() {
         
         Log.d(TAG, "Final Notification Type: $type, ID: $id, Application ID: $applicationId")
         Log.d(TAG, "Creating notification with title: $title, body: $body")
-        sendNotification(title, body, type, id, applicationId)
+        sendNotification(title, body, type, id, applicationId, remoteMessage.data["booking_id"]?.toIntOrNull())
         // New work, a team booking or the team's turn: read aloud when the server sends words for it.
         if (type?.startsWith("day_job_") == true) {
             val words = remoteMessage.data["speak"]
@@ -113,6 +113,7 @@ class FirebaseMessagingService : FirebaseMessagingService() {
         type: String?,
         id: String?,
         applicationId: String? = null,
+        bookingId: Int? = null,
     ) {
         Log.d(TAG, "=== SENDING NOTIFICATION ===")
         Log.d(TAG, "Title: $title")
@@ -203,6 +204,18 @@ class FirebaseMessagingService : FirebaseMessagingService() {
 
         // Use a unique notification ID to ensure proper handling
         val notificationId = System.currentTimeMillis().toInt()
+        // A leader picked this team member: answer right here, no need to open the app.
+        if (type == "day_job_team_ask" && bookingId != null) {
+            fun answer(action: String) = PendingIntent.getBroadcast(
+                this, (action + bookingId).hashCode(),
+                Intent(this, DayJobTeamAnswerReceiver::class.java).setAction(action)
+                    .putExtra(DayJobTeamAnswerReceiver.EXTRA_BOOKING, bookingId)
+                    .putExtra(DayJobTeamAnswerReceiver.EXTRA_NOTIFICATION, notificationId),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            notificationBuilder.addAction(0, "✅ जाऊँगा", answer(DayJobTeamAnswerReceiver.ACTION_YES))
+            notificationBuilder.addAction(0, "❌ नहीं जाऊँगा", answer(DayJobTeamAnswerReceiver.ACTION_NO))
+        }
         notificationManager.notify(notificationId, notificationBuilder.build())
         
         Log.d(TAG, "Notification sent with ID: $notificationId")
