@@ -101,7 +101,7 @@ object DayJobFormat {
         "in_review" -> "जाँच बाकी"
         "open" -> "खुला है"
         "full" -> "सब मिल गए"
-        "closed" -> "बंद (लोग आ रहे)"
+        "closed" -> "बुकिंग बंद (लोग आ रहे)"
         "cancelled" -> "रद्द"
         "expired" -> "कोई नहीं आया"
         "completed" -> "पूरा हुआ"

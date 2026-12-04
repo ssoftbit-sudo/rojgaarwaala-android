@@ -200,6 +200,7 @@ class DayJobDetailActivity : AppCompatActivity() {
             box.addView(LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 setPadding(0, DayJobUi.dp(context, 4), 0, DayJobUi.dp(context, 4))
+                gravity = Gravity.CENTER_VERTICAL
                 addView(TextView(context).apply {
                     text = slot.label
                     setTextColor(ContextCompat.getColor(context, R.color.white))
@@ -207,10 +208,24 @@ class DayJobDetailActivity : AppCompatActivity() {
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 })
                 addView(TextView(context).apply {
-                    text = if (slot.left == 0) "${slot.needed} · भर गईं" else "${slot.filled}/${slot.needed} · ${slot.left} खाली"
+                    text = if (slot.left == 0) "${slot.needed} · ✓ Booked" else "${slot.filled}/${slot.needed} · ${slot.left} खाली"
                     setTextColor(ContextCompat.getColor(context, if (slot.left == 0) R.color.day_job_green else R.color.search_hint))
                     textSize = 14f
                 })
+                // Booking has closed with seats of this work still empty: post just those again.
+                if (job.bookings != null && !job.isAccepting && slot.left > 0 && job.status in setOf("closed", "expired")) {
+                    addView(TextView(context).apply {
+                        text = "ReBooking"
+                        textSize = 14f
+                        setTextColor(ContextCompat.getColor(context, R.color.black))
+                        setBackgroundResource(R.drawable.bg_brand_button)
+                        val pad = DayJobUi.dp(context, 10)
+                        setPadding(pad, pad / 2, pad, pad / 2)
+                        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                            .apply { marginStart = DayJobUi.dp(context, 8) }
+                        setOnClickListener { startActivity(DayJobPostActivity.emptySeats(context, job.id, slot.trade, slot.left)) }
+                    })
+                }
             })
         }
     }

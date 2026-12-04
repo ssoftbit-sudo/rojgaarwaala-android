@@ -17,6 +17,7 @@ object NotificationUtils {
     private const val NOTIFICATION_PERMISSION_REQUEST_CODE = 100
     const val CHANNEL_ID = "rojgaarwaala_channel"
     private const val LEGACY_CHANNEL_ID = "default_channel"
+    const val DAY_JOB_CHANNEL_ID = "day_job_alerts"
 
     fun ensureNotificationChannels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -31,6 +32,13 @@ object NotificationUtils {
             }
             manager.createNotificationChannel(channel)
         }
+        manager.createNotificationChannel(
+            NotificationChannel(DAY_JOB_CHANNEL_ID, "1 दिन का काम", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "नया काम, लेबर पहुँचा, बुकिंग रद्द जैसी ख़बरें"
+                enableVibration(true)
+                setSound(null, null)
+            },
+        )
     }
 
     fun requestNotificationPermission(activity: Activity) {

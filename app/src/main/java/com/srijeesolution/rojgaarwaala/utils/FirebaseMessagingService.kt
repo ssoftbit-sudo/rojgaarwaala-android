@@ -94,7 +94,8 @@ class FirebaseMessagingService : FirebaseMessagingService() {
         sendNotification(title, body, type, id, applicationId)
         // New work, a team booking or the team's turn: read aloud when the server sends words for it.
         if (type?.startsWith("day_job_") == true) {
-            DayJobSpeaker.speak(this, remoteMessage.data["speak"])
+            val words = remoteMessage.data["speak"]
+            DayJobChime.playThen(this) { DayJobSpeaker.speak(this, words) }
             sendBroadcast(android.content.Intent(com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob.DayJobFlash.ACTION_CHANGED).setPackage(packageName))
             if (type in setOf("day_job_new", "day_job_team_ask", "day_job_rebook", "day_job_invite")) {
                 sendBroadcast(android.content.Intent(com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob.DayJobFlash.ACTION_NEW_WORK).setPackage(packageName))
@@ -158,7 +159,9 @@ class FirebaseMessagingService : FirebaseMessagingService() {
         
         Log.d(TAG, "PendingIntent created: $pendingIntent")
 
-        val channelId = CHANNEL_ID
+        // 1 Day Job alerts ring their own "टिंग-टिंग" (DayJobChime), so their channel is silent.
+        val dayJob = type?.startsWith("day_job_") == true
+        val channelId = if (dayJob) NotificationUtils.DAY_JOB_CHANNEL_ID else CHANNEL_ID
         val defaultSoundUri = android.provider.Settings.System.DEFAULT_NOTIFICATION_URI
         
         val notificationTitle = title ?: "Rojgaarwaala"
@@ -172,7 +175,7 @@ class FirebaseMessagingService : FirebaseMessagingService() {
                     .bigText(messageBody),
             )
             .setAutoCancel(true)
-            .setSound(defaultSoundUri)
+            .setSound(if (dayJob) null else defaultSoundUri)
             .setContentIntent(pendingIntent)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

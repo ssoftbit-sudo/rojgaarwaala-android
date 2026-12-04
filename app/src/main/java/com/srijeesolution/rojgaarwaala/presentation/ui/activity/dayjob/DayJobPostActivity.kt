@@ -210,7 +210,9 @@ class DayJobPostActivity : AppCompatActivity() {
         }
         if (!callBack) {
             counts.clear()
-            job.slots.forEach { counts[it.trade] = it.needed }
+            val onlyTrade = intent.getStringExtra(EXTRA_ONLY_TRADE)
+            if (onlyTrade != null) counts[onlyTrade] = intent.getIntExtra(EXTRA_ONLY_COUNT, 1)
+            else job.slots.forEach { counts[it.trade] = it.needed }
             renderSlots()
             renderWages()
             return
@@ -646,6 +648,12 @@ class DayJobPostActivity : AppCompatActivity() {
         private const val EXTRA_FROM_JOB = "from_job"
         private const val EXTRA_CALL_BACK = "call_back"
         private const val EXTRA_ONLY_BOOKING = "only_booking"
+        private const val EXTRA_ONLY_TRADE = "only_trade"
+        private const val EXTRA_ONLY_COUNT = "only_count"
+
+        /** The form filled from [jobId] for just the [count] empty seats of [trade], starting soon. */
+        fun emptySeats(context: android.content.Context, jobId: Int, trade: String, count: Int) =
+            again(context, jobId, callBack = false).putExtra(EXTRA_ONLY_TRADE, trade).putExtra(EXTRA_ONLY_COUNT, count)
 
         /** The form filled from [jobId]: for new people, or to call back its workers ([onlyBooking] = just one). */
         fun again(context: android.content.Context, jobId: Int, callBack: Boolean, onlyBooking: Int = 0) =
