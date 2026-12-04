@@ -246,7 +246,7 @@ class DayJobHomeActivity : AppCompatActivity() {
                     "rejected" -> "मंज़ूर नहीं"
                     "blocked" -> "रोक दी गई"
                     else -> status
-                }
+                } + DayJobUi.ratingText(company.ratingAvg, company.ratingCount).let { if (it.isBlank()) "" else "  ·  $it" }
                 binding.dayJobCompanyStatus.setTextColor(ContextCompat.getColor(this, when (status) {
                     "active" -> R.color.day_job_green
                     "pending" -> R.color.brand_color_yellow

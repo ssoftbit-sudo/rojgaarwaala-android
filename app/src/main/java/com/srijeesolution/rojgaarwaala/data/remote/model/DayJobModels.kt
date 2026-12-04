@@ -67,6 +67,8 @@ data class DayJobMeta(
     @SerializedName("needs_company_terms") val needsCompanyTerms: Boolean = false,
     @SerializedName("cancel_reasons") val cancelReasons: List<String> = emptyList(),
     @SerializedName("company_cancel_reasons") val companyCancelReasons: List<String> = emptyList(),
+    /** The company's own reasons: cancelling for one lowers the company's rating. */
+    @SerializedName("company_own_cancel_reasons") val companyOwnCancelReasons: List<String> = emptyList(),
     /** Jobs where this user still has to press Job Done, as worker and as company. */
     @SerializedName("pending_done") val pendingDone: List<Int> = emptyList(),
     @SerializedName("pending_done_company") val pendingDoneCompany: List<Int> = emptyList(),

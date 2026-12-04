@@ -61,6 +61,7 @@ class DayJobDetailActivity : AppCompatActivity() {
     private var leadsTeam = false
     private var cancelReasons: List<String> = emptyList()
     private var companyCancelReasons: List<String> = emptyList()
+    private var companyOwnCancelReasons: List<String> = emptyList()
     private var workerTerms: List<String> = emptyList()
     /** Booking to start sharing for once location is allowed. */
     private var pendingShare: Pair<Int, Int>? = null
@@ -87,7 +88,7 @@ class DayJobDetailActivity : AppCompatActivity() {
         val id = intent.getIntExtra(EXTRA_ID, 0)
         binding.detailLoading.visibility = View.VISIBLE
         lifecycleScope.launch {
-            (repository.meta() as? DayJobOutcome.Ok)?.let { myTrades = it.data.worker.trades; cancelReasons = it.data.cancelReasons; companyCancelReasons = it.data.companyCancelReasons; workerTerms = it.data.workerTerms }
+            (repository.meta() as? DayJobOutcome.Ok)?.let { myTrades = it.data.worker.trades; cancelReasons = it.data.cancelReasons; companyCancelReasons = it.data.companyCancelReasons; companyOwnCancelReasons = it.data.companyOwnCancelReasons; workerTerms = it.data.workerTerms }
             (repository.team() as? DayJobOutcome.Ok)?.let { leadsTeam = it.data.role == "leader" }
             val result = repository.show(id)
             binding.detailLoading.visibility = View.GONE
@@ -758,7 +759,18 @@ class DayJobDetailActivity : AppCompatActivity() {
                     setPadding(DayJobUi.dp(context, 10), DayJobUi.dp(context, 8), DayJobUi.dp(context, 10), DayJobUi.dp(context, 8))
                     setOnClickListener {
                         DayJobUi.askReason(this@DayJobDetailActivity, "${b.name ?: "मज़दूर"} की बुकिंग क्यों रद्द कर रहे हैं?", companyCancelReasons) { reason ->
-                            if (reason != null) act(failAsDialog = true) { repository.companyCancel(b.id, reason) }
+                            if (reason == null) return@askReason
+                            if (reason !in companyOwnCancelReasons) {
+                                act(failAsDialog = true) { repository.companyCancel(b.id, reason) }
+                                return@askReason
+                            }
+                            // The company's own reason: say first that its rating drops.
+                            AlertDialog.Builder(this@DayJobDetailActivity, R.style.Theme_Rojgaarwaala_AlertDialog)
+                                .setTitle("आपकी रेटिंग घटेगी")
+                                .setMessage("\"$reason\" आपकी तरफ़ का कारण है। इससे रद्द करने पर आपकी कंपनी को 1★ मिलेगा और रेटिंग घटेगी। फिर भी रद्द करें?")
+                                .setPositiveButton("हाँ, रद्द करें") { _, _ -> act(failAsDialog = true) { repository.companyCancel(b.id, reason) } }
+                                .setNegativeButton("नहीं", null)
+                                .show()
                         }
                     }
                 })
