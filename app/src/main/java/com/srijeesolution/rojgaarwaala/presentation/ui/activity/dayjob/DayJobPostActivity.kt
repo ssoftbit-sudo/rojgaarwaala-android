@@ -633,7 +633,11 @@ class DayJobPostActivity : AppCompatActivity() {
             when (result) {
                 is DayJobOutcome.Ok -> {
                     DayJobUi.toast(this@DayJobPostActivity, result.message)
-                    result.data?.let { startActivity(DayJobDetailActivity.intent(this@DayJobPostActivity, it.id)) }
+                    // Open jobs show the alert going out; one still in review goes to its page.
+                    result.data?.let {
+                        startActivity(if (it.status == "open") DayJobSearchingActivity.intent(this@DayJobPostActivity, it.id)
+                        else DayJobDetailActivity.intent(this@DayJobPostActivity, it.id))
+                    }
                     setResult(RESULT_OK)
                     finish()
                 }

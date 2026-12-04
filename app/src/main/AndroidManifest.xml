@@ -201,6 +201,10 @@
             android:theme="@style/AppTheme.NoSplash"
             android:windowSoftInputMode="adjustResize|stateHidden"/>
         <activity
+            android:name=".presentation.ui.activity.dayjob.DayJobSearchingActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme.NoSplash"/>
+        <activity
             android:name=".presentation.ui.activity.dayjob.DayJobDetailActivity"
             android:exported="false"
             android:theme="@style/AppTheme.NoSplash"/>
