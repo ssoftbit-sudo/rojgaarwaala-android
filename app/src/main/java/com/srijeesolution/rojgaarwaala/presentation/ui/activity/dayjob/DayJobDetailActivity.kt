@@ -619,7 +619,9 @@ class DayJobDetailActivity : AppCompatActivity() {
                     val rating = DayJobUi.ratingText(b.workerRatingAvg, b.workerRatingCount)
                     val who = "${b.name ?: "मज़दूर"} · ${b.tradeLabel.orEmpty()}"
                     val arrival = if (b.arrived && !b.started) " · ✓ पहुँच गया" else ""
-                    val detail = (state + arrival).removePrefix(" · ")
+                    val facts = listOfNotNull(b.workerAge?.let { "$it साल" }, b.workerExperienceYears?.let { "$it साल का अनुभव" })
+                        .joinToString(" · ").let { if (it.isEmpty()) "" else " · $it" }
+                    val detail = (facts + state + arrival).removePrefix(" · ")
                     text = android.text.SpannableString("$who${if (rating.isBlank()) "" else "  $rating"}" + (if (detail.isEmpty()) "" else "\n$detail") +
                         if (b.notPaid) "\nमज़दूर ने कहा: पूरा पैसा नहीं मिला" else "").apply {
                         setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, who.length, 0)
@@ -642,6 +644,19 @@ class DayJobDetailActivity : AppCompatActivity() {
                 addView(LinearLayout(context).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
+                    // The worker's photo, so the site knows who to expect; tap to see it big.
+                    b.workerPhoto?.let { url ->
+                        val size = DayJobUi.dp(context, 52)
+                        addView(ImageView(context).apply {
+                            layoutParams = LinearLayout.LayoutParams(size, size).apply { marginEnd = DayJobUi.dp(context, 10) }
+                            scaleType = ImageView.ScaleType.CENTER_CROP
+                            clipToOutline = true
+                            setBackgroundResource(R.drawable.bg_day_job_card)
+                            contentDescription = "${b.name ?: "मज़दूर"} की फ़ोटो"
+                            Glide.with(this).load(url).circleCrop().into(this)
+                            setOnClickListener { DayJobUi.showPhoto(context, url) }
+                        })
+                    }
                     nameView.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                     addView(nameView)
                     if (b.status == "accepted" && b.workerId > 0) addView(TextView(context).apply {

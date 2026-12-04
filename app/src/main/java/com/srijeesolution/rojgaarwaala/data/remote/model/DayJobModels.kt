@@ -177,6 +177,9 @@ data class DayJobBooking(
     @SerializedName("not_paid") val notPaid: Boolean = false,
     @SerializedName("worker_rating_avg") val workerRatingAvg: Double? = null,
     @SerializedName("worker_rating_count") val workerRatingCount: Int = 0,
+    @SerializedName("worker_photo") val workerPhoto: String? = null,
+    @SerializedName("worker_age") val workerAge: Int? = null,
+    @SerializedName("worker_experience_years") val workerExperienceYears: Int? = null,
     // Easy booking: "हाँ" keeps the seat a few minutes until "अभी Book करें".
     @SerializedName("on_hold") val onHold: Boolean = false,
     /** The leader picked this member; booked once they press "जाऊँगा". */
