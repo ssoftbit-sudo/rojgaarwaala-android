@@ -50,6 +50,8 @@ data class DayJobDraft(
     val repostedFromId: Int? = null,
     /** Trades paid differently from [wagePerDay]. */
     val slotWages: Map<String, Int> = emptyMap(),
+    /** Labour zones whose workers hear of it at any distance. */
+    val zoneIds: List<Int> = emptyList(),
 )
 
 @Singleton
@@ -235,6 +237,9 @@ class DayJobRepository @Inject constructor() {
         put("longitude", draft.longitude)
         if (draft.description.isNotBlank()) put("description", draft.description)
         draft.repostedFromId?.let { put("reposted_from_id", it) }
+        // Always sent, so an emptied list on a repost clears the old job's zones.
+        if (draft.zoneIds.isEmpty()) put("zone_ids", "")
+        draft.zoneIds.forEachIndexed { i, id -> put("zone_ids[$i]", id) }
         draft.slots.entries.forEachIndexed { i, (trade, count) ->
             put("slots[$i][trade]", trade)
             put("slots[$i][count]", count)

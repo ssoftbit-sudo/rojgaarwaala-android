@@ -139,6 +139,25 @@
                 android:minHeight="56dp"
                 android:textColorHint="@color/search_hint" />
 
+            <TextView
+                android:id="@+id/postZonesLabel"
+                style="@style/ResumeLabel"
+                android:text="किस चौक पर ख़बर भेजें? (ज़रूरी नहीं)" />
+            <TextView
+                android:id="@+id/postZones"
+                style="@style/ResumeField"
+                android:hint="चौक चुनें"
+                android:minHeight="56dp"
+                android:textColorHint="@color/search_hint" />
+            <TextView
+                android:id="@+id/postZonesHelp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="पास के लेबर को ख़बर अपने आप जाती है। चुने हुए चौक के लेबर को भी तुरंत ख़बर जाएगी, चौक कितना भी दूर हो।"
+                android:textColor="@color/search_hint"
+                android:textSize="13sp" />
+
             <TextView style="@style/ResumeLabel" android:text="साइट की फ़ोटो (4 तक)" />
             <LinearLayout
                 android:id="@+id/postPhotos"

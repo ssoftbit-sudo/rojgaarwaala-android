@@ -60,6 +60,9 @@ class DayJobPostActivity : AppCompatActivity() {
     /** A trade's own wage, when it differs from the one for all. */
     private val tradeWages = linkedMapOf<String, Int>()
 
+    /** Labour zones picked for this job, id to name. */
+    private val pickedZones = linkedMapOf<Int, String>()
+
     private val pickSite = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val data = result.data ?: return@registerForActivityResult
         if (result.resultCode != RESULT_OK) return@registerForActivityResult
@@ -148,6 +151,7 @@ class DayJobPostActivity : AppCompatActivity() {
             pickSite.launch(intent)
         }
         binding.postTime.setOnClickListener { pickTime() }
+        binding.postZones.setOnClickListener { pickZones() }
         binding.postSubmit.setOnClickListener { preview() }
         binding.postHours.adapter = ArrayAdapter(this, R.layout.item_day_job_spinner, (1..12).map { "$it घंटे" })
         binding.postHours.setSelection(7)
@@ -191,6 +195,9 @@ class DayJobPostActivity : AppCompatActivity() {
         lat = job.latitude; lng = job.longitude
         siteName = job.areaName ?: job.location.orEmpty()
         binding.postSite.text = siteName.ifBlank { "नक्शे पर लगा दी" }
+        pickedZones.clear()
+        job.zones.forEach { pickedZones[it.id] = it.name }
+        showZones()
         val form = binding.postPhotos.parent as LinearLayout
         if (job.photos.isNotEmpty()) form.addView(TextView(this).apply {
             text = "पिछले काम की ${job.photos.size} फ़ोटो साथ रहेंगी। नई फ़ोटो जोड़ेंगे तो उनकी जगह नई लगेंगी।"
@@ -233,6 +240,7 @@ class DayJobPostActivity : AppCompatActivity() {
             })
         }
         binding.postSubmit.text = "कल वाले लेबर बुलाएँ"
+        listOf(binding.postZonesLabel, binding.postZones, binding.postZonesHelp).forEach { it.visibility = android.view.View.GONE }
         renderWages()
     }
 
@@ -516,7 +524,48 @@ class DayJobPostActivity : AppCompatActivity() {
             photos = photos.toList(),
             repostedFromId = fromJob?.id,
             slotWages = own.filterValues { it != wage },
+            zoneIds = pickedZones.keys.toList(),
         )
+    }
+
+    /** Zones nearest the site first, with how many workers stand there; up to [MAX_ZONES]. */
+    private fun pickZones() {
+        binding.postZones.isEnabled = false
+        lifecycleScope.launch {
+            val result = repository.zones(lat, lng)
+            binding.postZones.isEnabled = true
+            val zones = (result as? DayJobOutcome.Ok)?.data?.zones.orEmpty()
+            if (result is DayJobOutcome.Fail) return@launch DayJobUi.toast(this@DayJobPostActivity, result.message)
+            if (zones.isEmpty()) return@launch DayJobUi.toast(this@DayJobPostActivity, "अभी कोई चौक नहीं बना है।")
+            val labels = zones.map { z ->
+                listOfNotNull(z.name, z.distanceKm?.let { DayJobFormat.distanceText(it) }, z.workersCount?.let { "$it लेबर" }).joinToString(" · ")
+            }.toTypedArray()
+            val checked = zones.map { it.id in pickedZones }.toBooleanArray()
+            val chosen = linkedMapOf<Int, String>().apply { putAll(pickedZones) }
+            AlertDialog.Builder(this@DayJobPostActivity, R.style.Theme_Rojgaarwaala_AlertDialog)
+                .setTitle("किस चौक पर ख़बर भेजें? ($MAX_ZONES तक)")
+                .setMultiChoiceItems(labels, checked) { dialog, which, on ->
+                    val z = zones[which]
+                    if (on && chosen.size >= MAX_ZONES) {
+                        (dialog as AlertDialog).listView.setItemChecked(which, false)
+                        checked[which] = false
+                        DayJobUi.toast(this@DayJobPostActivity, "$MAX_ZONES चौक से ज़्यादा नहीं चुन सकते।")
+                        return@setMultiChoiceItems
+                    }
+                    if (on) chosen[z.id] = z.name else chosen.remove(z.id)
+                }
+                .setPositiveButton("ठीक है") { _, _ ->
+                    pickedZones.clear()
+                    pickedZones.putAll(chosen)
+                    showZones()
+                }
+                .setNegativeButton("रहने दें", null)
+                .show()
+        }
+    }
+
+    private fun showZones() {
+        binding.postZones.text = pickedZones.values.joinToString(", ")
     }
 
     private fun preview() {
@@ -539,10 +588,11 @@ class DayJobPostActivity : AppCompatActivity() {
             "कब: ${DayJobFormat.whenText(draft.workDate, draft.startTime)} · ${draft.hours} घंटे",
             "कहाँ: ${draft.areaName.ifBlank { "नक्शे पर लगा दी" }}",
             "फ़ोटो: ${draft.photos.size}",
-        ).joinToString("\n")
+        ).plus(if (pickedZones.isEmpty()) emptyList() else listOf("चौक: " + pickedZones.values.joinToString(", ")))
+            .joinToString("\n")
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
             .setTitle("यह काम डालें?")
-            .setMessage(summary + "\n\n5 km के मज़दूरों को ख़बर जाएगी।")
+            .setMessage(summary + "\n\nपास के मज़दूरों को ख़बर जाएगी" + if (pickedZones.isEmpty()) "।" else ", और चुने हुए चौक के लेबर को भी।")
             .setPositiveButton("काम डालें") { _, _ -> publish(draft) }
             .setNegativeButton("बदलें", null)
             .show()
@@ -591,6 +641,8 @@ class DayJobPostActivity : AppCompatActivity() {
     }
 
     companion object {
+        private const val MAX_ZONES = 5
+
         private const val EXTRA_FROM_JOB = "from_job"
         private const val EXTRA_CALL_BACK = "call_back"
         private const val EXTRA_ONLY_BOOKING = "only_booking"

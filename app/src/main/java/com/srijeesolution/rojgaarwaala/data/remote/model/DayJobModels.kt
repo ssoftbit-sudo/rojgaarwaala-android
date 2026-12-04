@@ -81,6 +81,14 @@ data class DayJobZone(
     @SerializedName("district") val district: String? = null,
     @SerializedName("radius_km") val radiusKm: Int = 3,
     @SerializedName("distance_km") val distanceKm: Double? = null,
+    /** How many workers picked this zone (sent to companies choosing zones). */
+    @SerializedName("workers_count") val workersCount: Int? = null,
+)
+
+/** A zone the company picked for a job. */
+data class DayJobPickedZone(
+    @SerializedName("id") val id: Int = 0,
+    @SerializedName("name") val name: String = "",
 )
 
 data class DayJobZoneAsk(
@@ -226,6 +234,7 @@ data class DayJob(
     @SerializedName("latitude") val latitude: Double = 0.0,
     @SerializedName("longitude") val longitude: Double = 0.0,
     @SerializedName("photos") val photos: List<String> = emptyList(),
+    @SerializedName("zones") val zones: List<DayJobPickedZone> = emptyList(),
     @SerializedName("status") val status: String = "",
     @SerializedName("is_accepting") val isAccepting: Boolean = false,
     /** Null from an older server; then fall back to the status. */
