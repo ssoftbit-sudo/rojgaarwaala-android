@@ -41,8 +41,8 @@ android {
         applicationId = "com.srijeesolution.rojgaarwaala"
         minSdk = 24
         targetSdk = 36
-        versionCode = if (allowScreenCaptureForScreenshots) 63 else 62
-        versionName = if (allowScreenCaptureForScreenshots) "2.0.43-screenshots" else "2.0.42"
+        versionCode = if (allowScreenCaptureForScreenshots) 64 else 63
+        versionName = if (allowScreenCaptureForScreenshots) "2.0.44-screenshots" else "2.0.43"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndkVersion = "28.2.13676358"
         manifestPlaceholders["mapsApiKey"] = mapsApiKey
