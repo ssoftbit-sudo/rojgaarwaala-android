@@ -134,18 +134,18 @@ class DayJobRepository @Inject constructor() {
     suspend fun show(id: Int): DayJobOutcome<DayJob?> = call { api.show(id) }.mapData { it.job }
 
     suspend fun accept(id: Int, trade: String): DayJobOutcome<DayJob?> =
-        call { api.accept(id, DayJobAcceptRequest(trade)) }.mapData { it.job }
+        call { com.srijeesolution.rojgaarwaala.utils.DayJobChime.stop(); api.accept(id, DayJobAcceptRequest(trade)) }.mapData { it.job }
 
     /** "अभी Book करें" on a held seat. */
     suspend fun book(bookingId: Int): DayJobOutcome<DayJob?> = call { api.book(bookingId) }.mapData { it.job }
 
     /** The leader answers their team's turn. */
     suspend fun answerTeamTurn(jobId: Int, yes: Boolean): DayJobOutcome<DayJob?> =
-        call { api.teamTurn(jobId, com.srijeesolution.rojgaarwaala.data.remote.model.DayJobYesRequest(yes)) }.mapData { it.job }
+        call { com.srijeesolution.rojgaarwaala.utils.DayJobChime.stop(); api.teamTurn(jobId, com.srijeesolution.rojgaarwaala.data.remote.model.DayJobYesRequest(yes)) }.mapData { it.job }
 
     suspend fun inviteMember(jobId: Int, userId: Int): DayJobOutcome<Any?> = call { api.inviteMember(jobId, userId) }
 
-    suspend fun reject(jobId: Int): DayJobOutcome<Any?> = call { api.reject(jobId) }
+    suspend fun reject(jobId: Int): DayJobOutcome<Any?> = call { com.srijeesolution.rojgaarwaala.utils.DayJobChime.stop(); api.reject(jobId) }
 
     suspend fun zones(latitude: Double?, longitude: Double?): DayJobOutcome<com.srijeesolution.rojgaarwaala.data.remote.model.DayJobZonesData> =
         call { api.zones(latitude, longitude) }
@@ -210,7 +210,7 @@ class DayJobRepository @Inject constructor() {
         call { api.teamOptions(jobId) }
 
     suspend fun acceptForTeam(jobId: Int, picks: List<com.srijeesolution.rojgaarwaala.data.remote.model.DayJobTeamPick>): DayJobOutcome<DayJob?> =
-        call { api.acceptForTeam(jobId, com.srijeesolution.rojgaarwaala.data.remote.model.DayJobTeamAcceptRequest(picks)) }.mapData { it.job }
+        call { com.srijeesolution.rojgaarwaala.utils.DayJobChime.stop(); api.acceptForTeam(jobId, com.srijeesolution.rojgaarwaala.data.remote.model.DayJobTeamAcceptRequest(picks)) }.mapData { it.job }
 
     suspend fun saveWorkerProfile(age: String, experience: String, address: String, emergency: String, photo: java.io.File?): DayJobOutcome<*> {
         val text = "text/plain".toMediaType()

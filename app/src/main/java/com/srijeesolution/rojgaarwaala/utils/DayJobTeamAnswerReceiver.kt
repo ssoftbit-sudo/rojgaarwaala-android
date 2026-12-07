@@ -28,6 +28,7 @@ class DayJobTeamAnswerReceiver : BroadcastReceiver() {
         val bookingId = intent.getIntExtra(EXTRA_BOOKING, 0)
         val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION, 0)
         if (bookingId == 0) return
+        DayJobChime.stop()
         val yes = intent.action == ACTION_YES
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {

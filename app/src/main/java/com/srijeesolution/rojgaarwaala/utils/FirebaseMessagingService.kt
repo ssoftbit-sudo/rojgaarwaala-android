@@ -91,17 +91,24 @@ class FirebaseMessagingService : FirebaseMessagingService() {
         
         Log.d(TAG, "Final Notification Type: $type, ID: $id, Application ID: $applicationId")
         Log.d(TAG, "Creating notification with title: $title, body: $body")
-        sendNotification(title, body, type, id, applicationId, remoteMessage.data["booking_id"]?.toIntOrNull())
+        val shownId = sendNotification(title, body, type, id, applicationId, remoteMessage.data["booking_id"]?.toIntOrNull())
         // New work, a team booking or the team's turn: read aloud when the server sends words for it.
         if (type?.startsWith("day_job_") == true) {
             val words = remoteMessage.data["speak"]
-            DayJobChime.playThen(this) { DayJobSpeaker.speak(this, words) }
+            if (type in RING_TYPES) {
+                DayJobChime.ringUntilAnswered(this, shownId, words)
+            } else {
+                DayJobChime.playThen(this) { DayJobSpeaker.speak(this, words) }
+            }
             sendBroadcast(android.content.Intent(com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob.DayJobFlash.ACTION_CHANGED).setPackage(packageName))
-            if (type in setOf("day_job_new", "day_job_team_ask", "day_job_rebook", "day_job_invite")) {
+            if (type in RING_TYPES) {
                 sendBroadcast(android.content.Intent(com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob.DayJobFlash.ACTION_NEW_WORK).setPackage(packageName))
             }
         }
     }
+
+    /** New work that waits for an answer: these ring again and again until answered. */
+    private val RING_TYPES = setOf("day_job_new", "day_job_team_ask", "day_job_rebook", "day_job_invite")
 
     private fun sendRegistrationToServer(token: String) {
         // TODO: Implement this method to send token to your app server.
@@ -114,7 +121,7 @@ class FirebaseMessagingService : FirebaseMessagingService() {
         id: String?,
         applicationId: String? = null,
         bookingId: Int? = null,
-    ) {
+    ): Int {
         Log.d(TAG, "=== SENDING NOTIFICATION ===")
         Log.d(TAG, "Title: $title")
         Log.d(TAG, "Body: $messageBody")
@@ -220,5 +227,6 @@ class FirebaseMessagingService : FirebaseMessagingService() {
         
         Log.d(TAG, "Notification sent with ID: $notificationId")
         Log.d(TAG, "=== NOTIFICATION SENT SUCCESSFULLY ===")
+        return notificationId
     }
 } 
