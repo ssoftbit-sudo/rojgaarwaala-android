@@ -513,7 +513,7 @@ class DayJobDetailActivity : AppCompatActivity() {
             actions.addView(note("काम पूरा हुआ? मज़दूरों को स्टार देकर Job Done दबाएँ। तभी नया काम डाल पाएँगे।", R.color.white))
             if (waitingDone.size > 1) actions.addView(button("✅  सबका Job Done (${waitingDone.size})", 2) {
                 DayJobUi.askStars(this, "सबका Job Done", "सभी ${waitingDone.size} मज़दूरों को कितने स्टार देंगे? किसी को अलग देना हो तो नीचे उसके नाम पर Job Done दबाएँ।") { stars ->
-                    act { repository.companyDoneAll(job.id, stars) }
+                    act(then = { afterDone("सबका") }) { repository.companyDoneAll(job.id, stars) }
                 }
             })
         }
@@ -710,7 +710,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                     setPadding(DayJobUi.dp(context, 10), DayJobUi.dp(context, 8), DayJobUi.dp(context, 10), DayJobUi.dp(context, 8))
                     setOnClickListener {
                         DayJobUi.askStars(this@DayJobDetailActivity, "Job Done", "${b.name ?: "मज़दूर"} को कितने स्टार देंगे?") { stars ->
-                            act { repository.companyDone(b.id, stars) }
+                            act(then = { afterDone(b.name ?: "मज़दूर") }) { repository.companyDone(b.id, stars) }
                         }
                     }
                 })
@@ -825,6 +825,17 @@ class DayJobDetailActivity : AppCompatActivity() {
             .show()
     }
 
+    /** Job Done given: only two ways on — more work (ask OT) or the worker goes home. */
+    private fun afterDone(name: String) {
+        AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
+            .setTitle("✓ $name का Job Done")
+            .setMessage("अब क्या करना है?")
+            .setCancelable(false)
+            .setPositiveButton("⏱  काम बाकी है? OT पूछें") { _, _ -> job?.let { askOvertime(it) } }
+            .setNegativeButton("🏠  घर जाना है") { _, _ -> }
+            .show()
+    }
+
     /** Work over: the supervisor types the worker's done code and gives stars. */
     private fun askDoneCode(bookingId: Int, name: String) {
         val input = android.widget.EditText(this).apply {
@@ -845,7 +856,7 @@ class DayJobDetailActivity : AppCompatActivity() {
             .setPositiveButton("आगे") { _, _ ->
                 val code = input.text.toString().trim()
                 DayJobUi.askStars(this, "Job Done", "$name को कितने स्टार देंगे?") { stars ->
-                    act(failAsDialog = true) { repository.finishWork(bookingId, code, stars) }
+                    act(failAsDialog = true, then = { afterDone(name) }) { repository.finishWork(bookingId, code, stars) }
                 }
             }
             .setNegativeButton("रहने दें", null)
@@ -1127,7 +1138,7 @@ class DayJobDetailActivity : AppCompatActivity() {
 
     /** Runs an action, shows the server's message, and reloads (or opens the new job). */
     /** [failAsDialog]: a refusal the worker must read (e.g. Job Done pending) stays on screen instead of a toast. */
-    private fun act(failAsDialog: Boolean = false, block: suspend () -> DayJobOutcome<Any?>) {
+    private fun act(failAsDialog: Boolean = false, then: (() -> Unit)? = null, block: suspend () -> DayJobOutcome<Any?>) {
         binding.detailLoading.visibility = View.VISIBLE
         lifecycleScope.launch {
             val result = block()
@@ -1142,6 +1153,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                     } else {
                         load()
                     }
+                    then?.invoke()
                 }
                 is DayJobOutcome.Fail -> if (failAsDialog) {
                     // Refused for an unfilled profile: the button takes them straight there.
