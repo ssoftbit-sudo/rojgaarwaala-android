@@ -254,7 +254,7 @@ class DayJobRepository @Inject constructor() {
     private suspend fun <T> call(block: suspend () -> Response<DayJobEnvelope<T>>): DayJobOutcome<T> =
         withContext(Dispatchers.IO) {
             try {
-                val response = block()
+                val response = withNetworkRetry(block)
                 val body = response.body()
                 if (response.isSuccessful && body != null && body.status) {
                     @Suppress("UNCHECKED_CAST")
@@ -263,9 +263,31 @@ class DayJobRepository @Inject constructor() {
                     DayJobOutcome.Fail(errorMessage(response.errorBody()?.string(), body?.message))
                 }
             } catch (e: Exception) {
-                DayJobOutcome.Fail("इंटरनेट नहीं है। फिर कोशिश करें।")
+                DayJobOutcome.Fail("इंटरनेट नहीं है। आपका भरा हुआ सब सुरक्षित है, नेट आने पर फिर दबाएँ।")
             }
         }
+
+    /**
+     * Network gone for a moment: wait and send again by itself (up to a minute), so
+     * nothing filled in has to be typed again. Only for failures where the request
+     * never reached the server, so nothing is ever saved twice.
+     */
+    private suspend fun <R> withNetworkRetry(block: suspend () -> R): R {
+        val until = System.currentTimeMillis() + NETWORK_WAIT_MS
+        while (true) {
+            try {
+                return block()
+            } catch (e: java.io.IOException) {
+                val neverSent = e is java.net.UnknownHostException || e is java.net.ConnectException || e is java.net.NoRouteToHostException
+                if (!neverSent || System.currentTimeMillis() > until) throw e
+                kotlinx.coroutines.delay(3_000)
+            }
+        }
+    }
+
+    private companion object {
+        const val NETWORK_WAIT_MS = 60_000L
+    }
 
     private fun errorMessage(errorBody: String?, fallback: String?): String {
         val fromBody = runCatching { JSONObject(errorBody.orEmpty()).optString("message") }.getOrNull()
