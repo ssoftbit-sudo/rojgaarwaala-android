@@ -170,13 +170,73 @@ class DayJobPostActivity : AppCompatActivity() {
                             binding.postSite.text = siteName.ifBlank { "नक्शे पर लगा दी" }
                         }
                     }
+                    if (intent.getIntExtra(EXTRA_FROM_JOB, 0) == 0) restoreSaved()
                     renderSlots()
+                    renderWages()
                 }
                 is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobPostActivity, result.message)
             }
             val from = intent.getIntExtra(EXTRA_FROM_JOB, 0)
             if (from > 0) (repository.show(from) as? DayJobOutcome.Ok)?.data?.let { fillFrom(it) }
         }
+    }
+
+    private var posted = false
+
+    private fun savedPrefs() = getSharedPreferences("day_job_post", MODE_PRIVATE)
+
+    /** A new job's form is kept on the phone, so a lost network or a closed app loses nothing. */
+    override fun onPause() {
+        super.onPause()
+        if (posted || intent.getIntExtra(EXTRA_FROM_JOB, 0) != 0 || trades.isEmpty()) return
+        val o = org.json.JSONObject()
+            .put("title", binding.postTitle.text.toString())
+            .put("description", binding.postDescription.text.toString())
+            .put("wage", binding.postWage.text.toString())
+            .put("hours", binding.postHours.selectedItemPosition)
+            .put("date", workDate?.toString())
+            .put("time", startTime)
+            .put("site", siteName)
+            .put("counts", org.json.JSONObject(counts.filterValues { it > 0 } as Map<*, *>))
+            .put("wages", org.json.JSONObject(tradeWages as Map<*, *>))
+            .put("zones", org.json.JSONObject(pickedZones.mapKeys { it.key.toString() } as Map<*, *>))
+            .put("photos", org.json.JSONArray(photos.map { it.absolutePath }))
+        lat?.let { o.put("lat", it) }
+        lng?.let { o.put("lng", it) }
+        val empty = o.optString("title").isBlank() && counts.values.all { it == 0 } && o.optString("wage").isBlank()
+        savedPrefs().edit().apply { if (empty) remove(KEY_SAVED) else putString(KEY_SAVED, o.toString()) }.apply()
+    }
+
+    private fun restoreSaved() {
+        val o = runCatching { org.json.JSONObject(savedPrefs().getString(KEY_SAVED, null) ?: return) }.getOrNull() ?: return
+        binding.postTitle.setText(o.optString("title"))
+        binding.postDescription.setText(o.optString("description"))
+        binding.postWage.setText(o.optString("wage"))
+        binding.postHours.setSelection(o.optInt("hours", 7).coerceIn(0, 11))
+        val today = LocalDate.now()
+        runCatching { LocalDate.parse(o.optString("date")) }.getOrNull()?.takeIf { !it.isBefore(today) }?.let { d ->
+            workDate = d
+            val chip = binding.postDateChips.getChildAt(if (d == today) 0 else if (d == today.plusDays(1)) 1 else 2) as? com.google.android.material.chip.Chip
+            if (d.isAfter(today.plusDays(1))) chip?.text = DayJobFormat.whenText(d.toString(), "", today).substringBefore(",")
+            chip?.isChecked = true
+        }
+        o.optString("time").takeIf { it.isNotBlank() && it != "null" }?.let {
+            startTime = it
+            binding.postTime.text = DayJobFormat.whenText(today.toString(), it).substringAfter(", ")
+        }
+        if (o.has("lat") && o.has("lng")) {
+            lat = o.getDouble("lat"); lng = o.getDouble("lng"); siteName = o.optString("site")
+            binding.postSite.text = siteName.ifBlank { "नक्शे पर लगा दी" }
+        }
+        o.optJSONObject("counts")?.let { c -> counts.clear(); c.keys().forEach { k -> counts[k] = c.optInt(k) } }
+        o.optJSONObject("wages")?.let { w -> tradeWages.clear(); w.keys().forEach { k -> tradeWages[k] = w.optInt(k) } }
+        o.optJSONObject("zones")?.let { z -> pickedZones.clear(); z.keys().forEach { k -> k.toIntOrNull()?.let { pickedZones[it] = z.optString(k) } }; showZones() }
+        o.optJSONArray("photos")?.let { a ->
+            photos.clear()
+            for (i in 0 until a.length()) File(a.getString(i)).takeIf { it.exists() }?.let { photos.add(it) }
+            renderPhotos()
+        }
+        DayJobUi.toast(this, "पिछली बार भरा हुआ काम वापस आ गया।")
     }
 
     /** Everything of the old job, for today; the company changes only what is different. */
@@ -638,6 +698,8 @@ class DayJobPostActivity : AppCompatActivity() {
                         startActivity(if (it.status == "open") DayJobSearchingActivity.intent(this@DayJobPostActivity, it.id)
                         else DayJobDetailActivity.intent(this@DayJobPostActivity, it.id))
                     }
+                    posted = true
+                    savedPrefs().edit().remove(KEY_SAVED).apply()
                     setResult(RESULT_OK)
                     finish()
                 }
@@ -648,6 +710,7 @@ class DayJobPostActivity : AppCompatActivity() {
 
     companion object {
         private const val MAX_ZONES = 5
+        private const val KEY_SAVED = "saved_form"
 
         private const val EXTRA_FROM_JOB = "from_job"
         private const val EXTRA_CALL_BACK = "call_back"
