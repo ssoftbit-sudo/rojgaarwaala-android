@@ -104,19 +104,22 @@ internal object DayJobUi {
 
     fun dp(context: Context, value: Int) = (value * context.resources.displayMetrics.density).toInt()
 
-    /** Amber when chosen, dark otherwise; same look as the resume builder chips. */
+    /** Green when chosen, white otherwise (Royal). */
     fun chip(context: Context, text: String, checked: Boolean): Chip = Chip(context).apply {
         this.text = text
         isCheckable = true
         isChecked = checked
         isCheckedIconVisible = false
         val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+        // Royal: green when chosen, white with a soft line otherwise.
         chipBackgroundColor = ColorStateList(states, intArrayOf(
-            ContextCompat.getColor(context, R.color.brand_color_yellow), Color.parseColor("#1C1C1C"),
+            ContextCompat.getColor(context, R.color.royal_green), Color.WHITE,
         ))
-        setTextColor(ColorStateList(states, intArrayOf(ContextCompat.getColor(context, R.color.on_brand), Color.WHITE)))
+        setTextColor(ColorStateList(states, intArrayOf(Color.WHITE, ContextCompat.getColor(context, R.color.text_primary))))
         chipStrokeWidth = dp(context, 1).toFloat()
-        chipStrokeColor = ColorStateList.valueOf(Color.parseColor("#444444"))
+        chipStrokeColor = ColorStateList(states, intArrayOf(
+            ContextCompat.getColor(context, R.color.royal_green), ContextCompat.getColor(context, R.color.royal_line),
+        ))
     }
 
     /** Status pill: green when people are coming, amber while open, red/grey when it ended badly. */

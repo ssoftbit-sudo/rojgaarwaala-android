@@ -679,10 +679,10 @@ class ResumeBuilderActivity : AppCompatActivity() {
 
     private fun chipColors(): Pair<ColorStateList, ColorStateList> {
         val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        val amber = ContextCompat.getColor(this, R.color.brand_color_yellow)
-        val onBrand = ContextCompat.getColor(this, R.color.on_brand)
-        return ColorStateList(states, intArrayOf(amber, Color.parseColor("#1C1C1C"))) to
-            ColorStateList(states, intArrayOf(onBrand, Color.WHITE))
+        val green = ContextCompat.getColor(this, R.color.royal_green)
+        val ink = ContextCompat.getColor(this, R.color.text_primary)
+        return ColorStateList(states, intArrayOf(green, Color.WHITE)) to
+            ColorStateList(states, intArrayOf(Color.WHITE, ink))
     }
 
     private fun baseChip(text: String): Chip = Chip(this).apply {
@@ -691,7 +691,7 @@ class ResumeBuilderActivity : AppCompatActivity() {
         chipBackgroundColor = bg
         setTextColor(fg)
         chipStrokeWidth = dp(1).toFloat()
-        chipStrokeColor = ColorStateList.valueOf(Color.parseColor("#444444"))
+        chipStrokeColor = ColorStateList.valueOf(ContextCompat.getColor(this@ResumeBuilderActivity, R.color.royal_line))
         isCheckedIconVisible = false
     }
 
