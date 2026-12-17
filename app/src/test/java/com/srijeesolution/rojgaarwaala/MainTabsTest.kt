@@ -11,23 +11,20 @@ import org.junit.Test
 class MainTabsTest {
 
     @Test
-    fun `bottom bar is profile, category, home, free job, stories`() {
+    fun `bottom bar is reels, free job, home, notifications, settings`() {
         assertEquals(
             listOf(
-                MainTabs.PROFILE,
-                MainTabs.CATEGORIES,
-                MainTabs.HOME,
+                MainTabs.REELS,
                 MainTabs.FREE_JOB,
-                MainTabs.STORIES,
+                MainTabs.HOME,
+                MainTabs.NOTIFICATIONS,
+                MainTabs.SETTINGS,
             ),
             MainTabs.bottomOrder,
         )
-        assertEquals(0, MainTabs.PROFILE)
-        assertEquals(1, MainTabs.CATEGORIES)
-        assertEquals(2, MainTabs.HOME)
-        assertEquals(3, MainTabs.FREE_JOB)
-        assertEquals(4, MainTabs.STORIES)
-        assertEquals(5, MainTabs.ADD_JOB)
+        assertEquals(2, MainTabs.bottomOrder.indexOf(MainTabs.HOME))
+        assertTrue(MainTabs.PROFILE !in MainTabs.bottomOrder)
+        assertTrue(MainTabs.ADD_JOB !in MainTabs.bottomOrder)
         assertEquals(MainTabs.FREE_JOB, JobAlertNavigation.TAB_FREE_JOB)
     }
 }

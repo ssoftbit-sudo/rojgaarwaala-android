@@ -60,6 +60,13 @@ interface HomePageRepository {
     fun getJobList(): Flow<ApiResult<JobListResponse>>
     fun getCategoryVideos(id: Int, page: Int = 1, perPage: Int = 20): Flow<ApiResult<CategoryVideosResponse>>
     fun getTopVideos(page: Int = 1, perPage: Int = 20): Flow<ApiResult<TopVideosListResponse>>
+
+    fun getReels(
+        seed: String,
+        categoryId: Int?,
+        page: Int,
+        perPage: Int = 10,
+    ): Flow<ApiResult<com.srijeesolution.rojgaarwaala.data.remote.model.ReelsResponse>>
     fun likeVideo(videoId: Int): Flow<ApiResult<VideoLikeApiModel>>
     fun unlikeVideo(videoId: Int): Flow<ApiResult<VideoLikeApiModel>>
     fun removeVideoReaction(videoId: Int): Flow<ApiResult<VideoLikeApiModel>>

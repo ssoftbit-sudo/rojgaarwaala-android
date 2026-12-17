@@ -1,0 +1,65 @@
+package com.srijeesolution.rojgaarwaala.presentation.viewmodel
+
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.srijeesolution.rojgaarwaala.data.remote.model.ReelItem
+import com.srijeesolution.rojgaarwaala.domain.repository.HomePageRepository
+import com.srijeesolution.rojgaarwaala.network.handler.ApiResult
+import com.srijeesolution.rojgaarwaala.utils.ReelsFeed
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class ReelsViewModel @Inject constructor(
+    private val repository: HomePageRepository,
+) : ViewModel() {
+
+    data class State(
+        val items: List<ReelItem> = emptyList(),
+        val loading: Boolean = false,
+        val error: Boolean = false,
+        val categoryId: Int? = null,
+    )
+
+    private val _state = MutableLiveData(State())
+    val state: LiveData<State> = _state
+
+    private var feed = ReelsFeed()
+    private var job: Job? = null
+
+    /** Pull-to-refresh and category change: a new seed means a new order. */
+    fun refresh(categoryId: Int? = _state.value?.categoryId) {
+        feed = ReelsFeed()
+        _state.value = State(loading = true, categoryId = categoryId)
+        load(1)
+    }
+
+    fun loadMoreIfNeeded(position: Int) {
+        val s = _state.value ?: return
+        if (!s.loading && feed.shouldLoadMore(position, s.items.size)) load(feed.nextPage)
+    }
+
+    private fun load(page: Int) {
+        job?.cancel()
+        val categoryId = _state.value?.categoryId
+        _state.value = _state.value?.copy(loading = true, error = false)
+        job = viewModelScope.launch {
+            repository.getReels(feed.seed, categoryId, page).collectLatest { result ->
+                when (result) {
+                    is ApiResult.Success -> {
+                        val data = result.data?.data
+                        feed.accept(page, data?.items.orEmpty(), data?.pagination?.hasMore == true)
+                        _state.postValue(State(items = feed.items, categoryId = categoryId))
+                    }
+                    is ApiResult.Error -> _state.postValue(_state.value?.copy(loading = false, error = true))
+                    is ApiResult.Loading -> Unit
+                }
+            }
+        }
+    }
+}

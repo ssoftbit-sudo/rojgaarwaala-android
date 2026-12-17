@@ -196,6 +196,12 @@ class HomePageRepositoryImpl @Inject constructor() : HomePageRepository, BaseApi
         })
     }.flowOn(Dispatchers.IO)
 
+    override fun getReels(seed: String, categoryId: Int?, page: Int, perPage: Int) = flow {
+        emit(safeApiCall {
+            RetrofitApiService.create(BASE_URL).getReels(seed, categoryId, page, perPage)
+        })
+    }.flowOn(Dispatchers.IO)
+
     override fun likeVideo(videoId: Int) = flow {
         val request = HashMap<String, Any>()
         request["video_id"] = videoId

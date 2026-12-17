@@ -1,0 +1,312 @@
+package com.srijeesolution.rojgaarwaala.presentation.ui.activity
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.os.bundleOf
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.PlayerView
+import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import androidx.viewpager2.widget.ViewPager2
+import com.bumptech.glide.Glide
+import com.srijeesolution.rojgaarwaala.R
+import com.srijeesolution.rojgaarwaala.data.remote.model.Category
+import com.srijeesolution.rojgaarwaala.data.remote.model.ReelItem
+import com.srijeesolution.rojgaarwaala.network.handler.ApiResult
+import com.srijeesolution.rojgaarwaala.presentation.viewmodel.HomePageViewModel
+import com.srijeesolution.rojgaarwaala.presentation.viewmodel.ReelsViewModel
+import com.srijeesolution.rojgaarwaala.utils.JobTitleCopy
+import com.srijeesolution.rojgaarwaala.utils.ReelText
+import com.srijeesolution.rojgaarwaala.utils.VideoNewTagUtils
+import com.srijeesolution.rojgaarwaala.utils.sp.SharedPrefs
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+
+/**
+ * Reels tab: new videos, then category videos (Apply + Call), with a story
+ * (no Apply) after every few. Swipe up for the next one, pull down for a new list.
+ */
+@AndroidEntryPoint
+class ReelsFragment : Fragment() {
+
+    @Inject
+    lateinit var sharedPrefs: SharedPrefs
+
+    private lateinit var reels: ReelsViewModel
+    private lateinit var home: HomePageViewModel
+    private var player: ExoPlayer? = null
+    private var playerView: PlayerView? = null
+    private var pager: ViewPager2? = null
+    private val adapter = ReelsAdapter(::onApply, ::onCall, ::onShare, ::onStoryLink)
+    private var current = -1
+    private val counted = mutableSetOf<Int>()
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
+        inflater.inflate(R.layout.fragment_reels, container, false)
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        reels = ViewModelProvider(this)[ReelsViewModel::class.java]
+        home = ViewModelProvider(this)[HomePageViewModel::class.java]
+        val refresh = view.findViewById<SwipeRefreshLayout>(R.id.reelsRefresh)
+        val loading = view.findViewById<View>(R.id.reelsLoading)
+        val empty = view.findViewById<View>(R.id.reelsEmpty)
+        val chips = view.findViewById<LinearLayout>(R.id.reelsChips)
+
+        player = ExoPlayer.Builder(requireContext()).build().apply {
+            repeatMode = Player.REPEAT_MODE_ONE
+            addListener(object : Player.Listener {
+                override fun onPlaybackStateChanged(state: Int) {
+                    if (state == Player.STATE_READY) countView()
+                }
+            })
+        }
+        playerView = PlayerView(requireContext()).apply {
+            useController = false
+            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+            player = this@ReelsFragment.player
+        }
+
+        pager = view.findViewById<ViewPager2>(R.id.reelsPager).apply {
+            adapter = this@ReelsFragment.adapter
+            offscreenPageLimit = 1
+            registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+                override fun onPageSelected(position: Int) {
+                    play(position)
+                    reels.loadMoreIfNeeded(position)
+                }
+            })
+        }
+
+        refresh.setOnRefreshListener { reels.refresh() }
+        view.findViewById<View>(R.id.reelsEmptyAction).setOnClickListener {
+            renderChips(chips, null)
+            reels.refresh(null)
+        }
+
+        reels.state.observe(viewLifecycleOwner) { s ->
+            val firstLoad = adapter.itemCount == 0 || s.items.firstOrNull()?.id != adapter.items.firstOrNull()?.id
+            adapter.submit(s.items)
+            refresh.isRefreshing = false
+            loading.visibility = if (s.loading && s.items.isEmpty()) View.VISIBLE else View.GONE
+            empty.visibility = if (!s.loading && s.items.isEmpty()) View.VISIBLE else View.GONE
+            view.findViewById<TextView>(R.id.reelsEmptyText).text =
+                if (s.error) "इंटरनेट नहीं है या रील्स नहीं आईं" else "इस कैटेगरी में अभी कोई रील नहीं"
+            if (firstLoad && s.items.isNotEmpty()) {
+                current = -1
+                pager?.setCurrentItem(0, false)
+                pager?.post { play(pager?.currentItem ?: 0) }
+            }
+        }
+
+        home.categoriesLiveData.observe(viewLifecycleOwner) { result ->
+            val list = (result as? ApiResult.Success)?.data?.dataObj?.let { it.categoryList ?: it.categories }.orEmpty()
+            categories = list.filter { it.id != null && !it.title.isNullOrBlank() }
+            renderChips(chips, reels.state.value?.categoryId)
+        }
+        home.getCategoriesData()
+        renderChips(chips, null)
+
+        val startCategory = arguments?.getInt(ARG_CATEGORY_ID)?.takeIf { it > 0 }
+        if (reels.state.value?.items.isNullOrEmpty()) reels.refresh(startCategory)
+    }
+
+    private var categories: List<Category> = emptyList()
+
+    private fun renderChips(container: LinearLayout, selected: Int?) {
+        container.removeAllViews()
+        val all = listOf<Pair<Int?, String>>(null to "सब") + categories.map { it.id to it.title.orEmpty() }
+        all.forEach { (id, title) ->
+            container.addView(TextView(requireContext()).apply {
+                text = title
+                textSize = 13f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setBackgroundResource(R.drawable.bg_reel_chip)
+                isSelected = id == selected
+                setTextColor(if (isSelected) 0xFF3A2600.toInt() else 0xFFFFFFFF.toInt())
+                val h = dp(14)
+                setPadding(h, dp(7), h, dp(7))
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply { marginEnd = dp(6) }
+                setOnClickListener {
+                    if (id != reels.state.value?.categoryId) {
+                        renderChips(container, id)
+                        reels.refresh(id)
+                    }
+                }
+            })
+        }
+    }
+
+    private fun play(position: Int) {
+        val item = adapter.items.getOrNull(position) ?: return
+        if (position == current) return
+        current = position
+        val p = player ?: return
+        val pv = playerView ?: return
+        (pv.parent as? ViewGroup)?.removeView(pv)
+        p.stop()
+        val url = item.playableUrl
+        val holder = (pager?.getChildAt(0) as? RecyclerView)?.findViewHolderForAdapterPosition(position) as? ReelsAdapter.Holder
+        if (url.isNullOrBlank() || holder == null) return
+        holder.videoHost.addView(pv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        p.setMediaItem(MediaItem.fromUri(url))
+        p.prepare()
+        p.playWhenReady = true
+    }
+
+    private fun countView() {
+        val item = adapter.items.getOrNull(current) ?: return
+        val id = item.id ?: return
+        if (item.isStory || !counted.add(id)) return
+        home.incrementVideoView(id)
+        VideoNewTagUtils.markViewed(sharedPrefs, id)
+    }
+
+    private fun onApply(item: ReelItem) {
+        val id = item.id ?: return
+        startActivity(
+            Intent(requireContext(), ApplyFormActivity::class.java).apply {
+                putExtra("video_id", id)
+                item.title?.let { putExtra("video_title", JobTitleCopy.forRequest(it)) }
+            },
+        )
+    }
+
+    private fun onCall(item: ReelItem) {
+        val phone = item.phoneNumber?.filter { it.isDigit() || it == '+' }.orEmpty()
+        if (phone.isNotBlank()) startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")))
+    }
+
+    private fun onShare(item: ReelItem) {
+        val text = ReelText.shareText(item)
+        startActivity(
+            Intent.createChooser(
+                Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, text)
+                },
+                "शेयर करें",
+            ),
+        )
+    }
+
+    private fun onStoryLink(item: ReelItem) {
+        val link = item.linkUrl?.takeIf { it.startsWith("http") } ?: return
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link))) }
+    }
+
+    override fun onPause() {
+        player?.pause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (current >= 0) player?.play()
+    }
+
+    override fun onDestroyView() {
+        player?.release()
+        player = null
+        playerView = null
+        pager = null
+        current = -1
+        super.onDestroyView()
+    }
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    companion object {
+        private const val ARG_CATEGORY_ID = "category_id"
+
+        fun forCategory(categoryId: Int?) = ReelsFragment().apply {
+            arguments = bundleOf(ARG_CATEGORY_ID to (categoryId ?: 0))
+        }
+    }
+}
+
+private class ReelsAdapter(
+    private val onApply: (ReelItem) -> Unit,
+    private val onCall: (ReelItem) -> Unit,
+    private val onShare: (ReelItem) -> Unit,
+    private val onStoryLink: (ReelItem) -> Unit,
+) : RecyclerView.Adapter<ReelsAdapter.Holder>() {
+
+    var items: List<ReelItem> = emptyList()
+        private set
+
+    fun submit(list: List<ReelItem>) {
+        val grewOnly = list.size >= items.size && list.take(items.size) == items
+        val old = items.size
+        items = list
+        if (grewOnly && old > 0) notifyItemRangeInserted(old, list.size - old) else notifyDataSetChanged()
+    }
+
+    override fun getItemCount() = items.size
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+        Holder(LayoutInflater.from(parent.context).inflate(R.layout.item_reel, parent, false))
+
+    override fun onBindViewHolder(holder: Holder, position: Int) {
+        val item = items[position]
+        val ctx = holder.itemView.context
+        holder.videoHost.removeAllViews()
+        Glide.with(ctx).load(item.coverUrl).into(holder.cover)
+
+        holder.badge.text = ReelText.badge(item)
+        holder.badge.setBackgroundResource(R.drawable.bg_reel_badge)
+        holder.badge.background.mutate().setTint(ReelText.badgeColor(item))
+        holder.ago.text = ReelText.ago(item.publishDate ?: item.createdAt)
+        holder.title.text = item.title.orEmpty()
+        holder.sub.text = if (item.isStory) item.description.orEmpty() else item.offer.orEmpty()
+        holder.sub.visibility = if (holder.sub.text.isNullOrBlank()) View.GONE else View.VISIBLE
+        holder.place.text = item.location?.let { "📍 $it" }.orEmpty()
+        holder.place.visibility = if (item.isStory || item.location.isNullOrBlank()) View.GONE else View.VISIBLE
+
+        if (item.isStory) {
+            // Stories never carry Apply; a story with a link gets "और जानें".
+            holder.call.visibility = View.GONE
+            val hasLink = item.linkUrl?.startsWith("http") == true
+            holder.actions.visibility = if (hasLink) View.VISIBLE else View.GONE
+            holder.apply.text = "और जानें  →"
+            holder.apply.setOnClickListener { onStoryLink(item) }
+        } else {
+            holder.actions.visibility = View.VISIBLE
+            holder.apply.text = "आवेदन करें  →"
+            holder.apply.setOnClickListener { onApply(item) }
+            val hasPhone = !item.phoneNumber.isNullOrBlank()
+            holder.call.visibility = if (hasPhone) View.VISIBLE else View.GONE
+            holder.call.setOnClickListener { onCall(item) }
+        }
+        holder.share.setOnClickListener { onShare(item) }
+    }
+
+    class Holder(view: View) : RecyclerView.ViewHolder(view) {
+        val cover: ImageView = view.findViewById(R.id.reelCover)
+        val videoHost: FrameLayout = view.findViewById(R.id.reelVideoHost)
+        val badge: TextView = view.findViewById(R.id.reelBadge)
+        val ago: TextView = view.findViewById(R.id.reelAgo)
+        val title: TextView = view.findViewById(R.id.reelTitle)
+        val sub: TextView = view.findViewById(R.id.reelSub)
+        val place: TextView = view.findViewById(R.id.reelPlace)
+        val actions: View = view.findViewById(R.id.reelActions)
+        val apply: TextView = view.findViewById(R.id.reelApply)
+        val call: View = view.findViewById(R.id.reelCall)
+        val share: View = view.findViewById(R.id.reelShare)
+    }
+}

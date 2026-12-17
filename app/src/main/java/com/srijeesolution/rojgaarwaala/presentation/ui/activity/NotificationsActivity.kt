@@ -64,7 +64,7 @@ class NotificationsActivity : AppCompatActivity() {
     }
 }
 
-private class NotificationsAdapter(
+internal class NotificationsAdapter(
     private val items: List<InAppNotification>,
     private val onClick: (InAppNotification) -> Unit,
 ) : RecyclerView.Adapter<NotificationsAdapter.Holder>() {

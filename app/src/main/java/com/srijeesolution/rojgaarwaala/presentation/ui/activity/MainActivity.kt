@@ -73,31 +73,27 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
     private lateinit var toolbarOverflow: ImageButton
     private lateinit var bottomNav: LinearLayout
 
-    private lateinit var tabProfile: LinearLayout
+    private lateinit var tabReels: LinearLayout
+    private lateinit var tabFreeJob: LinearLayout
     private lateinit var tabHome: LinearLayout
-    private lateinit var tabCategories: LinearLayout
-    private lateinit var tabImages: LinearLayout
-    private lateinit var tabStories: LinearLayout
+    private lateinit var tabNotifications: LinearLayout
+    private lateinit var tabSettings: LinearLayout
 
-    private lateinit var iconProfile: ImageView
+    private lateinit var iconReels: ImageView
+    private lateinit var iconFreeJob: ImageView
     private lateinit var iconHome: ImageView
-    private lateinit var iconCategories: ImageView
-    private lateinit var iconImages: ImageView
-    private lateinit var iconStories: ImageView
+    private lateinit var iconNotifications: ImageView
+    private lateinit var iconSettings: ImageView
 
-    private lateinit var textProfile: TextView
+    private lateinit var textReels: TextView
+    private lateinit var textFreeJob: TextView
     private lateinit var textHome: TextView
-    private lateinit var textCategories: TextView
-    private lateinit var textImages: TextView
-    private lateinit var textStories: TextView
+    private lateinit var textNotifications: TextView
+    private lateinit var textSettings: TextView
 
-    private lateinit var pillProfile: FrameLayout
     private lateinit var pillHome: FrameLayout
-    private lateinit var pillCategories: FrameLayout
-    private lateinit var pillImages: FrameLayout
-    private lateinit var pillStories: FrameLayout
-
-    private lateinit var storiesNavBadge: View
+    private lateinit var reelsNavBadge: View
+    private lateinit var notificationsNavBadge: TextView
 
     private val mainToolbarViewModel: MainToolbarViewModel by viewModels()
     private val homePageViewModel: HomePageViewModel by viewModels()
@@ -183,30 +179,27 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         toolbarOverflow = findViewById(R.id.toolbarOverflow)
         bottomNav = findViewById(R.id.customBottomNav)
 
-        tabProfile = findViewById(R.id.tabProfile)
+        tabReels = findViewById(R.id.tabReels)
+        tabFreeJob = findViewById(R.id.tabFreeJob)
         tabHome = findViewById(R.id.tabHome)
-        tabCategories = findViewById(R.id.tabCategories)
-        tabImages = findViewById(R.id.tabImages)
-        tabStories = findViewById(R.id.tabStories)
+        tabNotifications = findViewById(R.id.tabNotifications)
+        tabSettings = findViewById(R.id.tabSettings)
 
-        iconProfile = findViewById(R.id.iconProfile)
+        iconReels = findViewById(R.id.iconReels)
+        iconFreeJob = findViewById(R.id.iconFreeJob)
         iconHome = findViewById(R.id.iconHome)
-        iconCategories = findViewById(R.id.iconCategories)
-        iconImages = findViewById(R.id.iconImages)
-        iconStories = findViewById(R.id.iconStories)
+        iconNotifications = findViewById(R.id.iconNotifications)
+        iconSettings = findViewById(R.id.iconSettings)
 
-        textProfile = findViewById(R.id.textProfile)
+        textReels = findViewById(R.id.textReels)
+        textFreeJob = findViewById(R.id.textFreeJob)
         textHome = findViewById(R.id.textHome)
-        textCategories = findViewById(R.id.textCategories)
-        textImages = findViewById(R.id.textImages)
-        textStories = findViewById(R.id.textStories)
+        textNotifications = findViewById(R.id.textNotifications)
+        textSettings = findViewById(R.id.textSettings)
 
-        pillProfile = findViewById(R.id.pillProfile)
         pillHome = findViewById(R.id.pillHome)
-        pillCategories = findViewById(R.id.pillCategories)
-        pillImages = findViewById(R.id.pillImages)
-        pillStories = findViewById(R.id.pillStories)
-        storiesNavBadge = findViewById(R.id.storiesNavBadge)
+        reelsNavBadge = findViewById(R.id.reelsNavBadge)
+        notificationsNavBadge = findViewById(R.id.notificationsNavBadge)
     }
 
     private fun restoreToolbarState() {
@@ -251,11 +244,9 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
             hideKeyboard(mainSearchEdit)
         }
 
-        toolbarNotification.setOnClickListener {
-            openNotificationsScreen()
-        }
-
-        toolbarOverflow.setOnClickListener { showOverflowMenu() }
+        // The bell lives in the bottom bar and the old ⋮ menu items live in Settings.
+        toolbarNotificationContainer.visibility = View.GONE
+        toolbarOverflow.visibility = View.GONE
         toolbarLocationLabel.setOnClickListener {
             pickLocationLauncher.launch(Intent(this, LocationPickerActivity::class.java))
         }
@@ -263,13 +254,11 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         refreshNotificationUi()
     }
 
-    private fun openNotificationsScreen() {
-        InAppNotificationStore.markAllRead(sharedPrefs)
-        startActivity(Intent(this, NotificationsActivity::class.java))
-        refreshNotificationUi()
+    fun openLocationPicker() {
+        pickLocationLauncher.launch(Intent(this, LocationPickerActivity::class.java))
     }
 
-    private fun openJobStatusScreen() {
+    fun openJobStatusScreen() {
         if (sharedPrefs.getPrefs(SharedPrefsConstant.USER_LOGGED_IN_STATUS, false)) {
             startActivity(Intent(this, AppliedJobsActivity::class.java))
         } else {
@@ -278,7 +267,7 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         }
     }
 
-    private fun openPaidApplicationsScreen() {
+    fun openPaidApplicationsScreen() {
         if (sharedPrefs.getPrefs(SharedPrefsConstant.USER_LOGGED_IN_STATUS, false)) {
             startActivity(
                 Intent(this, AppliedJobsActivity::class.java).apply {
@@ -291,7 +280,7 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         }
     }
 
-    private fun openAddJob() {
+    fun openAddJob() {
         if (sharedPrefs.getPrefs(SharedPrefsConstant.USER_LOGGED_IN_STATUS, false)) {
             selectTab(MainTabs.ADD_JOB)
         } else {
@@ -302,15 +291,14 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
 
     private fun updateNotificationBadge(count: Int) {
         if (count > 0) {
-            toolbarNotificationBadge.visibility = View.VISIBLE
-            toolbarNotificationBadge.text = if (count > 9) "9+" else count.toString()
+            notificationsNavBadge.visibility = View.VISIBLE
+            notificationsNavBadge.text = if (count > 9) "9+" else count.toString()
         } else {
-            toolbarNotificationBadge.visibility = View.GONE
+            notificationsNavBadge.visibility = View.GONE
         }
     }
 
-    private fun refreshNotificationUi() {
-        toolbarNotificationContainer.visibility = View.VISIBLE
+    fun refreshNotificationUi() {
         updateNotificationBadge(InAppNotificationStore.unreadCount(sharedPrefs))
     }
 
@@ -361,7 +349,7 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         popup.show()
     }
 
-    private fun openProfileSection() {
+    fun openProfileSection() {
         if (sharedPrefs.getPrefs(SharedPrefsConstant.USER_LOGGED_IN_STATUS, false)) {
             selectTab(MainTabs.PROFILE)
         } else {
@@ -370,7 +358,7 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         }
     }
 
-    private fun clearSelectedLocation() {
+    fun clearSelectedLocation() {
         val defaultLocation = HomeLocationDefaults.ALL_CHHATTISGARH
         mainToolbarViewModel.setSelectedLocation(defaultLocation)
         sharedPrefs.setPrefsData(Pair(SharedPrefsConstant.HOME_SELECTED_LOCATION, defaultLocation))
@@ -385,22 +373,23 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
 
     private fun setupStoriesNavBadgeObserver() {
         homePageViewModel.hasUnseenStoriesLiveData.observe(this) { hasUnseen ->
-            storiesNavBadge.visibility = if (hasUnseen) View.VISIBLE else View.GONE
+            reelsNavBadge.visibility = if (hasUnseen) View.VISIBLE else View.GONE
         }
     }
 
     private fun setupBottomNav() {
-        tabProfile.setOnClickListener { openProfileSection() }
-        tabCategories.setOnClickListener { selectTab(MainTabs.CATEGORIES) }
+        tabReels.setOnClickListener { selectTab(MainTabs.REELS) }
+        tabFreeJob.setOnClickListener { selectTab(MainTabs.FREE_JOB) }
         tabHome.setOnClickListener { selectTab(MainTabs.HOME) }
-        tabImages.setOnClickListener { selectTab(MainTabs.FREE_JOB) }
-        tabStories.setOnClickListener { selectTab(MainTabs.STORIES) }
+        tabNotifications.setOnClickListener { selectTab(MainTabs.NOTIFICATIONS) }
+        tabSettings.setOnClickListener { selectTab(MainTabs.SETTINGS) }
     }
 
     private fun updateChromeForTab(index: Int) {
         val isHome = index == MainTabs.HOME
         mainToolbar.visibility = View.VISIBLE
-        mainSearchRow.visibility = if (isHome) View.VISIBLE else View.GONE
+        // Search left the home header in the Royal design.
+        mainSearchRow.visibility = View.GONE
         toolbarTitle.alpha = if (isHome) 1f else 0.92f
         toolbarTitle.text = getString(
             when (index) {
@@ -410,6 +399,9 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
                 MainTabs.CATEGORIES -> R.string.categories
                 MainTabs.FREE_JOB -> R.string.free_job
                 MainTabs.STORIES -> R.string.stories
+                MainTabs.REELS -> R.string.nav_reels
+                MainTabs.NOTIFICATIONS -> R.string.nav_notifications
+                MainTabs.SETTINGS -> R.string.nav_settings
                 else -> R.string.app_name
             }
         )
@@ -429,16 +421,16 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         val selectedColor = ContextCompat.getColor(this, R.color.brand_color_yellow)
         val unselectedColor = ContextCompat.getColor(this, R.color.tab_unselected)
 
-        iconProfile.setColorFilter(unselectedColor)
-        iconCategories.setColorFilter(unselectedColor)
-        iconImages.setColorFilter(unselectedColor)
-        iconStories.setColorFilter(unselectedColor)
-
-        textProfile.setTextColor(unselectedColor)
-        textHome.setTextColor(unselectedColor)
-        textCategories.setTextColor(unselectedColor)
-        textImages.setTextColor(unselectedColor)
-        textStories.setTextColor(unselectedColor)
+        listOf(iconReels, iconFreeJob, iconNotifications, iconSettings).forEach {
+            it.setColorFilter(unselectedColor)
+        }
+        listOf(textReels, textFreeJob, textHome, textNotifications, textSettings).forEach {
+            it.setTextColor(unselectedColor)
+        }
+        fun mark(icon: ImageView, text: TextView) {
+            icon.setColorFilter(selectedColor)
+            text.setTextColor(selectedColor)
+        }
 
         // Home is the raised button: filled when it is the current tab, a quiet
         // disc with an orange icon otherwise so it still reads as the way back.
@@ -453,27 +445,27 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
                 textHome.setTextColor(selectedColor)
                 showFragment(HomeFragment())
             }
-            MainTabs.PROFILE -> {
-                iconProfile.setColorFilter(selectedColor)
-                textProfile.setTextColor(selectedColor)
-                showFragment(ProfileFragment.newInstance())
-            }
-            MainTabs.ADD_JOB -> {
-                showFragment(AddJobFragment())
-            }
-            MainTabs.CATEGORIES -> {
-                iconCategories.setColorFilter(selectedColor)
-                textCategories.setTextColor(selectedColor)
-                showFragment(CategoriesFragment())
+            MainTabs.REELS -> {
+                mark(iconReels, textReels)
+                homePageViewModel.dismissStoriesNavBadge()
+                showFragment(ReelsFragment())
             }
             MainTabs.FREE_JOB -> {
-                iconImages.setColorFilter(selectedColor)
-                textImages.setTextColor(selectedColor)
+                mark(iconFreeJob, textFreeJob)
                 showFragment(ImagesFragment())
             }
+            MainTabs.NOTIFICATIONS -> {
+                mark(iconNotifications, textNotifications)
+                showFragment(NotificationsFragment())
+            }
+            MainTabs.SETTINGS -> {
+                mark(iconSettings, textSettings)
+                showFragment(SettingsFragment())
+            }
+            MainTabs.PROFILE -> showFragment(ProfileFragment.newInstance())
+            MainTabs.ADD_JOB -> showFragment(AddJobFragment())
+            MainTabs.CATEGORIES -> showFragment(CategoriesFragment())
             MainTabs.STORIES -> {
-                iconStories.setColorFilter(selectedColor)
-                textStories.setTextColor(selectedColor)
                 homePageViewModel.dismissStoriesNavBadge()
                 showFragment(StoriesFragment())
             }

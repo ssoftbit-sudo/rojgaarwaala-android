@@ -1,0 +1,50 @@
+package com.srijeesolution.rojgaarwaala.utils
+
+import com.srijeesolution.rojgaarwaala.data.remote.model.ReelItem
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+
+/** Words and colours shown on a reel. Plain Hindi, as the app uses. */
+object ReelText {
+
+    fun badge(item: ReelItem): String = when {
+        item.isStory -> "📢 स्टोरी"
+        item.isNew -> "🆕 नया"
+        !item.categoryName.isNullOrBlank() -> "📂 ${item.categoryName}"
+        else -> "📂 नौकरी"
+    }
+
+    fun badgeColor(item: ReelItem): Int = when {
+        item.isStory -> 0xCC000000.toInt()
+        item.isNew -> 0xFFD32F2F.toInt()
+        else -> 0xFF0F4D3A.toInt()
+    }
+
+    /** "10 मिनट पहले", "2 घंटे पहले", "3 दिन पहले". Server time is IST. */
+    fun ago(at: String?, now: Long = System.currentTimeMillis()): String {
+        val time = parse(at) ?: return ""
+        val minutes = ((now - time) / 60_000).coerceAtLeast(0)
+        return when {
+            minutes < 1 -> "अभी"
+            minutes < 60 -> "$minutes मिनट पहले"
+            minutes < 24 * 60 -> "${minutes / 60} घंटे पहले"
+            else -> "${minutes / (24 * 60)} दिन पहले"
+        }
+    }
+
+    fun shareText(item: ReelItem): String {
+        val link = "https://play.google.com/store/apps/details?id=com.srijeesolution.rojgaarwaala"
+        val title = item.title?.takeIf { it.isNotBlank() } ?: "रोज़गारवाला"
+        return "$title\nरोज़गारवाला ऐप पर देखें: $link"
+    }
+
+    private fun parse(at: String?): Long? {
+        if (at.isNullOrBlank()) return null
+        return runCatching {
+            SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("Asia/Kolkata")
+            }.parse(at)?.time
+        }.getOrNull()
+    }
+}

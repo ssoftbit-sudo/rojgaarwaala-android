@@ -1,16 +1,19 @@
 package com.srijeesolution.rojgaarwaala.utils
 
 /**
- * Bottom bar: Profile, Categories, Home, Free Job, Stories.
- * Add Job lives in the overflow menu, not the bar.
+ * Bottom bar: Reels, Free Job, Home (middle), Notifications, Settings.
+ * Profile, Categories, Stories and Add Job open from other screens, not the bar.
  */
 object MainTabs {
-    const val PROFILE = 0
-    const val CATEGORIES = 1
+    const val REELS = 0
+    const val FREE_JOB = 1
     const val HOME = 2
-    const val FREE_JOB = 3
-    const val STORIES = 4
+    const val NOTIFICATIONS = 3
+    const val SETTINGS = 4
     const val ADD_JOB = 5
+    const val PROFILE = 6
+    const val CATEGORIES = 7
+    const val STORIES = 8
 
-    val bottomOrder = listOf(PROFILE, CATEGORIES, HOME, FREE_JOB, STORIES)
+    val bottomOrder = listOf(REELS, FREE_JOB, HOME, NOTIFICATIONS, SETTINGS)
 }

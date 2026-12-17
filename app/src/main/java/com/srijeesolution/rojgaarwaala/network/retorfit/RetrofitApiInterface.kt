@@ -136,6 +136,14 @@ interface RetrofitApiInterface {
         @Query("per_page") perPage: Int = 20,
     ): Response<CategoryVideosResponse>
 
+    @GET(NetworkConstants.REELS)
+    suspend fun getReels(
+        @Query("seed") seed: String,
+        @Query("category_id") categoryId: Int? = null,
+        @Query("page") page: Int = 1,
+        @Query("per_page") perPage: Int = 10,
+    ): Response<com.srijeesolution.rojgaarwaala.data.remote.model.ReelsResponse>
+
     @GET(NetworkConstants.TOP_VIDEOS)
     suspend fun getTopVideos(
         @Query("page") page: Int = 1,

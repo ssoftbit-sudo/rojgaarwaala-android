@@ -1,6 +1,7 @@
 package com.srijeesolution.rojgaarwaala
 
 import com.srijeesolution.rojgaarwaala.utils.JobAlertNavigation
+import com.srijeesolution.rojgaarwaala.utils.MainTabs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -12,7 +13,7 @@ class JobAlertNavigationTest {
     @Test
     fun `paper cut push opens the free job tab`() {
         assertTrue(JobAlertNavigation.isJobAlert("paper_cut_job"))
-        assertEquals(3, JobAlertNavigation.tabForType("paper_cut_job"))
+        assertEquals(MainTabs.FREE_JOB, JobAlertNavigation.tabForType("paper_cut_job"))
     }
 
     @Test

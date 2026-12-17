@@ -192,4 +192,9 @@
         <item>Other complaint</item>
     </string-array>
 
+    <string name="nav_reels">रील्स</string>
+    <string name="nav_free_job">फ्री जॉब</string>
+    <string name="nav_home">होम</string>
+    <string name="nav_notifications">सूचनाएँ</string>
+    <string name="nav_settings">सेटिंग्स</string>
 </resources>

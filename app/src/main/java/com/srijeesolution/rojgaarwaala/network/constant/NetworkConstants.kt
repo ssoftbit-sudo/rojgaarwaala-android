@@ -20,6 +20,7 @@ class NetworkConstants {
         const val JOB_LIST = "job/list"
         const val CATEGORY_VIDEOS = "category/{id}/videos"
         const val TOP_VIDEOS = "top-videos"
+        const val REELS = "reels"
         const val VIDEO_LIKE = "video/like"
         const val VIDEO_UNLIKE = "video/unlike"
         const val VIDEO_REMOVE_REACTION = "video/remove-reaction"
