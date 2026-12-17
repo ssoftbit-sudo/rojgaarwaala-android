@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Intent
@@ -69,7 +71,7 @@ class DayJobPostActivity : AppCompatActivity() {
         lat = data.getDoubleExtra(MapPinActivity.EXTRA_LAT, MapPinActivity.DEFAULT_LAT)
         lng = data.getDoubleExtra(MapPinActivity.EXTRA_LNG, MapPinActivity.DEFAULT_LNG)
         siteName = data.getStringExtra(MapPinActivity.EXTRA_ADDRESS).orEmpty()
-        binding.postSite.text = siteName.ifBlank { "नक्शे पर लगा दी" }
+        binding.postSite.text = siteName.ifBlank { Lang.t("नक्शे पर लगा दी", "Pinned on map") }
     }
 
     /** The phone's own speech screen in Hindi; no microphone permission needed here. */
@@ -109,7 +111,7 @@ class DayJobPostActivity : AppCompatActivity() {
 
     /** Camera or gallery, the company's choice. */
     private fun addPhoto() {
-        DayJobUi.pickOne(this, "फ़ोटो जोड़ें", listOf("📷  कैमरा से फ़ोटो लें", "🖼️  गैलरी से चुनें")) { which ->
+        DayJobUi.pickOne(this, Lang.t("फ़ोटो जोड़ें", "Add photo"), listOf(Lang.t("📷  कैमरा से फ़ोटो लें", "📷  Take photo"), Lang.t("🖼️  गैलरी से चुनें", "🖼️  Choose from gallery"))) { which ->
             if (which == 1) {
                 pickPhotos.launch("image/*")
                 return@pickOne
@@ -119,7 +121,7 @@ class DayJobPostActivity : AppCompatActivity() {
             val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
             runCatching { takePhoto.launch(uri) }.onFailure {
                 cameraFile = null
-                DayJobUi.toast(this, "कैमरा नहीं खुला। गैलरी से फ़ोटो चुनें।")
+                DayJobUi.toast(this, Lang.t("कैमरा नहीं खुला। गैलरी से फ़ोटो चुनें।", "Camera did not open. Choose from gallery."))
             }
         }
     }
@@ -153,7 +155,7 @@ class DayJobPostActivity : AppCompatActivity() {
         binding.postTime.setOnClickListener { pickTime() }
         binding.postZones.setOnClickListener { pickZones() }
         binding.postSubmit.setOnClickListener { preview() }
-        binding.postHours.adapter = ArrayAdapter(this, R.layout.item_day_job_spinner, (1..12).map { "$it घंटे" })
+        binding.postHours.adapter = ArrayAdapter(this, R.layout.item_day_job_spinner, (1..12).map { Lang.t("$it घंटे", "$it hours") })
         binding.postHours.setSelection(7)
         setupDates()
         renderPhotos()
@@ -167,7 +169,7 @@ class DayJobPostActivity : AppCompatActivity() {
                     result.data.company?.let { c ->
                         if (lat == null && c.latitude != null && c.longitude != null) {
                             lat = c.latitude; lng = c.longitude; siteName = c.address.orEmpty()
-                            binding.postSite.text = siteName.ifBlank { "नक्शे पर लगा दी" }
+                            binding.postSite.text = siteName.ifBlank { Lang.t("नक्शे पर लगा दी", "Pinned on map") }
                         }
                     }
                     if (intent.getIntExtra(EXTRA_FROM_JOB, 0) == 0) restoreSaved()
@@ -226,7 +228,7 @@ class DayJobPostActivity : AppCompatActivity() {
         }
         if (o.has("lat") && o.has("lng")) {
             lat = o.getDouble("lat"); lng = o.getDouble("lng"); siteName = o.optString("site")
-            binding.postSite.text = siteName.ifBlank { "नक्शे पर लगा दी" }
+            binding.postSite.text = siteName.ifBlank { Lang.t("नक्शे पर लगा दी", "Pinned on map") }
         }
         o.optJSONObject("counts")?.let { c -> counts.clear(); c.keys().forEach { k -> counts[k] = c.optInt(k) } }
         o.optJSONObject("wages")?.let { w -> tradeWages.clear(); w.keys().forEach { k -> tradeWages[k] = w.optInt(k) } }
@@ -236,7 +238,7 @@ class DayJobPostActivity : AppCompatActivity() {
             for (i in 0 until a.length()) File(a.getString(i)).takeIf { it.exists() }?.let { photos.add(it) }
             renderPhotos()
         }
-        DayJobUi.toast(this, "पिछली बार भरा हुआ काम वापस आ गया।")
+        DayJobUi.toast(this, Lang.t("पिछली बार भरा हुआ काम वापस आ गया।", "Your last job details are filled in."))
     }
 
     /** Everything of the old job, for today; the company changes only what is different. */
@@ -254,13 +256,13 @@ class DayJobPostActivity : AppCompatActivity() {
         binding.postTime.text = DayJobFormat.whenText(LocalDate.now().toString(), startTime!!).substringAfter(", ")
         lat = job.latitude; lng = job.longitude
         siteName = job.areaName ?: job.location.orEmpty()
-        binding.postSite.text = siteName.ifBlank { "नक्शे पर लगा दी" }
+        binding.postSite.text = siteName.ifBlank { Lang.t("नक्शे पर लगा दी", "Pinned on map") }
         pickedZones.clear()
         job.zones.forEach { pickedZones[it.id] = it.name }
         showZones()
         val form = binding.postPhotos.parent as LinearLayout
         if (job.photos.isNotEmpty()) form.addView(TextView(this).apply {
-            text = "पिछले काम की ${job.photos.size} फ़ोटो साथ रहेंगी। नई फ़ोटो जोड़ेंगे तो उनकी जगह नई लगेंगी।"
+            text = Lang.t("पिछले काम की ${job.photos.size} फ़ोटो साथ रहेंगी। नई फ़ोटो जोड़ेंगे तो उनकी जगह नई लगेंगी।", "${job.photos.size} photos from the last job are kept. New photos will replace them.")
             textSize = 13f
             setTextColor(ContextCompat.getColor(context, R.color.search_hint))
         }, form.indexOfChild(binding.postPhotos) + 1)
@@ -285,7 +287,7 @@ class DayJobPostActivity : AppCompatActivity() {
         val box = binding.postSlots
         box.removeAllViews()
         box.addView(TextView(this).apply {
-            text = "किसे बुलाना है? जिसे नहीं बुलाना, उसका ✓ हटा दें।"
+            text = Lang.t("किसे बुलाना है? जिसे नहीं बुलाना, उसका ✓ हटा दें।", "Who to call? Untick anyone you do not want.")
             setTextColor(ContextCompat.getColor(context, R.color.text_primary))
         })
         people.forEach { b ->
@@ -301,7 +303,7 @@ class DayJobPostActivity : AppCompatActivity() {
                 }
             })
         }
-        binding.postSubmit.text = "कल वाले लेबर बुलाएँ"
+        binding.postSubmit.text = Lang.t("कल वाले लेबर बुलाएँ", "Call yesterday's workers")
         listOf(binding.postZonesLabel, binding.postZones, binding.postZonesHelp).forEach { it.visibility = android.view.View.GONE }
         renderWages()
     }
@@ -309,7 +311,7 @@ class DayJobPostActivity : AppCompatActivity() {
     private fun addMicButton() {
         val form = binding.postTitle.parent as? LinearLayout ?: return
         form.addView(TextView(this).apply {
-            text = "🎤  बोलकर काम डालें"
+            text = Lang.t("🎤  बोलकर काम डालें", "🎤  Post by voice")
             textSize = 17f
             gravity = Gravity.CENTER
             setTypeface(typeface, android.graphics.Typeface.BOLD)
@@ -318,11 +320,11 @@ class DayJobPostActivity : AppCompatActivity() {
             setPadding(0, DayJobUi.dp(context, 14), 0, DayJobUi.dp(context, 14))
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
                 .apply { topMargin = DayJobUi.dp(context, 8); bottomMargin = DayJobUi.dp(context, 4) }
-            contentDescription = "बोलकर काम डालें"
+            contentDescription = Lang.t("बोलकर काम डालें", "Post by voice")
             setOnClickListener { startListening() }
         }, 0)
         form.addView(TextView(this).apply {
-            text = "जैसे: \"कल सुबह 8 बजे 5 हेल्पर चाहिए, 600 रुपये, गोल चौक\""
+            text = Lang.t("जैसे: \"कल सुबह 8 बजे 5 हेल्पर चाहिए, 600 रुपये, गोल चौक\"", "e.g. \"5 helpers tomorrow 8 am, 600 rupees, Gol Chowk\"")
             textSize = 13f
             setTextColor(ContextCompat.getColor(context, R.color.search_hint))
             setPadding(0, 0, 0, DayJobUi.dp(context, 8))
@@ -333,13 +335,13 @@ class DayJobPostActivity : AppCompatActivity() {
         val intent = Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "hi-IN")
-            .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "काम, कितने लोग, मज़दूरी, कब और कहाँ — बोलें")
-        runCatching { listen.launch(intent) }.onFailure { DayJobUi.toast(this, "इस फ़ोन में बोलकर लिखने की सुविधा नहीं है।") }
+            .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, Lang.t("काम, कितने लोग, मज़दूरी, कब और कहाँ — बोलें", "Say the work, how many, wage, when and where"))
+        runCatching { listen.launch(intent) }.onFailure { DayJobUi.toast(this, Lang.t("इस फ़ोन में बोलकर लिखने की सुविधा नहीं है।", "Voice typing is not available on this phone.")) }
     }
 
     /** Sends what was said to the server and fills the form; the company checks and posts. */
     private fun fillFromVoice(spoken: String) {
-        DayJobUi.toast(this, "सुना: $spoken")
+        DayJobUi.toast(this, Lang.t("सुना: $spoken", "Heard: $spoken"))
         lifecycleScope.launch {
             when (val result = repository.voice(spoken)) {
                 is DayJobOutcome.Ok -> result.data?.let { d ->
@@ -365,7 +367,7 @@ class DayJobPostActivity : AppCompatActivity() {
                         }
                     }
                     d.description?.let { binding.postDescription.setText(it) }
-                    d.areaName?.let { if (siteName.isBlank()) binding.postSite.text = "$it — नक्शे पर जगह लगाएँ" }
+                    d.areaName?.let { if (siteName.isBlank()) binding.postSite.text = Lang.t("$it — नक्शे पर जगह लगाएँ", "$it — pin the place on map") }
                     DayJobUi.toast(this@DayJobPostActivity, result.message)
                 }
                 is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobPostActivity, result.message)
@@ -376,12 +378,12 @@ class DayJobPostActivity : AppCompatActivity() {
     private fun setupDates() {
         val group = binding.postDateChips
         val today = LocalDate.now()
-        listOf("आज" to today, "कल" to today.plusDays(1)).forEach { (label, date) ->
+        listOf(Lang.t("आज", "Today") to today, Lang.t("कल", "Tomorrow") to today.plusDays(1)).forEach { (label, date) ->
             group.addView(DayJobUi.chip(this, label, false).apply {
                 setOnClickListener { workDate = date }
             })
         }
-        group.addView(DayJobUi.chip(this, "तारीख़ चुनें", false).apply {
+        group.addView(DayJobUi.chip(this, Lang.t("तारीख़ चुनें", "Choose date"), false).apply {
             setOnClickListener {
                 val base = workDate ?: today.plusDays(2)
                 DatePickerDialog(this@DayJobPostActivity, { _, y, m, d ->
@@ -469,7 +471,7 @@ class DayJobPostActivity : AppCompatActivity() {
         box.visibility = if (inPlay.size > 1) android.view.View.VISIBLE else android.view.View.GONE
         if (inPlay.size < 2) return
         box.addView(TextView(this).apply {
-            text = "हर काम की अलग मज़दूरी (ख़ाली छोड़ें तो ऊपर वाली लगेगी)"
+            text = Lang.t("हर काम की अलग मज़दूरी (ख़ाली छोड़ें तो ऊपर वाली लगेगी)", "Wage per work type (blank uses the one above)")
             textSize = 14f
             setTextColor(ContextCompat.getColor(context, R.color.search_hint))
             setPadding(0, DayJobUi.dp(context, 10), 0, DayJobUi.dp(context, 4))
@@ -541,7 +543,7 @@ class DayJobPostActivity : AppCompatActivity() {
         }
         if (photos.size < 4) {
             box.addView(TextView(this).apply {
-                text = "+\nफ़ोटो"
+                text = Lang.t("+\nफ़ोटो", "+\nPhoto")
                 gravity = Gravity.CENTER
                 setTextColor(ContextCompat.getColor(context, R.color.brand_color_yellow))
                 setBackgroundResource(R.drawable.bg_free_job_map_button)
@@ -566,9 +568,9 @@ class DayJobPostActivity : AppCompatActivity() {
         val errors = DayJobFormat.postErrors(title, slots, wage, workDate != null, startTime != null, lat != null)
         if (errors.isNotEmpty()) {
             AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-                .setTitle("पहले यह भरें")
+                .setTitle(Lang.t("पहले यह भरें", "Fill this first"))
                 .setMessage(errors.joinToString("\n") { "• $it" })
-                .setPositiveButton("ठीक है", null)
+                .setPositiveButton(Lang.t("ठीक है", "OK"), null)
                 .show()
             return null
         }
@@ -598,30 +600,30 @@ class DayJobPostActivity : AppCompatActivity() {
             binding.postZones.isEnabled = true
             val zones = (result as? DayJobOutcome.Ok)?.data?.zones.orEmpty()
             if (result is DayJobOutcome.Fail) return@launch DayJobUi.toast(this@DayJobPostActivity, result.message)
-            if (zones.isEmpty()) return@launch DayJobUi.toast(this@DayJobPostActivity, "अभी कोई चौक नहीं बना है।")
+            if (zones.isEmpty()) return@launch DayJobUi.toast(this@DayJobPostActivity, Lang.t("अभी कोई चौक नहीं बना है।", "No chowks yet."))
             val labels = zones.map { z ->
-                listOfNotNull(z.name, z.distanceKm?.let { DayJobFormat.distanceText(it) }, z.workersCount?.let { "$it लेबर" }).joinToString(" · ")
+                listOfNotNull(z.name, z.distanceKm?.let { DayJobFormat.distanceText(it) }, z.workersCount?.let { Lang.t("$it लेबर", "$it workers") }).joinToString(" · ")
             }.toTypedArray()
             val checked = zones.map { it.id in pickedZones }.toBooleanArray()
             val chosen = linkedMapOf<Int, String>().apply { putAll(pickedZones) }
             AlertDialog.Builder(this@DayJobPostActivity, R.style.Theme_Rojgaarwaala_AlertDialog)
-                .setTitle("किस चौक पर ख़बर भेजें? ($MAX_ZONES तक)")
+                .setTitle(Lang.t("किस चौक पर ख़बर भेजें? ($MAX_ZONES तक)", "Alert which chowk? (up to $MAX_ZONES)"))
                 .setMultiChoiceItems(labels, checked) { dialog, which, on ->
                     val z = zones[which]
                     if (on && chosen.size >= MAX_ZONES) {
                         (dialog as AlertDialog).listView.setItemChecked(which, false)
                         checked[which] = false
-                        DayJobUi.toast(this@DayJobPostActivity, "$MAX_ZONES चौक से ज़्यादा नहीं चुन सकते।")
+                        DayJobUi.toast(this@DayJobPostActivity, Lang.t("$MAX_ZONES चौक से ज़्यादा नहीं चुन सकते।", "You cannot pick more than $MAX_ZONES chowks."))
                         return@setMultiChoiceItems
                     }
                     if (on) chosen[z.id] = z.name else chosen.remove(z.id)
                 }
-                .setPositiveButton("ठीक है") { _, _ ->
+                .setPositiveButton(Lang.t("ठीक है", "OK")) { _, _ ->
                     pickedZones.clear()
                     pickedZones.putAll(chosen)
                     showZones()
                 }
-                .setNegativeButton("रहने दें", null)
+                .setNegativeButton(Lang.t("रहने दें", "Cancel"), null)
                 .show()
         }
     }
@@ -634,35 +636,35 @@ class DayJobPostActivity : AppCompatActivity() {
         val draft = draft() ?: return
         if (callBack) {
             AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-                .setTitle("${callBackIds.size} लेबर को बुलाएँ?")
-                .setMessage("${draft.title}\n${DayJobFormat.wageText(draft.wagePerDay)} · ${DayJobFormat.whenText(draft.workDate, draft.startTime)}\n\nहर लेबर को 1 घंटे तक यह काम सिर्फ़ उसके लिए दिखेगा।")
-                .setPositiveButton("बुलाएँ") { _, _ -> callBackAll(draft) }
-                .setNegativeButton("बदलें", null)
+                .setTitle(Lang.t("${callBackIds.size} लेबर को बुलाएँ?", "Call ${callBackIds.size} workers?"))
+                .setMessage(Lang.t("${draft.title}\n${DayJobFormat.wageText(draft.wagePerDay)} · ${DayJobFormat.whenText(draft.workDate, draft.startTime)}\n\nहर लेबर को 1 घंटे तक यह काम सिर्फ़ उसके लिए दिखेगा।", "${draft.title}\n${DayJobFormat.wageText(draft.wagePerDay)} · ${DayJobFormat.whenText(draft.workDate, draft.startTime)}\n\nFor 1 hour only these workers will see this job."))
+                .setPositiveButton(Lang.t("बुलाएँ", "Call")) { _, _ -> callBackAll(draft) }
+                .setNegativeButton(Lang.t("बदलें", "Edit"), null)
                 .show()
             return
         }
         val who = draft.slots.entries.joinToString(", ") { (key, n) -> "$n ${trades.firstOrNull { it.key == key }?.label ?: key}" }
         val summary = listOf(
             draft.title,
-            "मज़दूर: $who",
-            "मज़दूरी: " + if (draft.slotWages.isEmpty()) DayJobFormat.wageText(draft.wagePerDay)
+            Lang.t("मज़दूर: $who", "Workers: $who"),
+            Lang.t("मज़दूरी: ", "Wage: ") + if (draft.slotWages.isEmpty()) DayJobFormat.wageText(draft.wagePerDay)
             else draft.slots.keys.joinToString(", ") { key -> "${trades.firstOrNull { it.key == key }?.label ?: key} ₹${draft.slotWages[key] ?: draft.wagePerDay}" },
-            "कब: ${DayJobFormat.whenText(draft.workDate, draft.startTime)} · ${draft.hours} घंटे",
+            Lang.t("कब: ${DayJobFormat.whenText(draft.workDate, draft.startTime)} · ${draft.hours} घंटे", "When: ${DayJobFormat.whenText(draft.workDate, draft.startTime)} · ${draft.hours} hours"),
             "कहाँ: ${draft.areaName.ifBlank { "नक्शे पर लगा दी" }}",
-            "फ़ोटो: ${draft.photos.size}",
-        ).plus(if (pickedZones.isEmpty()) emptyList() else listOf("चौक: " + pickedZones.values.joinToString(", ")))
+            Lang.t("फ़ोटो: ${draft.photos.size}", "Photos: ${draft.photos.size}"),
+        ).plus(if (pickedZones.isEmpty()) emptyList() else listOf(Lang.t("चौक: ", "Chowk: ") + pickedZones.values.joinToString(", ")))
             .joinToString("\n")
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-            .setTitle("यह काम डालें?")
-            .setMessage(summary + "\n\nपास के मज़दूरों को ख़बर जाएगी" + if (pickedZones.isEmpty()) "।" else ", और चुने हुए चौक के लेबर को भी।")
-            .setPositiveButton("काम डालें") { _, _ -> publish(draft) }
-            .setNegativeButton("बदलें", null)
+            .setTitle(Lang.t("यह काम डालें?", "Post this job?"))
+            .setMessage(summary + Lang.t("\n\nपास के मज़दूरों को ख़बर जाएगी", "\n\nNearby workers will be alerted") + if (pickedZones.isEmpty()) "।" else Lang.t(", और चुने हुए चौक के लेबर को भी।", ", and workers at the chosen chowks too."))
+            .setPositiveButton(Lang.t("काम डालें", "Post job")) { _, _ -> publish(draft) }
+            .setNegativeButton(Lang.t("बदलें", "Edit"), null)
             .show()
     }
 
     private fun callBackAll(draft: DayJobDraft) {
         binding.postSubmit.isEnabled = false
-        binding.postSubmit.text = "भेज रहे हैं…"
+        binding.postSubmit.text = Lang.t("भेज रहे हैं…", "Sending…")
         lifecycleScope.launch {
             val people = fromJob?.bookings.orEmpty().associateBy { it.id }
             val results = callBackIds.toList().map {
@@ -670,13 +672,13 @@ class DayJobPostActivity : AppCompatActivity() {
                 repository.rebook(it, draft.workDate, draft.startTime, pay, draft.title, draft.description, draft.hours)
             }
             binding.postSubmit.isEnabled = true
-            binding.postSubmit.text = "कल वाले लेबर बुलाएँ"
+            binding.postSubmit.text = Lang.t("कल वाले लेबर बुलाएँ", "Call yesterday's workers")
             val failed = results.firstOrNull { it is DayJobOutcome.Fail } as? DayJobOutcome.Fail
             if (failed != null) {
                 DayJobUi.toast(this@DayJobPostActivity, failed.message)
                 if (results.none { it is DayJobOutcome.Ok }) return@launch
             } else {
-                DayJobUi.toast(this@DayJobPostActivity, "${results.size} लेबर को ख़बर भेजी। 1 घंटे तक काम उन्हीं के लिए है।")
+                DayJobUi.toast(this@DayJobPostActivity, Lang.t("${results.size} लेबर को ख़बर भेजी। 1 घंटे तक काम उन्हीं के लिए है।", "Alert sent to ${results.size} workers. The job is theirs for 1 hour."))
             }
             setResult(RESULT_OK)
             finish()
@@ -685,11 +687,11 @@ class DayJobPostActivity : AppCompatActivity() {
 
     private fun publish(draft: DayJobDraft) {
         binding.postSubmit.isEnabled = false
-        binding.postSubmit.text = "डाल रहे हैं…"
+        binding.postSubmit.text = Lang.t("डाल रहे हैं…", "Posting…")
         lifecycleScope.launch {
             val result = repository.create(draft)
             binding.postSubmit.isEnabled = true
-            binding.postSubmit.text = "देखें और डालें"
+            binding.postSubmit.text = Lang.t("देखें और डालें", "Review and post")
             when (result) {
                 is DayJobOutcome.Ok -> {
                     DayJobUi.toast(this@DayJobPostActivity, result.message)

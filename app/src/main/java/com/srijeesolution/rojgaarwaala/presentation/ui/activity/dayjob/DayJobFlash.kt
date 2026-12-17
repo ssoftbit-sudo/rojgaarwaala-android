@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.app.Dialog
 import android.content.Context
 import android.graphics.Typeface
@@ -70,7 +72,7 @@ object DayJobFlash {
      * [title] "नया काम" for fresh alerts; the nearby page passes its own title and
      * [remember] false, so browsing does not stop a job flashing later.
      */
-    fun show(context: Context, jobs: List<DayJob>, actions: Actions, title: String = "🔔 नया काम", remember: Boolean = true): Dialog? {
+    fun show(context: Context, jobs: List<DayJob>, actions: Actions, title: String = Lang.t("🔔 नया काम", "🔔 New job"), remember: Boolean = true): Dialog? {
         if (jobs.isEmpty()) return null
         // A floating card over the dimmed screen, so the list behind still shows.
         val dialog = Dialog(context, android.R.style.Theme_Translucent_NoTitleBar)
@@ -94,7 +96,7 @@ object DayJobFlash {
             addView(text(context, title, 20f, R.color.text_primary, bold = true).apply {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             })
-            addView(text(context, "✕  बंद करें", 16f, R.color.text_primary, bold = true).apply {
+            addView(text(context, Lang.t("✕  बंद करें", "✕  Close"), 16f, R.color.text_primary, bold = true).apply {
                 setBackgroundResource(R.drawable.bg_day_job_flash_close)
                 setPadding(dp(16), dp(10), dp(16), dp(10))
                 setOnClickListener { dialog.dismiss() }
@@ -108,7 +110,7 @@ object DayJobFlash {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
         fun updateCounter(at: Int) {
-            counter.text = if (list.size > 1) "${at + 1} / ${list.size}  ·  अगला काम देखने के लिए स्वाइप करें ›" else ""
+            counter.text = if (list.size > 1) Lang.t("${at + 1} / ${list.size}  ·  अगला काम देखने के लिए स्वाइप करें ›", "${at + 1} / ${list.size}  ·  swipe for the next job ›") else ""
             if (remember) list.getOrNull(at)?.let { markSeen(context, it) }
         }
         lateinit var adapter: RecyclerView.Adapter<RecyclerView.ViewHolder>
@@ -193,33 +195,33 @@ object DayJobFlash {
                 setBackgroundResource(R.drawable.bg_day_job_highlight)
                 setPadding(dp(14), dp(12), dp(14), dp(12))
             })
-            addView(button(context, "🔊  सुनें", 1) { }.also { listen ->
+            addView(button(context, Lang.t("🔊  सुनें", "🔊  Listen"), 1) { }.also { listen ->
                 DayJobSpeaker.bindPlayPause(context, listen) { DayJobFormat.spokenCard(job, DayJobFormat.jobCardFacts(job)) }
             })
             if (teamAsk) {
-                addView(button(context, "✅  जाऊँगा", 2) { actions.onTeamYes(job) })
-                addView(button(context, "❌  नहीं जाऊँगा", 3) { actions.onTeamNo(job) })
+                addView(button(context, Lang.t("✅  जाऊँगा", "✅  I will go"), 2) { actions.onTeamYes(job) })
+                addView(button(context, Lang.t("❌  नहीं जाऊँगा", "❌  Not going"), 3) { actions.onTeamNo(job) })
             } else if (job.myBooking != null) {
-                addView(text(context, "✅ यह काम आपका बुक है", 18f, R.color.day_job_green, bold = true).apply { gravity = Gravity.CENTER; setPadding(0, dp(14), 0, dp(4)) })
+                addView(text(context, Lang.t("✅ यह काम आपका बुक है", "✅ This job is booked for you"), 18f, R.color.day_job_green, bold = true).apply { gravity = Gravity.CENTER; setPadding(0, dp(14), 0, dp(4)) })
             } else if (!job.isAccepting || job.canTakeFrom != null) {
-                addView(text(context, if (job.isAccepting) "यह काम अभी नहीं ले सकते। पूरी जानकारी देखें।" else "इस काम के लिए अब मज़दूर नहीं लिए जा रहे।", 16f, R.color.search_hint).apply { gravity = Gravity.CENTER; setPadding(0, dp(14), 0, dp(4)) })
+                addView(text(context, if (job.isAccepting) Lang.t("यह काम अभी नहीं ले सकते। पूरी जानकारी देखें।", "You cannot take this job now. See full details.") else Lang.t("इस काम के लिए अब मज़दूर नहीं लिए जा रहे।", "This job is no longer taking workers."), 16f, R.color.search_hint).apply { gravity = Gravity.CENTER; setPadding(0, dp(14), 0, dp(4)) })
             } else if (job.rejectedByMe) {
-                addView(text(context, "आपने इसे मना किया था, जगह अब भी खाली है", 15f, R.color.search_hint).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0) })
-                addView(button(context, "✅  हाँ, अब लूँगा", 2) { actions.onYes(job) })
+                addView(text(context, Lang.t("आपने इसे मना किया था, जगह अब भी खाली है", "You declined this, but a place is still open"), 15f, R.color.search_hint).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0) })
+                addView(button(context, Lang.t("✅  हाँ, अब लूँगा", "✅  Yes, I will take it"), 2) { actions.onYes(job) })
             } else if (job.teamTurn != null) {
-                addView(button(context, "👥  टीम की बारी: खोलें", 2) { actions.onOpen(job) })
+                addView(button(context, Lang.t("👥  टीम की बारी: खोलें", "👥  Team turn: open"), 2) { actions.onOpen(job) })
             } else {
                 addView(LinearLayout(context).apply {
                     orientation = LinearLayout.HORIZONTAL
-                    addView(button(context, "❌  ना", 3) { actions.onNo(job) }.apply {
+                    addView(button(context, Lang.t("❌  ना", "❌  No"), 3) { actions.onNo(job) }.apply {
                         layoutParams = LinearLayout.LayoutParams(0, dp(60), 1f).apply { marginEnd = dp(6) }
                     })
-                    addView(button(context, "✅  हाँ", 2) { actions.onYes(job) }.apply {
+                    addView(button(context, Lang.t("✅  हाँ", "✅  Yes"), 2) { actions.onYes(job) }.apply {
                         layoutParams = LinearLayout.LayoutParams(0, dp(60), 1f).apply { marginStart = dp(6) }
                     })
                 })
             }
-            addView(text(context, "पूरी जानकारी देखें ›", 15f, R.color.brand_color_yellow, bold = true).apply {
+            addView(text(context, Lang.t("पूरी जानकारी देखें ›", "See full details ›"), 15f, R.color.brand_color_yellow, bold = true).apply {
                 gravity = Gravity.CENTER
                 setPadding(0, dp(10), 0, dp(4))
                 setOnClickListener { actions.onOpen(job) }

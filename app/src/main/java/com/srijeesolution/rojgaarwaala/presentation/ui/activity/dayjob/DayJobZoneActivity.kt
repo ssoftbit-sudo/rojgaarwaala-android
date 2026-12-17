@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
@@ -90,11 +92,11 @@ class DayJobZoneActivity : AppCompatActivity() {
             addView(ImageButton(context).apply {
                 setImageResource(R.drawable.ic_arrow_back_royal)
                 setBackgroundResource(android.R.color.transparent)
-                contentDescription = "पीछे"
+                contentDescription = Lang.t("पीछे", "Back")
                 layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
                 setOnClickListener { finish() }
             })
-            addView(text("मेरा ज़ोन (चौक)", 19f, R.color.text_primary, bold = true).apply { setPadding(dp(4), 0, 0, 0) })
+            addView(text(Lang.t("मेरा ज़ोन (चौक)", "My zone (chowk)"), 19f, R.color.text_primary, bold = true).apply { setPadding(dp(4), 0, 0, 0) })
         })
         val frame = FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
@@ -128,8 +130,8 @@ class DayJobZoneActivity : AppCompatActivity() {
     private fun render(data: DayJobZonesData) {
         maxZones = data.maxZones
         content.removeAllViews()
-        content.addView(note("आप जिस चौक पर काम के लिए आते हैं, वह चुनें (ज़्यादा से ज़्यादा $maxZones)। घर दूर हो तब भी उस चौक के पास के काम की ख़बर आपको मिलेगी।"))
-        if (data.zones.isEmpty()) content.addView(note("अभी कोई ज़ोन नहीं बना है। नीचे से अपना चौक माँगें।"))
+        content.addView(note(Lang.t("आप जिस चौक पर काम के लिए आते हैं, वह चुनें (ज़्यादा से ज़्यादा $maxZones)। घर दूर हो तब भी उस चौक के पास के काम की ख़बर आपको मिलेगी।", "Choose the chowk where you wait for work (up to $maxZones). You will get alerts for work near it even if home is far.")))
+        if (data.zones.isEmpty()) content.addView(note(Lang.t("अभी कोई ज़ोन नहीं बना है। नीचे से अपना चौक माँगें।", "No zones yet. Request your chowk below.")))
         data.zones.forEach { zone ->
             val on = zone.id in chosen
             content.addView(LinearLayout(this).apply {
@@ -144,24 +146,24 @@ class DayJobZoneActivity : AppCompatActivity() {
                     orientation = LinearLayout.VERTICAL
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                     addView(text(zone.name, 17f, R.color.text_primary, bold = true))
-                    val where = listOfNotNull(zone.district, zone.distanceKm?.let { String.format(Locale.ENGLISH, "आपसे %.1f km", it) })
+                    val where = listOfNotNull(zone.district, zone.distanceKm?.let { String.format(Locale.ENGLISH, Lang.t("आपसे %.1f km", "%.1f km from you"), it) })
                     if (where.isNotEmpty()) addView(text(where.joinToString(" · "), 13f, R.color.search_hint))
                 })
                 setOnClickListener {
                     when {
                         on -> chosen.remove(zone.id)
-                        chosen.size >= maxZones -> { DayJobUi.toast(context, "ज़्यादा से ज़्यादा $maxZones ज़ोन चुन सकते हैं। पहले एक हटाएँ।"); return@setOnClickListener }
+                        chosen.size >= maxZones -> { DayJobUi.toast(context, Lang.t("ज़्यादा से ज़्यादा $maxZones ज़ोन चुन सकते हैं। पहले एक हटाएँ।", "You can choose up to $maxZones zones. Remove one first.")); return@setOnClickListener }
                         else -> chosen.add(zone.id)
                     }
                     render(data)
                 }
             })
         }
-        if (data.zones.isNotEmpty()) content.addView(button("✅  सेव करें", 2) { save() })
+        if (data.zones.isNotEmpty()) content.addView(button(Lang.t("✅  सेव करें", "✅  Save"), 2) { save() })
 
-        content.addView(text("आपका चौक लिस्ट में नहीं है?", 17f, R.color.text_primary, bold = true).apply { setPadding(0, dp(18), 0, dp(4)) })
-        content.addView(note("नक्शे पर चौक की जगह लगाइए और नाम लिखिए। जाँच के बाद ज़ोन बनेगा और आपको ख़बर मिलेगी।"))
-        content.addView(button("📍  नया ज़ोन माँगें", 1) {
+        content.addView(text(Lang.t("आपका चौक लिस्ट में नहीं है?", "Your chowk is not listed?"), 17f, R.color.text_primary, bold = true).apply { setPadding(0, dp(18), 0, dp(4)) })
+        content.addView(note(Lang.t("नक्शे पर चौक की जगह लगाइए और नाम लिखिए। जाँच के बाद ज़ोन बनेगा और आपको ख़बर मिलेगी।", "Pin the chowk on the map and write its name. After a check the zone is created and you will be told.")))
+        content.addView(button(Lang.t("📍  नया ज़ोन माँगें", "📍  Request a new zone"), 1) {
             val intent = Intent(this, MapPinActivity::class.java)
             lat()?.let { intent.putExtra(MapPinActivity.EXTRA_LAT, it) }
             lng()?.let { intent.putExtra(MapPinActivity.EXTRA_LNG, it) }
@@ -169,9 +171,9 @@ class DayJobZoneActivity : AppCompatActivity() {
         })
         data.requests.forEach { ask ->
             val state = when (ask.status) {
-                "approved" -> "✅ बन गया"
-                "rejected" -> "❌ नहीं माना गया" + (ask.adminNote?.let { ": $it" } ?: "")
-                else -> "⏳ जाँच में"
+                "approved" -> Lang.t("✅ बन गया", "✅ Created")
+                "rejected" -> Lang.t("❌ नहीं माना गया", "❌ Not accepted") + (ask.adminNote?.let { ": $it" } ?: "")
+                else -> Lang.t("⏳ जाँच में", "⏳ In review")
             }
             content.addView(text("${ask.name} — $state", 14f, R.color.search_hint).apply { setPadding(0, dp(4), 0, dp(4)) })
         }
@@ -193,20 +195,20 @@ class DayJobZoneActivity : AppCompatActivity() {
             setTextColor(ContextCompat.getColor(context, R.color.text_primary))
             setHintTextColor(ContextCompat.getColor(context, R.color.search_hint))
         }
-        val name = field("चौक / जगह का नाम (ज़रूरी)")
-        val landmark = field("पास की पहचान, जैसे: बस स्टैंड")
-        val note = field("और कुछ बताना हो (जैसे: रोज़ कितने लोग आते हैं)")
+        val name = field(Lang.t("चौक / जगह का नाम (ज़रूरी)", "Chowk / place name (required)"))
+        val landmark = field(Lang.t("पास की पहचान, जैसे: बस स्टैंड", "Landmark, e.g. bus stand"))
+        val note = field(Lang.t("और कुछ बताना हो (जैसे: रोज़ कितने लोग आते हैं)", "Anything else (e.g. how many people come daily)"))
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), 0)
             addView(name); addView(landmark); addView(note)
         }
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-            .setTitle("नया ज़ोन माँगें")
+            .setTitle(Lang.t("नया ज़ोन माँगें", "Request a new zone"))
             .setView(box)
-            .setPositiveButton("भेजें") { _, _ ->
+            .setPositiveButton(Lang.t("भेजें", "Send")) { _, _ ->
                 val n = name.text.toString().trim()
-                if (n.isEmpty()) { DayJobUi.toast(this, "चौक या जगह का नाम लिखें।"); return@setPositiveButton }
+                if (n.isEmpty()) { DayJobUi.toast(this, Lang.t("चौक या जगह का नाम लिखें।", "Write the chowk or place name.")); return@setPositiveButton }
                 loading.visibility = View.VISIBLE
                 lifecycleScope.launch {
                     val result = repository.askZone(DayJobZoneAskRequest(
@@ -222,12 +224,12 @@ class DayJobZoneActivity : AppCompatActivity() {
                     if (result is DayJobOutcome.Ok) load()
                 }
             }
-            .setNegativeButton("रहने दें", null)
+            .setNegativeButton(Lang.t("रहने दें", "Cancel"), null)
             .show()
     }
 
     private fun DayJobOutcome<*>.messageText(): String = when (this) {
-        is DayJobOutcome.Ok -> message ?: "ठीक है"
+        is DayJobOutcome.Ok -> message ?: Lang.t("ठीक है", "OK")
         is DayJobOutcome.Fail -> message
     }
 

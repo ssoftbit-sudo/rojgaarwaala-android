@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.os.Bundle
 import android.graphics.Color
 import android.graphics.Typeface
@@ -66,9 +68,9 @@ class DayJobMyJobsActivity : AppCompatActivity() {
         val list = all.filter { DayJobFormat.myTab(it.status, it.myBooking?.status) == tab }
         adapter.submit(list)
         binding.myJobsEmpty.text = when (tab) {
-            DayJobFormat.MyTab.LIVE -> "अभी कोई चालू काम नहीं। जिन कामों पर आप हाँ कहेंगे, वे यहाँ दिखेंगे।"
-            DayJobFormat.MyTab.DONE -> "अभी कोई पूरा हुआ काम नहीं।"
-            DayJobFormat.MyTab.CANCELLED -> "कोई रद्द काम नहीं।"
+            DayJobFormat.MyTab.LIVE -> Lang.t("अभी कोई चालू काम नहीं। जिन कामों पर आप हाँ कहेंगे, वे यहाँ दिखेंगे।", "No live jobs. Jobs you say yes to will show here.")
+            DayJobFormat.MyTab.DONE -> Lang.t("अभी कोई पूरा हुआ काम नहीं।", "No completed jobs yet.")
+            DayJobFormat.MyTab.CANCELLED -> Lang.t("कोई रद्द काम नहीं।", "No cancelled jobs.")
         }
         binding.myJobsEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
         renderTabs()
@@ -77,7 +79,7 @@ class DayJobMyJobsActivity : AppCompatActivity() {
     private fun renderTabs() {
         val row = binding.myJobsTabs
         row.removeAllViews()
-        listOf(DayJobFormat.MyTab.LIVE to "चालू", DayJobFormat.MyTab.DONE to "पूरे", DayJobFormat.MyTab.CANCELLED to "रद्द").forEach { (t, label) ->
+        listOf(DayJobFormat.MyTab.LIVE to Lang.t("चालू", "Live"), DayJobFormat.MyTab.DONE to Lang.t("पूरे", "Done"), DayJobFormat.MyTab.CANCELLED to Lang.t("रद्द", "Cancelled")).forEach { (t, label) ->
             val count = all.count { DayJobFormat.myTab(it.status, it.myBooking?.status) == t }
             row.addView(TextView(this).apply {
                 text = if (count > 0) "$label ($count)" else label

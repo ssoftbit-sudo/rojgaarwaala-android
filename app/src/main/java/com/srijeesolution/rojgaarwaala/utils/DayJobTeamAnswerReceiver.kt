@@ -34,9 +34,9 @@ class DayJobTeamAnswerReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             val result = if (yes) repository.book(bookingId) else repository.cancelBooking(bookingId)
             val (title, words) = when (result) {
-                is DayJobOutcome.Ok -> if (yes) "काम बुक हो गया" to "बधाई हो! काम बुक हो गया है। घर से निकलते समय, घर से निकल पड़ा दबाइए।"
-                    else "ठीक है, नहीं जाएँगे" to "ठीक है। लीडर को बता दिया कि आप नहीं जाएँगे।"
-                is DayJobOutcome.Fail -> "नहीं हो पाया" to result.message
+                is DayJobOutcome.Ok -> if (yes) Lang.t("काम बुक हो गया", "Job booked") to Lang.t("बधाई हो! काम बुक हो गया है। घर से निकलते समय, घर से निकल पड़ा दबाइए।", "Congratulations! The job is booked. Tap Left home when you leave.")
+                    else Lang.t("ठीक है, नहीं जाएँगे", "OK, not going") to Lang.t("ठीक है। लीडर को बता दिया कि आप नहीं जाएँगे।", "OK. We told the leader you are not going.")
+                is DayJobOutcome.Fail -> Lang.t("नहीं हो पाया", "Could not do it") to result.message
             }
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             manager.notify(notificationId, NotificationCompat.Builder(context, NotificationUtils.DAY_JOB_CHANNEL_ID)

@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -97,7 +99,7 @@ class DayJobHomeActivity : AppCompatActivity() {
             parent.addView(this, parent.indexOfChild(zone) + 1)
             profileLine = this
         }
-        line.text = if (worker.profileReady) "👤 मेरी प्रोफ़ाइल (${worker.profilePercent}%) ›" else "⚠️ काम लेने के लिए प्रोफ़ाइल पूरी करें ›"
+        line.text = if (worker.profileReady) Lang.t("👤 मेरी प्रोफ़ाइल (${worker.profilePercent}%) ›", "👤 My profile (${worker.profilePercent}%) ›") else Lang.t("⚠️ काम लेने के लिए प्रोफ़ाइल पूरी करें ›", "⚠️ Complete your profile to take work ›")
         line.setOnClickListener {
             returnRefresh.launch(Intent(this, com.srijeesolution.rojgaarwaala.presentation.ui.activity.ProfileActivity::class.java)
                 .putExtra(com.srijeesolution.rojgaarwaala.presentation.ui.activity.ProfileFragment.EXTRA_SHOW_WORK_DETAILS, true))
@@ -146,7 +148,7 @@ class DayJobHomeActivity : AppCompatActivity() {
         binding.dayJobSpeak.isChecked = com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.isOn(this)
         binding.dayJobSpeak.setOnCheckedChangeListener { _, on ->
             com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.setOn(this, on)
-            if (on) com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.speak(this, "नए काम की ख़बर अब बोलकर सुनाई जाएगी।")
+            if (on) com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.speak(this, Lang.t("नए काम की ख़बर अब बोलकर सुनाई जाएगी।", "New jobs will now be read aloud."))
         }
         binding.dayJobSetLocation.setOnClickListener { pickLocation.launch(Intent(this, MapPinActivity::class.java)) }
         binding.dayJobRegisterCompany.setOnClickListener { openCompanyForm() }
@@ -169,7 +171,7 @@ class DayJobHomeActivity : AppCompatActivity() {
         styleToggle(binding.dayJobModeWork, work)
         styleToggle(binding.dayJobModeHire, !work)
         // Separate screens: काम ढूँढें shows only the worker side, मज़दूर चाहिए only the company side.
-        binding.dayJobTitle.text = if (work) "1 दिन का काम ढूँढें" else "मज़दूर चाहिए"
+        binding.dayJobTitle.text = if (work) Lang.t("1 दिन का काम ढूँढें", "Find 1 Day Job") else Lang.t("मज़दूर चाहिए", "Hire workers")
         binding.dayJobWorkerPanel.visibility = if (work) View.VISIBLE else View.GONE
         binding.dayJobCompanyPanel.visibility = if (work) View.GONE else View.VISIBLE
         if (meta == null) loadMeta() else render()
@@ -209,21 +211,21 @@ class DayJobHomeActivity : AppCompatActivity() {
             showWorkerSetup(!registered)
             binding.dayJobWorkerStatus.visibility = if (registered) View.VISIBLE else View.GONE
             binding.dayJobAvailable.isChecked = meta.worker.isAvailable
-            binding.dayJobMyTrades.text = "आपका काम: " + meta.worker.trades.joinToString(", ") { key ->
+            binding.dayJobMyTrades.text = Lang.t("आपका काम: ", "Your work: ") + meta.worker.trades.joinToString(", ") { key ->
                 meta.trades.firstOrNull { it.key == key }?.label ?: key
             }
-            binding.dayJobAlertHours.text = "ख़बर कब: " + DayJobFormat.alertHoursText(meta.worker.alertFrom, meta.worker.alertTo) + " ›"
-            binding.dayJobMyZone.text = if (meta.myZones.isEmpty()) "📍 अपना चौक (ज़ोन) चुनें ›"
-            else "📍 ज़ोन: " + meta.myZones.joinToString(", ") { it.name } + " ›"
+            binding.dayJobAlertHours.text = Lang.t("ख़बर कब: ", "Alerts: ") + DayJobFormat.alertHoursText(meta.worker.alertFrom, meta.worker.alertTo) + " ›"
+            binding.dayJobMyZone.text = if (meta.myZones.isEmpty()) Lang.t("📍 अपना चौक (ज़ोन) चुनें ›", "📍 Choose your chowk (zone) ›")
+            else Lang.t("📍 ज़ोन: ", "📍 Zone: ") + meta.myZones.joinToString(", ") { it.name } + " ›"
             showProfileLine(meta.worker)
             val heldUntil = meta.worker.heldBackUntil
             val rating = DayJobUi.ratingText(meta.worker.ratingAvg, meta.worker.ratingCount)
             if (rating.isNotBlank()) binding.dayJobMyTrades.append("  ·  $rating")
             // One yellow line for whatever stops new work right now; tapping a Job Done opens it.
             val warning = listOfNotNull(
-                meta.pendingDone.takeIf { it.isNotEmpty() }?.let { "${it.size} काम का Job Done बाक़ी है। यहाँ दबाकर पूरा करें, तभी नया काम ले पाएँगे।" },
+                meta.pendingDone.takeIf { it.isNotEmpty() }?.let { Lang.t("${it.size} काम का Job Done बाक़ी है। यहाँ दबाकर पूरा करें, तभी नया काम ले पाएँगे।", "Job Done is pending for ${it.size} jobs. Tap here to finish them before taking new work.") },
                 meta.worker.bookingBlockMessage,
-                heldUntil?.let { "आपने हाँ करके काम छोड़े, इसलिए नए काम की ख़बर इस दिन तक बंद है: " + DayJobFormat.dayText(it) + "।" },
+                heldUntil?.let { Lang.t("आपने हाँ करके काम छोड़े, इसलिए नए काम की ख़बर इस दिन तक बंद है: ", "You said yes and skipped jobs, so new job alerts are paused until: ") + DayJobFormat.dayText(it) + "।" },
             )
             binding.dayJobHeldBack.visibility = if (registered && warning.isNotEmpty()) View.VISIBLE else View.GONE
             binding.dayJobHeldBack.text = warning.joinToString("\n\n")
@@ -232,7 +234,7 @@ class DayJobHomeActivity : AppCompatActivity() {
             }
             if (registered && meta.needsWorkerTerms && !termsShown) {
                 termsShown = true
-                DayJobUi.askTerms(this, "मज़दूर के नियम बदले हैं", meta.workerTerms) { agree("worker") }
+                DayJobUi.askTerms(this, Lang.t("मज़दूर के नियम बदले हैं", "Worker rules have changed"), meta.workerTerms) { agree("worker") }
             }
             loadNearby()
         } else {
@@ -243,10 +245,10 @@ class DayJobHomeActivity : AppCompatActivity() {
                 binding.dayJobCompanyName.text = company.name
                 val status = company.status.orEmpty()
                 binding.dayJobCompanyStatus.text = when (status) {
-                    "active" -> "जाँच पूरी"
-                    "pending" -> "जाँच बाकी"
-                    "rejected" -> "मंज़ूर नहीं"
-                    "blocked" -> "रोक दी गई"
+                    "active" -> Lang.t("जाँच पूरी", "Verified")
+                    "pending" -> Lang.t("जाँच बाकी", "In review")
+                    "rejected" -> Lang.t("मंज़ूर नहीं", "Not approved")
+                    "blocked" -> Lang.t("रोक दी गई", "Blocked")
                     else -> status
                 } + DayJobUi.ratingText(company.ratingAvg, company.ratingCount).let { if (it.isBlank()) "" else "  ·  $it" }
                 binding.dayJobCompanyStatus.setTextColor(ContextCompat.getColor(this, when (status) {
@@ -255,14 +257,14 @@ class DayJobHomeActivity : AppCompatActivity() {
                     else -> R.color.new_tag_red
                 }))
                 val note = when (status) {
-                    "pending" -> "हम आपकी कंपनी की जाँच कर रहे हैं। काम अभी डाल सकते हैं, जाँच के बाद सबको दिखेगा।"
-                    "rejected" -> company.adminNote ?: "आपकी कंपनी मंज़ूर नहीं हुई। जानकारी सुधारकर फिर भेजें।"
-                    "blocked" -> "यह कंपनी रोक दी गई है। मदद के लिए हमसे बात करें।"
+                    "pending" -> Lang.t("हम आपकी कंपनी की जाँच कर रहे हैं। काम अभी डाल सकते हैं, जाँच के बाद सबको दिखेगा।", "We are checking your company. You can post work now; everyone will see it after the check.")
+                    "rejected" -> company.adminNote ?: Lang.t("आपकी कंपनी मंज़ूर नहीं हुई। जानकारी सुधारकर फिर भेजें।", "Your company was not approved. Fix the details and send again.")
+                    "blocked" -> Lang.t("यह कंपनी रोक दी गई है। मदद के लिए हमसे बात करें।", "This company is blocked. Contact us for help.")
                     else -> null
                 }
                 val pending = meta.pendingDoneCompany
                 val doneNote = if (pending.isEmpty()) null
-                    else "${pending.size} काम का Job Done बाक़ी है। यहाँ दबाकर मज़दूरों को स्टार दें, तभी नया काम डाल पाएँगे।"
+                    else Lang.t("${pending.size} काम का Job Done बाक़ी है। यहाँ दबाकर मज़दूरों को स्टार दें, तभी नया काम डाल पाएँगे।", "Job Done is pending for ${pending.size} jobs. Tap here to rate workers before posting new work.")
                 val shown = listOfNotNull(doneNote, note).joinToString("\n\n").ifBlank { null }
                 binding.dayJobCompanyNote.text = shown
                 binding.dayJobCompanyNote.visibility = if (shown == null) View.GONE else View.VISIBLE
@@ -271,7 +273,7 @@ class DayJobHomeActivity : AppCompatActivity() {
                 }
                 if (meta.needsCompanyTerms && !termsShown) {
                     termsShown = true
-                    DayJobUi.askTerms(this, "कंपनी के नियम बदले हैं", meta.terms) { agree("company") }
+                    DayJobUi.askTerms(this, Lang.t("कंपनी के नियम बदले हैं", "Company rules have changed"), meta.terms) { agree("company") }
                 }
                 val canPost = status == "active" || status == "pending"
                 binding.dayJobAddJob.isEnabled = canPost
@@ -298,7 +300,7 @@ class DayJobHomeActivity : AppCompatActivity() {
         meta.trades.forEach { trade ->
             group.addView(DayJobUi.chip(this, trade.label, trade.key in meta.worker.trades).apply { tag = trade.key })
         }
-        binding.dayJobWorkerSave.text = if (meta.worker.registered) "सेव करें" else "काम की ख़बर पाना शुरू करें"
+        binding.dayJobWorkerSave.text = if (meta.worker.registered) Lang.t("सेव करें", "Save") else Lang.t("काम की ख़बर पाना शुरू करें", "Start getting job alerts")
     }
 
     private fun saveWorker(available: Boolean, agreed: Boolean = false) {
@@ -312,19 +314,19 @@ class DayJobHomeActivity : AppCompatActivity() {
             meta.worker.trades
         }
         if (chosen.isEmpty()) {
-            DayJobUi.toast(this, "कम से कम एक काम चुनें")
+            DayJobUi.toast(this, Lang.t("कम से कम एक काम चुनें", "Choose at least one work type"))
             return
         }
         // First time (or the rules changed): read and accept the rules, then save.
         if (meta.needsWorkerTerms && !agreed) {
-            DayJobUi.askTerms(this, "मज़दूर के नियम", meta.workerTerms) { saveWorker(available, agreed = true) }
+            DayJobUi.askTerms(this, Lang.t("मज़दूर के नियम", "Worker rules"), meta.workerTerms) { saveWorker(available, agreed = true) }
             if (meta.worker.registered) binding.dayJobAvailable.isChecked = meta.worker.isAvailable
             return
         }
         lifecycleScope.launch {
             when (val result = repository.saveWorker(chosen, available, acceptTerms = if (agreed) true else null)) {
                 is DayJobOutcome.Ok -> {
-                    DayJobUi.toast(this@DayJobHomeActivity, if (available) "पास के काम की ख़बर आपको मिलेगी" else "काम की ख़बर बंद")
+                    DayJobUi.toast(this@DayJobHomeActivity, if (available) Lang.t("पास के काम की ख़बर आपको मिलेगी", "You will get alerts for nearby work") else Lang.t("काम की ख़बर बंद", "Job alerts off"))
                     refresh()
                 }
                 is DayJobOutcome.Fail -> {
@@ -383,10 +385,10 @@ class DayJobHomeActivity : AppCompatActivity() {
                     // Home shows a few; "सब काम देखें" opens them all as swipe cards.
                     workerAdapter.submit(jobs.take(HOME_JOBS))
                     binding.dayJobWorkerEmpty.visibility = if (jobs.isEmpty()) View.VISIBLE else View.GONE
-                    if (result.data.busy) binding.dayJobWorkerEmpty.text = "✅ इस दिन आपका एक काम बुक है। अभी उसी पर ध्यान दें। दूसरे दिन का काम आने पर यहाँ दिखेगा।"
+                    if (result.data.busy) binding.dayJobWorkerEmpty.text = Lang.t("✅ इस दिन आपका एक काम बुक है। अभी उसी पर ध्यान दें। दूसरे दिन का काम आने पर यहाँ दिखेगा।", "✅ You have a job booked that day. Focus on it; work for other days will show here.")
                     binding.dayJobSeeAll.visibility = if (jobs.isEmpty()) View.GONE else View.VISIBLE
-                    binding.dayJobSeeAll.text = "सब काम देखें (${jobs.size}) ›"
-                    binding.dayJobMapNote.text = if (jobs.isEmpty()) "" else "● 10 km में ${jobs.size} काम"
+                    binding.dayJobSeeAll.text = Lang.t("सब काम देखें (${jobs.size}) ›", "See all jobs (${jobs.size}) ›")
+                    binding.dayJobMapNote.text = if (jobs.isEmpty()) "" else Lang.t("● 10 km में ${jobs.size} काम", "● ${jobs.size} jobs within 10 km")
                     showOnMap(jobs)
                     flashNew(jobs)
                 }
@@ -459,16 +461,16 @@ class DayJobHomeActivity : AppCompatActivity() {
 
     private fun chooseAlertHours() {
         val meta = meta ?: return
-        val options = arrayOf("कभी भी", "सुबह 6 – रात 8", "सुबह 5 – 11 (सिर्फ़ सुबह)", "अपना समय चुनें…")
+        val options = arrayOf(Lang.t("कभी भी", "Any time"), Lang.t("सुबह 6 – रात 8", "6 am – 8 pm"), Lang.t("सुबह 5 – 11 (सिर्फ़ सुबह)", "5 – 11 am (mornings only)"), Lang.t("अपना समय चुनें…", "Choose your hours…"))
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-            .setTitle("काम की ख़बर कब भेजें?")
+            .setTitle(Lang.t("काम की ख़बर कब भेजें?", "When should we send job alerts?"))
             .setItems(options) { _, which ->
                 when (which) {
                     0 -> saveAlertHours(null, null)
                     1 -> saveAlertHours("06:00", "20:00")
                     2 -> saveAlertHours("05:00", "11:00")
-                    else -> pickTime("कब से", meta.worker.alertFrom ?: "06:00") { from ->
-                        pickTime("कब तक", meta.worker.alertTo ?: "20:00") { to -> saveAlertHours(from, to) }
+                    else -> pickTime(Lang.t("कब से", "From"), meta.worker.alertFrom ?: "06:00") { from ->
+                        pickTime(Lang.t("कब तक", "Until"), meta.worker.alertTo ?: "20:00") { to -> saveAlertHours(from, to) }
                     }
                 }
             }
@@ -487,7 +489,7 @@ class DayJobHomeActivity : AppCompatActivity() {
         lifecycleScope.launch {
             // Empty strings clear the hours on the server ("any time").
             when (val result = repository.saveWorker(meta.worker.trades, meta.worker.isAvailable, from ?: "", to ?: "")) {
-                is DayJobOutcome.Ok -> { DayJobUi.toast(this@DayJobHomeActivity, "ख़बर का समय सेव हो गया"); refresh() }
+                is DayJobOutcome.Ok -> { DayJobUi.toast(this@DayJobHomeActivity, Lang.t("ख़बर का समय सेव हो गया", "Alert time saved")); refresh() }
                 is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobHomeActivity, result.message)
             }
         }
@@ -499,7 +501,7 @@ class DayJobHomeActivity : AppCompatActivity() {
                 is DayJobOutcome.Ok -> {
                     companyAdapter.submit(result.data)
                     binding.dayJobCompanyEmpty.visibility = if (result.data.isEmpty()) View.VISIBLE else View.GONE
-                    binding.dayJobCompanyEmpty.text = "अभी कोई काम नहीं। मज़दूर चाहिए तो '+ काम डालें' दबाएँ।"
+                    binding.dayJobCompanyEmpty.text = Lang.t("अभी कोई काम नहीं। मज़दूर चाहिए तो '+ काम डालें' दबाएँ।", "No jobs yet. Tap '+ Post work' to hire workers.")
                 }
                 is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobHomeActivity, result.message)
             }
@@ -526,10 +528,10 @@ class DayJobHomeActivity : AppCompatActivity() {
                     setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                 })
-                if (o.bookingIds.isNotEmpty()) addView(rebookButton("कल वाले लेबर बुलाएँ (${o.bookingIds.size})") {
+                if (o.bookingIds.isNotEmpty()) addView(rebookButton(Lang.t("कल वाले लेबर बुलाएँ (${o.bookingIds.size})", "Call yesterday's workers (${o.bookingIds.size})")) {
                     returnRefresh.launch(DayJobPostActivity.again(this@DayJobHomeActivity, o.id, callBack = true))
                 })
-                addView(rebookButton("नए लेबर बुलाएँ") {
+                addView(rebookButton(Lang.t("नए लेबर बुलाएँ", "Call new workers")) {
                     returnRefresh.launch(DayJobPostActivity.again(this@DayJobHomeActivity, o.id, callBack = false))
                 })
             })
@@ -570,9 +572,9 @@ class DayJobHomeActivity : AppCompatActivity() {
         if (me != null) {
             googleMap.addCircle(CircleOptions().center(me).radius(10_000.0).strokeWidth(2f)
                 .strokeColor(0x66FFBB02).fillColor(0x14FFBB02))
-            googleMap.addMarker(MarkerOptions().position(me).title("आप")
-                .anchor(0.5f, DayJobPins.pinAnchorY(this, 36, "आप")).zIndex(2f)
-                .icon(DayJobPins.mapPin(this, ME_COLOUR, R.drawable.ic_day_job_person, 36, "आप")))
+            googleMap.addMarker(MarkerOptions().position(me).title(Lang.t("आप", "You"))
+                .anchor(0.5f, DayJobPins.pinAnchorY(this, 36, Lang.t("आप", "You"))).zIndex(2f)
+                .icon(DayJobPins.mapPin(this, ME_COLOUR, R.drawable.ic_day_job_person, 36, Lang.t("आप", "You"))))
         }
         val bounds = LatLngBounds.Builder()
         var any = false
@@ -581,7 +583,7 @@ class DayJobHomeActivity : AppCompatActivity() {
             googleMap.addMarker(
                 MarkerOptions().position(point)
                     .title("${DayJobFormat.wageText(job)} · ${job.title}")
-                    .snippet(DayJobFormat.whenText(job.workDate, job.startTime) + " · खोलने के लिए छुएँ")
+                    .snippet(DayJobFormat.whenText(job.workDate, job.startTime) + Lang.t(" · खोलने के लिए छुएँ", " · tap to open"))
                     .anchor(0.5f, 0.5f)
                     .icon(DayJobPins.mapPin(this, ContextCompat.getColor(this, R.color.brand_color_yellow), R.drawable.ic_day_job_site, 40)),
             )?.tag = job

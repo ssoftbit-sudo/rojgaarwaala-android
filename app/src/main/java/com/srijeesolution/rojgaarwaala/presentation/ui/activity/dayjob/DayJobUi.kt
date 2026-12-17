@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -54,7 +56,7 @@ internal object DayJobUi {
             setBackgroundColor(android.graphics.Color.BLACK)
             addView(image, android.widget.FrameLayout.LayoutParams(-1, -1))
             addView(android.widget.TextView(context).apply {
-                text = "✕  बंद करें"
+                text = Lang.t("✕  बंद करें", "✕  Close")
                 textSize = 16f
                 setTextColor(android.graphics.Color.WHITE)
                 setBackgroundResource(com.srijeesolution.rojgaarwaala.R.drawable.bg_day_job_flash_close)
@@ -144,7 +146,7 @@ internal object DayJobUi {
     fun call(context: Context, phone: String?) {
         val number = phone?.filter { it.isDigit() || it == '+' }.orEmpty()
         if (number.isBlank()) {
-            Toast.makeText(context, "फ़ोन नंबर नहीं है", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, Lang.t("फ़ोन नंबर नहीं है", "Phone number not available"), Toast.LENGTH_SHORT).show()
             return
         }
         context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")))
@@ -167,8 +169,8 @@ internal object DayJobUi {
             .setTitle(title)
             .setMessage(rules.joinToString("\n\n") { "• $it" })
             .setCancelable(false)
-            .setPositiveButton("मैं मानता हूँ") { _, _ -> onAgree() }
-            .setNegativeButton("बाद में", null)
+            .setPositiveButton(Lang.t("मैं मानता हूँ", "I agree")) { _, _ -> onAgree() }
+            .setNegativeButton(Lang.t("बाद में", "Later"), null)
             .show()
     }
 
@@ -192,12 +194,12 @@ internal object DayJobUi {
             .setMessage(message)
             .setView(box)
             .setPositiveButton("Job Done", null)
-            .setNegativeButton("रहने दें", null)
+            .setNegativeButton(Lang.t("रहने दें", "Cancel"), null)
             .show()
         dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val stars = bar.rating.toInt()
             if (stars < 1) {
-                toast(context, "1 से 5 स्टार चुनें")
+                toast(context, Lang.t("1 से 5 स्टार चुनें", "Choose 1 to 5 stars"))
             } else {
                 dialog.dismiss()
                 onPick(stars)
@@ -225,7 +227,7 @@ internal object DayJobUi {
                         textSize = 17f
                     }
             }) { _, i -> onPick(i) }
-            .setNegativeButton("रहने दें", null)
+            .setNegativeButton(Lang.t("रहने दें", "Cancel"), null)
             .show()
     }
 
@@ -283,15 +285,15 @@ internal class DayJobAdapter(
         val booked = job.myBooking?.status == "accepted"
         when {
             !forCompany && booked -> {
-                holder.badge.text = "आप जा रहे हैं"
+                holder.badge.text = Lang.t("आप जा रहे हैं", "You are going")
                 holder.badge.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.day_job_green))
             }
             !forCompany && job.reservedForMe -> {
-                holder.badge.text = "आपके लिए रखा है"
+                holder.badge.text = Lang.t("आपके लिए रखा है", "Held for you")
                 holder.badge.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.day_job_green))
             }
             !forCompany && job.rejectedByMe -> {
-                holder.badge.text = "आपने मना किया"
+                holder.badge.text = Lang.t("आपने मना किया", "You declined")
                 holder.badge.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.search_hint))
             }
             else -> DayJobUi.styleStatus(holder.badge, job.status)

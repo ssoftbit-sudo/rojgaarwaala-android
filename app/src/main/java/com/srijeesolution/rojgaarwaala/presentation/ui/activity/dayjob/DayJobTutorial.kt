@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.app.Dialog
 import android.content.Context
 import android.graphics.Typeface
@@ -27,21 +29,21 @@ object DayJobTutorial {
     private class Slide(val icon: String, val title: String, val body: String)
 
     private val workerSlides = listOf(
-        Slide("🧰", "अपना काम चुनें", "हेल्पर, मिस्त्री जैसा अपना काम चुनें। गाँव दूर है तो 'अपना चौक' चुनें, वहाँ के पास का काम भी आपको मिलेगा।"),
-        Slide("🔔", "नया काम आएगा", "पास में काम आते ही फ़ोन बोलकर बताएगा। बड़ा कार्ड खुलेगा, स्वाइप करके सारे काम देखें। ✅ हाँ या ❌ ना दबाएँ।"),
-        Slide("✅", "4 मिनट में Book करें", "हाँ दबाने पर 4 मिनट तक जगह आपके लिए रुकती है। काम, पैसा, समय देखकर 'अभी Book करें' दबाएँ।"),
-        Slide("🛵", "घर से निकल पड़ा", "काम के दिन निकलते समय 'घर से निकल पड़ा' दबाएँ। कंपनी देख पाएगी कि आप आ रहे हैं।"),
-        Slide("🔢", "कोड बताकर हाज़िरी", "काम की जगह पहुँचकर अपने फ़ोन पर दिख रहा 4 अंक का कोड सुपरवाइज़र को बताएँ। वह डालेगा तो हाज़िरी लगेगी।"),
-        Slide("⭐", "Job Done और स्टार", "काम ख़त्म होने पर Job Done दबाएँ, पैसा मिला या नहीं बताएँ और कंपनी को स्टार दें। अच्छी रेटिंग से काम पहले मिलता है।"),
+        Slide("🧰", Lang.t("अपना काम चुनें", "Choose your work"), Lang.t("हेल्पर, मिस्त्री जैसा अपना काम चुनें। गाँव दूर है तो 'अपना चौक' चुनें, वहाँ के पास का काम भी आपको मिलेगा।", "Pick your work, like helper or mistri. If your village is far, pick 'your chowk' to get work near it too.")),
+        Slide("🔔", Lang.t("नया काम आएगा", "New jobs arrive"), Lang.t("पास में काम आते ही फ़ोन बोलकर बताएगा। बड़ा कार्ड खुलेगा, स्वाइप करके सारे काम देखें। ✅ हाँ या ❌ ना दबाएँ।", "When work comes up nearby, the phone reads it out. A big card opens; swipe to see all jobs. Tap ✅ Yes or ❌ No.")),
+        Slide("✅", Lang.t("4 मिनट में Book करें", "Book within 4 minutes"), Lang.t("हाँ दबाने पर 4 मिनट तक जगह आपके लिए रुकती है। काम, पैसा, समय देखकर 'अभी Book करें' दबाएँ।", "After Yes, the place is held for you for 4 minutes. Check work, pay and time, then tap 'Book now'.")),
+        Slide("🛵", Lang.t("घर से निकल पड़ा", "Left home"), Lang.t("काम के दिन निकलते समय 'घर से निकल पड़ा' दबाएँ। कंपनी देख पाएगी कि आप आ रहे हैं।", "On the work day, tap 'Left home' as you leave. The company can see you are coming.")),
+        Slide("🔢", Lang.t("कोड बताकर हाज़िरी", "Attendance by code"), Lang.t("काम की जगह पहुँचकर अपने फ़ोन पर दिख रहा 4 अंक का कोड सुपरवाइज़र को बताएँ। वह डालेगा तो हाज़िरी लगेगी।", "At the site, tell the supervisor the 4-digit code on your phone. Attendance is marked when they enter it.")),
+        Slide("⭐", Lang.t("Job Done और स्टार", "Job Done and stars"), Lang.t("काम ख़त्म होने पर Job Done दबाएँ, पैसा मिला या नहीं बताएँ और कंपनी को स्टार दें। अच्छी रेटिंग से काम पहले मिलता है।", "When work ends, tap Job Done, say if you were paid and rate the company. Good ratings get work first.")),
     )
 
     private val companySlides = listOf(
-        Slide("📝", "काम डालें", "'मज़दूर चाहिए' में काम, कितने लोग, मज़दूरी, समय और जगह डालें। माइक दबाकर बोलकर भी भर सकते हैं।"),
-        Slide("📣", "मज़दूरों को ख़बर", "पास के मज़दूरों और टीमों को अपने-आप ख़बर जाती है। जो हाँ करके Book करते हैं, उनके नाम आपको दिखते हैं।"),
-        Slide("🗺️", "कौन कहाँ पहुँचा", "काम के दिन 'कौन कहाँ पहुँचा' में नक्शे पर देखें कि कौन रास्ते में है। ज़रूरत हो तो सीधे Call करें।"),
-        Slide("🔢", "कोड से काम शुरू", "मज़दूर से उसके फ़ोन का 4 अंक का कोड पूछें और उसके नाम पर 'काम शुरू' दबाकर डालें। हाज़िरी लग जाएगी।"),
-        Slide("⏱️", "ज़्यादा देर का काम (OT)", "काम बचा है तो OT माँगें। ऐप पैसे गिनकर बताता है, आप बदल भी सकते हैं।"),
-        Slide("⭐", "Job Done और स्टार", "काम के बाद हर मज़दूर पर Job Done दबाएँ और स्टार दें। अच्छे मज़दूर को अगली बार 'फिर बुलाएँ'।"),
+        Slide("📝", Lang.t("काम डालें", "Post work"), Lang.t("'मज़दूर चाहिए' में काम, कितने लोग, मज़दूरी, समय और जगह डालें। माइक दबाकर बोलकर भी भर सकते हैं।", "In 'Hire workers', enter the work, how many, wage, time and place. You can also fill it by voice.")),
+        Slide("📣", Lang.t("मज़दूरों को ख़बर", "Workers are alerted"), Lang.t("पास के मज़दूरों और टीमों को अपने-आप ख़बर जाती है। जो हाँ करके Book करते हैं, उनके नाम आपको दिखते हैं।", "Nearby workers and teams are alerted automatically. You see the names of those who book.")),
+        Slide("🗺️", Lang.t("कौन कहाँ पहुँचा", "Who is where"), Lang.t("काम के दिन 'कौन कहाँ पहुँचा' में नक्शे पर देखें कि कौन रास्ते में है। ज़रूरत हो तो सीधे Call करें।", "On the work day, see on 'Who is where' who is on the way. Call them if needed.")),
+        Slide("🔢", Lang.t("कोड से काम शुरू", "Start work by code"), Lang.t("मज़दूर से उसके फ़ोन का 4 अंक का कोड पूछें और उसके नाम पर 'काम शुरू' दबाकर डालें। हाज़िरी लग जाएगी।", "Ask the worker for the 4-digit code on their phone and enter it with 'Start work'. Attendance is marked.")),
+        Slide("⏱️", Lang.t("ज़्यादा देर का काम (OT)", "Extra hours (OT)"), Lang.t("काम बचा है तो OT माँगें। ऐप पैसे गिनकर बताता है, आप बदल भी सकते हैं।", "If work remains, ask for OT. The app works out the pay; you can change it.")),
+        Slide("⭐", Lang.t("Job Done और स्टार", "Job Done and stars"), Lang.t("काम के बाद हर मज़दूर पर Job Done दबाएँ और स्टार दें। अच्छे मज़दूर को अगली बार 'फिर बुलाएँ'।", "After work, tap Job Done for each worker and rate them. 'Call again' good workers next time.")),
     )
 
     /** Shows the tutorial for [forCompany] the first time only. */
@@ -69,10 +71,10 @@ object DayJobTutorial {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(20), 0, dp(16), dp(10))
-            addView(text(context, if (forCompany) "❓ मज़दूर कैसे बुलाएँ" else "❓ काम कैसे मिलेगा", 20f, R.color.white).apply {
+            addView(text(context, if (forCompany) Lang.t("❓ मज़दूर कैसे बुलाएँ", "❓ How to hire workers") else Lang.t("❓ काम कैसे मिलेगा", "❓ How to get work"), 20f, R.color.white).apply {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             })
-            addView(text(context, "छोड़ें ✕", 15f, R.color.white).apply {
+            addView(text(context, Lang.t("छोड़ें ✕", "Skip ✕"), 15f, R.color.white).apply {
                 setBackgroundResource(R.drawable.bg_royal_icon_glass)
                 setPadding(dp(16), dp(10), dp(16), dp(10))
                 setOnClickListener { dialog.dismiss() }
@@ -93,7 +95,7 @@ object DayJobTutorial {
         fun go(to: Int) {
             at = to
             dots.text = slides.indices.joinToString("  ") { if (it == to) "●" else "○" }
-            next.text = if (to == slides.lastIndex) "✅  समझ गया, शुरू करें" else "आगे  ›"
+            next.text = if (to == slides.lastIndex) Lang.t("✅  समझ गया, शुरू करें", "✅  Got it, start") else Lang.t("आगे  ›", "Next  ›")
             DayJobSpeaker.speak(context, "${slides[to].title}। ${slides[to].body}", always = true)
         }
         pager.adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -120,7 +122,7 @@ object DayJobTutorial {
                         setLineSpacing(dp(4).toFloat(), 1f)
                         setPadding(0, dp(12), 0, dp(14))
                     })
-                    addView(text(context, "🔊  फिर सुनें", 16f, R.color.royal_green).apply {
+                    addView(text(context, Lang.t("🔊  फिर सुनें", "🔊  Listen again"), 16f, R.color.royal_green).apply {
                         setBackgroundResource(R.drawable.bg_royal_pill_soft)
                         setPadding(dp(18), dp(10), dp(18), dp(10))
                         setOnClickListener { DayJobSpeaker.speak(context, "${slide.title}। ${slide.body}", always = true) }

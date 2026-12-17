@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
@@ -74,11 +76,11 @@ class DayJobTrackActivity : AppCompatActivity() {
                 addView(ImageButton(context).apply {
                     setImageResource(R.drawable.ic_arrow_back_royal)
                     setBackgroundResource(android.R.color.transparent)
-                    contentDescription = "पीछे"
+                    contentDescription = Lang.t("पीछे", "Back")
                     layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
                     setOnClickListener { finish() }
                 })
-                addView(text("कौन कहाँ पहुँचा", 19f, R.color.text_primary, true).apply { setPadding(dp(4), 0, 0, 0) })
+                addView(text(Lang.t("कौन कहाँ पहुँचा", "Who is where"), 19f, R.color.text_primary, true).apply { setPadding(dp(4), 0, 0, 0) })
             })
             addView(FrameLayout(context).apply {
                 id = mapId
@@ -116,7 +118,7 @@ class DayJobTrackActivity : AppCompatActivity() {
         map?.let { m ->
             m.clear()
             val site = LatLng(data.site.latitude, data.site.longitude)
-            m.addMarker(MarkerOptions().position(site).title(data.site.name ?: "काम की जगह")
+            m.addMarker(MarkerOptions().position(site).title(data.site.name ?: Lang.t("काम की जगह", "Work place"))
                 .anchor(0.5f, 0.5f)
                 .zIndex(1f)
                 .icon(sitePin))
@@ -132,12 +134,12 @@ class DayJobTrackActivity : AppCompatActivity() {
                     .geodesic(true)
                     .pattern(listOf(com.google.android.gms.maps.model.Dash(dp(10).toFloat()), com.google.android.gms.maps.model.Gap(dp(6).toFloat()))))
                 m.addMarker(MarkerOptions().position(at)
-                    .title(w.name ?: "मज़दूर")
-                    .snippet(listOfNotNull(w.distanceKm?.let { "$it km" }, w.etaMinutes?.let { "~$it मिनट" }).joinToString(" · "))
-                    .anchor(0.5f, DayJobPins.pinAnchorY(this, 40, w.name ?: "मज़दूर"))
+                    .title(w.name ?: Lang.t("मज़दूर", "Worker"))
+                    .snippet(listOfNotNull(w.distanceKm?.let { "$it km" }, w.etaMinutes?.let { Lang.t("~$it मिनट", "~$it min") }).joinToString(" · "))
+                    .anchor(0.5f, DayJobPins.pinAnchorY(this, 40, w.name ?: Lang.t("मज़दूर", "Worker")))
                     // A worker who stopped sharing is shown faded at their last place.
                     .alpha(if (w.state == "on_way") 1f else 0.55f)
-                    .icon(DayJobPins.mapPin(this, colourOf(w), R.drawable.ic_day_job_person, 40, w.name ?: "मज़दूर")))
+                    .icon(DayJobPins.mapPin(this, colourOf(w), R.drawable.ic_day_job_person, 40, w.name ?: Lang.t("मज़दूर", "Worker"))))
             }
             // Fit everyone once; after that leave the map where the company moved it.
             if (!framed) {
@@ -151,9 +153,9 @@ class DayJobTrackActivity : AppCompatActivity() {
         }
 
         list.removeAllViews()
-        if (data.workers.isEmpty()) list.addView(text("अभी कोई नहीं आ रहा।", 14f, R.color.search_hint))
+        if (data.workers.isEmpty()) list.addView(text(Lang.t("अभी कोई नहीं आ रहा।", "No one is on the way yet."), 14f, R.color.search_hint))
         data.workers.sortedBy { order(it) }.forEach { list.addView(row(it)) }
-        list.addView(text("मज़दूर जब 'घर से निकल पड़ा' दबाएगा, तभी वह नक्शे पर दिखेगा।", 12f, R.color.search_hint).apply {
+        list.addView(text(Lang.t("मज़दूर जब 'घर से निकल पड़ा' दबाएगा, तभी वह नक्शे पर दिखेगा।", "A worker shows on the map after tapping 'Left home'."), 12f, R.color.search_hint).apply {
             setPadding(0, dp(8), 0, 0)
         })
     }
@@ -168,16 +170,16 @@ class DayJobTrackActivity : AppCompatActivity() {
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             .apply { bottomMargin = dp(8) }
         val (status, color) = when (w.state) {
-            "arrived" -> "✓ पहुँच गए" to R.color.day_job_green
-            "on_way" -> listOfNotNull("रास्ते में", w.distanceKm?.let { "$it km दूर" }, w.etaMinutes?.let { "लगभग $it मिनट" })
+            "arrived" -> Lang.t("✓ पहुँच गए", "✓ Arrived") to R.color.day_job_green
+            "on_way" -> listOfNotNull(Lang.t("रास्ते में", "On the way"), w.distanceKm?.let { Lang.t("$it km दूर", "$it km away") }, w.etaMinutes?.let { Lang.t("लगभग $it मिनट", "About $it min") })
                 .joinToString(" · ") to R.color.brand_color_yellow
-            "stopped" -> "लोकेशन बंद" + (w.distanceKm?.let { " · आख़िरी बार $it km दूर" } ?: "") to R.color.search_hint
-            else -> "अभी निकले नहीं" to R.color.search_hint
+            "stopped" -> Lang.t("लोकेशन बंद", "Location off") + (w.distanceKm?.let { Lang.t(" · आख़िरी बार $it km दूर", " · last seen $it km away") } ?: "") to R.color.search_hint
+            else -> Lang.t("अभी निकले नहीं", "Not left yet") to R.color.search_hint
         }
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            addView(text(listOfNotNull(w.name ?: "मज़दूर", w.tradeLabel).joinToString(" · "), 15f, R.color.text_primary, true).apply {
+            addView(text(listOfNotNull(w.name ?: Lang.t("मज़दूर", "Worker"), w.tradeLabel).joinToString(" · "), 15f, R.color.text_primary, true).apply {
                 setTextColor(colourOf(w))
                 setCompoundDrawablesRelativeWithIntrinsicBounds(
                     ContextCompat.getDrawable(context, R.drawable.ic_day_job_person)!!.mutate().apply { setTint(colourOf(w)) }, null, null, null)

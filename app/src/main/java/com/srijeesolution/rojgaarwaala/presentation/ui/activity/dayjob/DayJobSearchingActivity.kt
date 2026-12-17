@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.animation.ValueAnimator
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -76,7 +78,7 @@ class DayJobSearchingActivity : AppCompatActivity() {
             setTextColor(white)
             gravity = Gravity.CENTER
             setTypeface(typeface, android.graphics.Typeface.BOLD)
-            text = "पास के मज़दूरों को ख़बर भेज रहे हैं…"
+            text = Lang.t("पास के मज़दूरों को ख़बर भेज रहे हैं…", "Alerting nearby workers…")
         }
         page.addView(told)
         coming = TextView(this).apply {
@@ -91,7 +93,7 @@ class DayJobSearchingActivity : AppCompatActivity() {
         people = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.addView(people, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         page.addView(TextView(this).apply {
-            text = "काम देखें"
+            text = Lang.t("काम देखें", "View job")
             textSize = 17f
             gravity = Gravity.CENTER
             setTextColor(ContextCompat.getColor(context, R.color.black))
@@ -142,12 +144,12 @@ class DayJobSearchingActivity : AppCompatActivity() {
     private fun render(job: DayJob) {
         val full = job.neededTotal > 0 && job.filledTotal >= job.neededTotal
         told.text = when {
-            full -> "🎉 सारे मज़दूर मिल गए"
-            job.notifiedCount > 0 -> "ये काम पास के ${job.notifiedCount} लोगों को भेज दिया गया है"
-            first -> "पास के मज़दूरों को ख़बर भेज रहे हैं…"
-            else -> "${job.radiusKm} km में अभी कोई खाली मज़दूर नहीं मिला। दूरी बढ़ाकर फिर भेजेंगे।"
+            full -> Lang.t("🎉 सारे मज़दूर मिल गए", "🎉 All workers found")
+            job.notifiedCount > 0 -> Lang.t("ये काम पास के ${job.notifiedCount} लोगों को भेज दिया गया है", "This job was sent to ${job.notifiedCount} people nearby")
+            first -> Lang.t("पास के मज़दूरों को ख़बर भेज रहे हैं…", "Alerting nearby workers…")
+            else -> Lang.t("${job.radiusKm} km में अभी कोई खाली मज़दूर नहीं मिला। दूरी बढ़ाकर फिर भेजेंगे।", "No free workers within ${job.radiusKm} km yet. We will widen the area and send again.")
         }
-        coming.text = "आ रहे हैं: ${job.filledTotal}/${job.neededTotal}"
+        coming.text = Lang.t("आ रहे हैं: ${job.filledTotal}/${job.neededTotal}", "Coming: ${job.filledTotal}/${job.neededTotal}")
         if (full) rings.stop()
         renderSteps(job.radiusKm)
         // Booked seats only, not someone still inside their 4 minutes.
@@ -162,7 +164,7 @@ class DayJobSearchingActivity : AppCompatActivity() {
 
     private fun renderSteps(radius: Int) {
         steps.removeAllViews()
-        listOf(3 to "अभी", 5 to "1 मिनट बाद", 10 to "20 मिनट बाद").forEach { (km, whenText) ->
+        listOf(3 to Lang.t("अभी", "Now"), 5 to Lang.t("1 मिनट बाद", "In 1 min"), 10 to Lang.t("20 मिनट बाद", "In 20 min")).forEach { (km, whenText) ->
             val done = radius >= km
             steps.addView(TextView(this).apply {
                 text = "${if (done) "●" else "○"}  $km km तक · $whenText"
@@ -194,8 +196,8 @@ class DayJobSearchingActivity : AppCompatActivity() {
         val facts = listOfNotNull(
             b.tradeLabel,
             DayJobUi.ratingText(b.workerRatingAvg, b.workerRatingCount).ifBlank { null },
-            b.workerAge?.let { "$it साल" },
-            b.workerExperienceYears?.let { "$it साल का अनुभव" },
+            b.workerAge?.let { Lang.t("$it साल", "$it yrs") },
+            b.workerExperienceYears?.let { Lang.t("$it साल का अनुभव", "$it years experience") },
         ).joinToString(" · ")
         row.addView(TextView(this).apply {
             text = "✅ ${b.name ?: "मज़दूर"} ने काम ले लिया\n$facts"
