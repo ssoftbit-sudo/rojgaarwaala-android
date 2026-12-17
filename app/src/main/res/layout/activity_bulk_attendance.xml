@@ -121,7 +121,7 @@
         android:paddingTop="16dp"
         android:paddingBottom="16dp"
         android:text="चुने हुए वर्कर की हाज़िरी लगाएं"
-        android:textColor="@color/text_primary"
+        android:textColor="@color/white"
         android:textSize="16sp"
         android:textStyle="bold" />
 </LinearLayout>

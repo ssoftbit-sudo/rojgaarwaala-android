@@ -59,7 +59,7 @@
                     android:layout_marginStart="16dp"
                     android:layout_marginTop="4dp"
                     android:layout_marginEnd="16dp"
-                    android:background="@drawable/bg_theme_panel"
+                    android:background="@drawable/bg_royal_tile"
                     android:padding="16dp"
                     android:text="-"
                     android:textColor="@color/text_primary"
@@ -93,7 +93,7 @@
                     android:id="@+id/acceptBar"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_theme_panel"
+                    android:background="@drawable/bg_royal_tile"
                     android:orientation="vertical"
                     android:padding="16dp"
                     android:visibility="gone">
@@ -107,7 +107,7 @@
                             android:id="@+id/agreeCheckBox"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:buttonTint="@color/accent"
+                            android:buttonTint="@color/royal_green"
                             android:minWidth="0dp"
                             android:paddingStart="8dp" />
 
@@ -196,7 +196,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="18dp"
-                    android:background="@drawable/bg_theme_primary_button"
+                    android:background="@drawable/bg_royal_button_green"
                     android:clickable="true"
                     android:focusable="true"
                     android:paddingStart="28dp"
@@ -204,7 +204,7 @@
                     android:paddingEnd="28dp"
                     android:paddingBottom="12dp"
                     android:text="फिर कोशिश करें"
-                    android:textColor="@color/accent"
+                    android:textColor="@color/white"
                     android:textSize="15sp"
                     android:textStyle="bold" />
             </LinearLayout>

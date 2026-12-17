@@ -79,7 +79,7 @@
             android:paddingTop="10dp"
             android:paddingBottom="10dp"
             android:text="अप्रूव"
-            android:textColor="@color/text_primary"
+            android:textColor="@color/white"
             android:textSize="14sp"
             android:textStyle="bold" />
 

@@ -61,7 +61,7 @@ class FactoryTermsActivity : AppCompatActivity() {
         binding.acceptButton.isClickable = enabled
         binding.acceptButton.alpha = if (enabled) 1f else 0.6f
         binding.acceptButton.setBackgroundResource(
-            if (enabled) R.drawable.bg_punch_in_button else R.drawable.bg_punch_disabled_button,
+            if (enabled) R.drawable.bg_royal_pill_gold else R.drawable.bg_punch_disabled_button,
         )
     }
 
@@ -79,7 +79,7 @@ class FactoryTermsActivity : AppCompatActivity() {
                     binding.mainContent.visibility = View.VISIBLE
 
                     val data = result.data?.data
-                    binding.factoryNameText.text = data?.factory?.name ?: "Factory"
+                    binding.factoryNameText.text = data?.factory?.name ?: "फैक्ट्री"
 
                     val terms = data?.termsList ?: emptyList()
                     adapter.submitList(terms)
@@ -120,7 +120,7 @@ class FactoryTermsActivity : AppCompatActivity() {
                     binding.loadingOverlay.visibility = View.GONE
                     if (result.data?.status == false) {
                         showAcceptError(
-                            result.data?.message ?: "Could not save your acceptance. Please try again.",
+                            result.data?.message ?: "सेव नहीं हुआ। फिर कोशिश करें।",
                         )
                     } else {
                         finishAccepted()

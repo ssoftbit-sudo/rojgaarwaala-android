@@ -10,7 +10,7 @@
         android:id="@+id/proofTitleText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Payment Proof"
+        android:text="पेमेंट की रसीद"
         android:textColor="@color/text_primary"
         android:textSize="17sp"
         android:textStyle="bold" />
@@ -67,8 +67,8 @@
         android:clickable="true"
         android:focusable="true"
         android:padding="10dp"
-        android:text="CLOSE"
-        android:textColor="@color/accent"
+        android:text="बंद करें"
+        android:textColor="@color/royal_green"
         android:textSize="14sp"
         android:textStyle="bold" />
 

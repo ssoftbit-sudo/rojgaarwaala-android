@@ -37,7 +37,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
-                android:text="Payment"
+                android:text="पेमेंट"
                 android:textColor="@color/text_primary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -47,7 +47,7 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:fillViewport="true"
+            android:fillViewport="false"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:paddingBottom="24dp">
@@ -55,7 +55,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_theme_panel"
+                android:background="@drawable/bg_royal_tile"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
                 android:padding="24dp">
@@ -63,7 +63,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Application Fee"
+                    android:text="आवेदन शुल्क"
                     android:textColor="@color/text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -74,8 +74,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="₹100"
-                    android:textColor="@color/accent"
-                    android:textSize="36sp"
+                    android:textColor="@color/royal_green"
+                    android:textSize="38sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -83,7 +83,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:gravity="center"
-                    android:text="You will pay on a secure page in your browser. Card details are never stored in the app."
+                    android:text="पेमेंट ब्राउज़र के सुरक्षित पेज पर होगा। कार्ड की जानकारी ऐप में नहीं रखी जाती।"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp" />
 
@@ -92,13 +92,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:background="@drawable/bg_theme_chip"
+                    android:background="@drawable/bg_royal_pill_soft"
                     android:gravity="center"
                     android:paddingStart="12dp"
                     android:paddingTop="6dp"
                     android:paddingEnd="12dp"
                     android:paddingBottom="6dp"
-                    android:textColor="@color/accent"
+                    android:textColor="@color/royal_green"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:visibility="gone"
@@ -110,7 +110,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="22dp"
-                    android:background="@drawable/bg_theme_chip"
+                    android:background="@drawable/bg_royal_pill_gold"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackgroundBorderless"
@@ -120,9 +120,9 @@
                     android:paddingTop="10dp"
                     android:paddingEnd="16dp"
                     android:paddingBottom="10dp"
-                    android:text="Pay Now"
+                    android:text="पैसे देकर आवेदन करें"
                     android:textAllCaps="false"
-                    android:textColor="@color/accent"
+                    android:textColor="@color/royal_on_gold"
                     android:textSize="16sp"
                     android:textStyle="bold" />
             </LinearLayout>

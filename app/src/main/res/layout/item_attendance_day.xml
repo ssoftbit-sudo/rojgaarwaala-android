@@ -61,7 +61,7 @@
             android:paddingEnd="10dp"
             android:paddingBottom="4dp"
             android:text="आए"
-            android:textColor="@color/accent"
+            android:textColor="@color/royal_green"
             android:textSize="11sp"
             android:textStyle="bold" />
 
