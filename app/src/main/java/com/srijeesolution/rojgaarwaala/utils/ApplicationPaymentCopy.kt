@@ -45,47 +45,47 @@ object ApplicationPaymentCopy {
 
   fun listBadge(paymentStatus: String?, amountPaise: Int?): String? {
     return when {
-      isPaid(paymentStatus) && (amountPaise ?: 0) > 0 -> "Paid ${rupeesLabel(amountPaise)}"
-      isPaid(paymentStatus) -> "Paid"
-      paymentStatus.equals(PAYMENT_PENDING, ignoreCase = true) -> "Payment pending"
-      paymentStatus.equals(PAYMENT_FAILED, ignoreCase = true) -> "Payment failed"
+      isPaid(paymentStatus) && (amountPaise ?: 0) > 0 -> "${rupeesLabel(amountPaise)} दिए"
+      isPaid(paymentStatus) -> "पैसे दिए"
+      paymentStatus.equals(PAYMENT_PENDING, ignoreCase = true) -> "पेमेंट बाक़ी"
+      paymentStatus.equals(PAYMENT_FAILED, ignoreCase = true) -> "पेमेंट फ़ेल"
       else -> null
     }
   }
 
-  fun alreadyAppliedTitle(): String = "You have already applied for this job."
+  fun alreadyAppliedTitle(): String = "आपने इस काम पर आवेदन कर दिया है।"
 
   fun applyPaymentDetail(paymentStatus: String?, amountPaise: Int?): String {
     val amount = rupeesLabel(amountPaise)
     return when {
-      isPaid(paymentStatus) -> "Payment: Paid $amount"
+      isPaid(paymentStatus) -> "पेमेंट: $amount दिए"
       paymentStatus.equals(PAYMENT_FAILED, ignoreCase = true) ->
-        "Payment failed. Pay $amount to complete your application."
-      else -> "Payment pending. Pay $amount to complete your application."
+        "पेमेंट फ़ेल हुआ। आवेदन पूरा करने के लिए $amount दें।"
+      else -> "पेमेंट बाक़ी है। आवेदन पूरा करने के लिए $amount दें।"
     }
   }
 
   fun applicationStatusCopy(status: String?): String {
     return when (status.orEmpty().lowercase()) {
-      "applied" -> "Congratulations! Your application has been submitted successfully."
-      "under_review" -> "Your application is under review."
-      "interview_scheduled" -> "Interview scheduled. HR will contact you."
-      "selected" -> "Congratulations! You are selected."
-      "rejected" -> "Application not selected this time."
-      STATUS_PENDING_PAYMENT -> "Payment is pending. Complete payment to submit your application."
-      "failed" -> "There was an issue with your application. Please contact support."
-      else -> "Status: ${status.orEmpty().replace('_', ' ')}"
+      "applied" -> "बधाई हो! आपका आवेदन चला गया।"
+      "under_review" -> "आपका आवेदन देखा जा रहा है।"
+      "interview_scheduled" -> "इंटरव्यू तय हुआ। कंपनी आपको Call करेगी।"
+      "selected" -> "बधाई हो! आप चुन लिए गए।"
+      "rejected" -> "इस बार आवेदन नहीं चुना गया।"
+      STATUS_PENDING_PAYMENT -> "पेमेंट बाक़ी है। पेमेंट करके आवेदन पूरा करें।"
+      "failed" -> "आवेदन में दिक्कत आई। मदद डेस्क से बात करें।"
+      else -> "हाल: ${status.orEmpty().replace('_', ' ')}"
     }
   }
 
   fun statusPaymentLine(paymentStatus: String?, amountPaise: Int?): String {
     val amount = if ((amountPaise ?: 0) > 0) " (${rupeesLabel(amountPaise)})" else ""
     return when {
-      isPaid(paymentStatus) -> "Payment: Paid$amount"
-      paymentStatus.equals(PAYMENT_FAILED, ignoreCase = true) -> "Payment: Failed$amount"
-      paymentStatus.equals(PAYMENT_PENDING, ignoreCase = true) -> "Payment: Pending$amount"
+      isPaid(paymentStatus) -> "पेमेंट: दिए$amount"
+      paymentStatus.equals(PAYMENT_FAILED, ignoreCase = true) -> "पेमेंट: फ़ेल$amount"
+      paymentStatus.equals(PAYMENT_PENDING, ignoreCase = true) -> "पेमेंट: बाक़ी$amount"
       paymentStatus.isNullOrBlank() -> ""
-      else -> "Payment: ${paymentStatus.replaceFirstChar { it.uppercase() }}$amount"
+      else -> "पेमेंट: ${paymentStatus.replaceFirstChar { it.uppercase() }}$amount"
     }
   }
 }

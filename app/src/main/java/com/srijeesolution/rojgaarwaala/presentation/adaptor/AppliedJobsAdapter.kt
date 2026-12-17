@@ -30,7 +30,7 @@ class AppliedJobsAdapter(
                 application.categoryName?.takeIf { it.isNotBlank() }?.let { append(it) }
                 application.appliedAt?.takeIf { it.isNotBlank() }?.let {
                     if (isNotEmpty()) append(" • ")
-                    append("Applied $it")
+                    append("आवेदन $it")
                 }
             }.ifBlank { formatStatus(application.status) }
 
@@ -43,6 +43,15 @@ class AppliedJobsAdapter(
             } else {
                 binding.appliedJobPaymentBadge.visibility = View.VISIBLE
                 binding.appliedJobPaymentBadge.text = badge
+                // Royal pill colour: green when paid, red when failed, gold when pending.
+                val color = when {
+                    badge.contains("फ़ेल") || badge.contains("फेल") || badge.contains("fail", true) -> 0xFFC0392B.toInt()
+                    badge.contains("बाक") || badge.contains("pending", true) -> 0xFF8A5A00.toInt()
+                    else -> 0xFF0F4D3A.toInt()
+                }
+                binding.appliedJobPaymentBadge.setTextColor(color)
+                binding.appliedJobPaymentBadge.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                    android.graphics.Color.argb(36, android.graphics.Color.red(color), android.graphics.Color.green(color), android.graphics.Color.blue(color)))
             }
 
             binding.root.setOnClickListener {

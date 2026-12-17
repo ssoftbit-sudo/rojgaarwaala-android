@@ -105,25 +105,19 @@ class AppliedJobsActivity : AppCompatActivity() {
         }
         adapter.updateApplications(visible)
         binding.emptyStateText.text = if (showPaidOnly) {
-            "No paid applications yet."
+            "अभी कोई पैसे दिया आवेदन नहीं।"
         } else {
-            "No job applications yet."
+            "अभी कोई आवेदन नहीं। काम देखें और आवेदन करें।"
         }
         binding.emptyStateText.visibility = if (visible.isEmpty()) View.VISIBLE else View.GONE
         binding.appliedJobsRecyclerView.visibility = if (visible.isEmpty()) View.GONE else View.VISIBLE
     }
 
     private fun updateChipStyles() {
-        if (showPaidOnly) {
-            binding.chipAll.setBackgroundResource(R.drawable.bg_theme_chip_muted)
-            binding.chipAll.setTextColor(getColor(R.color.text_primary))
-            binding.chipPaid.setBackgroundResource(R.drawable.bg_theme_chip)
-            binding.chipPaid.setTextColor(getColor(R.color.accent))
-        } else {
-            binding.chipAll.setBackgroundResource(R.drawable.bg_theme_chip)
-            binding.chipAll.setTextColor(getColor(R.color.accent))
-            binding.chipPaid.setBackgroundResource(R.drawable.bg_theme_chip_muted)
-            binding.chipPaid.setTextColor(getColor(R.color.text_primary))
+        // Royal 8f ⑥: selected tab is the green pill, the other plain text.
+        listOf(binding.chipAll to !showPaidOnly, binding.chipPaid to showPaidOnly).forEach { (chip, on) ->
+            if (on) chip.setBackgroundResource(R.drawable.bg_royal_button_green) else chip.background = null
+            chip.setTextColor(if (on) android.graphics.Color.WHITE else getColor(R.color.text_secondary))
         }
     }
 

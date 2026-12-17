@@ -12,7 +12,7 @@ class ApplicationPaymentCopyTest {
 
   @Test
   fun `paid application with fee shows Paid rupees badge`() {
-    assertEquals("Paid ₹100", ApplicationPaymentCopy.listBadge("paid", 10000))
+    assertEquals("₹100 दिए", ApplicationPaymentCopy.listBadge("paid", 10000))
     assertTrue(ApplicationPaymentCopy.isPaid("paid"))
     assertFalse(ApplicationPaymentCopy.needsPayment("paid", 10000))
     assertTrue(ApplicationPaymentCopy.isFeePaid("paid", 10000))
@@ -21,7 +21,7 @@ class ApplicationPaymentCopyTest {
 
   @Test
   fun `pending payment shows pending badge and needs pay`() {
-    assertEquals("Payment pending", ApplicationPaymentCopy.listBadge("pending", 10000))
+    assertEquals("पेमेंट बाक़ी", ApplicationPaymentCopy.listBadge("pending", 10000))
     assertTrue(ApplicationPaymentCopy.needsPayment("pending", 10000))
   }
 
@@ -44,17 +44,17 @@ class ApplicationPaymentCopyTest {
   @Test
   fun `pending payment status copy is not a success message`() {
     assertEquals(
-      "Payment is pending. Complete payment to submit your application.",
+      "पेमेंट बाक़ी है। पेमेंट करके आवेदन पूरा करें।",
       ApplicationPaymentCopy.applicationStatusCopy("pending_payment"),
     )
-    assertEquals("Payment: Paid (₹100)", ApplicationPaymentCopy.statusPaymentLine("paid", 10000))
-    assertEquals("Payment: Pending (₹100)", ApplicationPaymentCopy.statusPaymentLine("pending", 10000))
+    assertEquals("पेमेंट: दिए (₹100)", ApplicationPaymentCopy.statusPaymentLine("paid", 10000))
+    assertEquals("पेमेंट: बाक़ी (₹100)", ApplicationPaymentCopy.statusPaymentLine("pending", 10000))
   }
 
   @Test
   fun `apply form paid detail`() {
     assertEquals(
-      "Payment: Paid ₹100",
+      "पेमेंट: ₹100 दिए",
       ApplicationPaymentCopy.applyPaymentDetail("paid", 10000),
     )
   }
