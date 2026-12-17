@@ -76,8 +76,7 @@ class SettingsFragment : Fragment() {
         )))
         body.addView(group(Lang.t("मेरे काम", "My work"), listOf(
             Row(R.drawable.ic_royal_plus, Lang.t("काम डालें (नौकरी पोस्ट करें)", "Post a job"), Lang.t("कंपनी / दुकान के लिए", "For company / shop")) { main?.openAddJob() },
-            Row(R.drawable.ic_royal_list, Lang.t("नौकरी का हाल", "Job status"), Lang.t("मेरे आवेदन", "My applications")) { main?.openJobStatusScreen() },
-            Row(R.drawable.ic_royal_rupee, Lang.t("पैसे दिए आवेदन", "Paid applications"), null) { main?.openPaidApplicationsScreen() },
+            Row(R.drawable.ic_royal_list, Lang.t("मेरे आवेदन का हाल", "Applied job status"), Lang.t("सब आवेदन और पैसे दिए आवेदन", "All and paid applications")) { main?.openJobStatusScreen() },
             Row(R.drawable.ic_royal_bell, Lang.t("जॉब अलर्ट", "Job alerts"), Lang.t("नया काम आते ही ख़बर", "Alert as soon as new work comes")) { open(JobAlertsActivity::class.java) },
         )))
         val location = sharedPrefs.getPrefs(SharedPrefsConstant.HOME_SELECTED_LOCATION, "").orEmpty()

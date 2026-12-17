@@ -47,7 +47,7 @@ class AppliedJobsActivity : AppCompatActivity() {
 
         paidOnlyLaunch = intent.getBooleanExtra(EXTRA_PAID_ONLY, false)
         showPaidOnly = paidOnlyLaunch
-        binding.screenTitle.text = if (paidOnlyLaunch) Lang.t("पैसे दिए आवेदन", "Paid applications") else Lang.t("नौकरी का हाल", "Job status")
+        binding.screenTitle.text = if (paidOnlyLaunch) Lang.t("पैसे दिए आवेदन", "Paid applications") else Lang.t("मेरे आवेदन का हाल", "Applied job status")
         binding.filterChips.visibility = if (paidOnlyLaunch) View.GONE else View.VISIBLE
         updateChipStyles()
 
