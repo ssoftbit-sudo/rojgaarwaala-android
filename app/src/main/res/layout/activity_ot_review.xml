@@ -20,7 +20,7 @@
             android:layout_width="44dp"
             android:layout_height="44dp"
             android:background="@drawable/bg_action_circle_outline"
-            android:contentDescription="Back"
+            android:contentDescription="@string/ui_0557fa92"
             android:foreground="?attr/selectableItemBackgroundBorderless"
             android:padding="10dp"
             android:src="@drawable/ic_chevron_left"
@@ -31,7 +31,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
             android:layout_weight="1"
-            android:text="OT अप्रूव / रिजेक्ट"
+            android:text="@string/ui_20346537"
             android:textColor="@color/text_primary"
             android:textSize="21sp"
             android:textStyle="bold" />
@@ -72,7 +72,7 @@
                 android:id="@+id/pendingLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="पेंडिंग ओवरटाइम"
+                android:text="@string/ui_832a2855"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -89,7 +89,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                android:text="आपने जो अप्रूव / रिजेक्ट किया"
+                android:text="@string/ui_a4391bc5"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />

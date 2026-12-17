@@ -39,7 +39,7 @@
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:background="@drawable/bg_royal_icon_glass"
-                        android:contentDescription="वापस"
+                        android:contentDescription="@string/ui_69c2ec52"
                         android:padding="9dp"
                         android:src="@drawable/ic_arrow_back_royal"
                         app:tint="#FFFFFF" />
@@ -49,7 +49,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
-                        android:text="काम की जानकारी"
+                        android:text="@string/ui_61ad4d66"
                         android:textColor="#FFFFFF"
                         android:textSize="17sp"
                         android:textStyle="bold" />
@@ -59,7 +59,7 @@
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:background="@drawable/bg_royal_icon_glass"
-                        android:contentDescription="शेयर करें"
+                        android:contentDescription="@string/ui_624925e1"
                         android:padding="10dp"
                         android:src="@drawable/ic_reel_share"
                         app:tint="#F6D27A" />
@@ -182,7 +182,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="कहाँ"
+                                android:text="@string/ui_150f577a"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="12sp" />
 
@@ -231,7 +231,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="काम का समय"
+                                android:text="@string/ui_74b66188"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="12sp" />
 
@@ -280,7 +280,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="काम क्या है"
+                                android:text="@string/ui_8bfbf86f"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="12sp" />
 
@@ -316,7 +316,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
-                            android:text="मैप पर देखें"
+                            android:text="@string/ui_186b5929"
                             android:textColor="@color/royal_green"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -329,7 +329,7 @@
                     android:layout_marginStart="6dp"
                     android:layout_marginTop="14dp"
                     android:layout_marginBottom="4dp"
-                    android:text="जॉब का पोस्टर"
+                    android:text="@string/ui_cea1fc92"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -340,7 +340,7 @@
                     android:layout_height="440dp"
                     android:layout_margin="4dp"
                     android:background="@drawable/bg_royal_tile"
-                    android:contentDescription="जॉब का पोस्टर"
+                    android:contentDescription="@string/ui_cea1fc92"
                     android:padding="6dp"
                     android:scaleType="fitCenter" />
             </LinearLayout>
@@ -372,7 +372,7 @@
             android:layout_height="52dp"
             android:layout_marginEnd="10dp"
             android:background="@drawable/bg_royal_tile"
-            android:contentDescription="कॉल करें"
+            android:contentDescription="@string/ui_e2324ce3"
             android:padding="15dp"
             android:src="@drawable/ic_reel_phone"
             app:tint="@color/royal_green" />
@@ -384,7 +384,7 @@
             android:layout_weight="1"
             android:background="@drawable/bg_royal_pill_gold"
             android:gravity="center"
-            android:text="फ्री में आवेदन करें →"
+            android:text="@string/ui_e6cea277"
             android:textColor="#3A2600"
             android:textSize="16sp"
             android:textStyle="bold" />

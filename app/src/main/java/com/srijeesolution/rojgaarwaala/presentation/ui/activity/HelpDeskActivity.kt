@@ -267,7 +267,9 @@ class HelpDeskActivity : AppCompatActivity() {
 
     private fun submitComplaint() {
         val name = binding.enquiryNameInput.text?.toString()?.trim().orEmpty()
-        val problem = binding.enquiryProblemSpinner.selectedItem?.toString().orEmpty()
+        val problem = resources.getStringArray(R.array.help_desk_problems_server)
+            .getOrNull(binding.enquiryProblemSpinner.selectedItemPosition)
+            ?: binding.enquiryProblemSpinner.selectedItem?.toString().orEmpty()
         val message = binding.enquiryMessageInput.text?.toString()?.trim().orEmpty()
 
         when {

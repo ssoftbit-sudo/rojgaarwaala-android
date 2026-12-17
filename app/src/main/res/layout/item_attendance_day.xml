@@ -60,7 +60,7 @@
             android:paddingTop="4dp"
             android:paddingEnd="10dp"
             android:paddingBottom="4dp"
-            android:text="आए"
+            android:text="@string/ui_04b3b4a2"
             android:textColor="@color/royal_green"
             android:textSize="11sp"
             android:textStyle="bold" />

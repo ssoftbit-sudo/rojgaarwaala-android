@@ -20,7 +20,7 @@
             android:layout_width="44dp"
             android:layout_height="44dp"
             android:background="@drawable/bg_action_circle_outline"
-            android:contentDescription="Back"
+            android:contentDescription="@string/ui_0557fa92"
             android:foreground="?attr/selectableItemBackgroundBorderless"
             android:padding="10dp"
             android:src="@drawable/ic_chevron_left"
@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
             android:layout_weight="1"
-            android:text="ओवरटाइम रिक्वेस्ट"
+            android:text="@string/ui_8c9b047d"
             android:textColor="@color/text_primary"
             android:textSize="21sp"
             android:textStyle="bold" />
@@ -53,7 +53,7 @@
                 android:id="@+id/helpText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="ओवरटाइम के घंटे सुपरवाइज़र अप्रूव करेंगे।"
+                android:text="@string/ui_e700b5f6"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
 
@@ -62,7 +62,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                android:text="घंटे"
+                android:text="@string/ui_162032b5"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
@@ -84,7 +84,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                android:text="मिस हुए दिन — टैप करके रिक्वेस्ट भेजें"
+                android:text="@string/ui_f0528562"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp"
                 android:visibility="gone" />
@@ -109,7 +109,7 @@
                     android:id="@+id/workDateLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="कौन सी तारीख का पंच मिस हुआ?"
+                    android:text="@string/ui_d87dc98b"
                     android:textColor="@color/text_primary"
                     android:textSize="13sp" />
 
@@ -140,7 +140,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="पंच इन"
+                    android:text="@string/ui_2bab8581"
                     android:textColor="@color/text_primary" />
 
                 <RadioButton
@@ -148,7 +148,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="18dp"
-                    android:text="पंच आउट"
+                    android:text="@string/ui_811655ae"
                     android:textColor="@color/text_primary" />
             </RadioGroup>
 
@@ -156,7 +156,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                android:text="कारण"
+                android:text="@string/ui_547ba273"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
@@ -167,7 +167,7 @@
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_royal_tile"
                 android:gravity="top"
-                android:hint="क्यों चाहिए?"
+                android:hint="@string/ui_19fd2f86"
                 android:inputType="textMultiLine"
                 android:minLines="3"
                 android:padding="14dp"
@@ -184,7 +184,7 @@
                 android:gravity="center"
                 android:paddingTop="16dp"
                 android:paddingBottom="16dp"
-                android:text="रिक्वेस्ट भेजें"
+                android:text="@string/ui_8b30eafd"
                 android:textColor="@color/white"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -203,7 +203,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:text="पिछली रिक्वेस्ट"
+                android:text="@string/ui_dbd351cd"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold"

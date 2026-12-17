@@ -10,7 +10,7 @@
         android:id="@+id/proofTitleText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="पेमेंट की रसीद"
+        android:text="@string/ui_42f5d815"
         android:textColor="@color/text_primary"
         android:textSize="17sp"
         android:textStyle="bold" />
@@ -34,7 +34,7 @@
             android:layout_height="320dp"
             android:adjustViewBounds="true"
             android:background="@color/app_background"
-            android:contentDescription="Payment proof"
+            android:contentDescription="@string/ui_c3a86e70"
             android:scaleType="fitCenter"
             android:visibility="gone" />
 
@@ -67,7 +67,7 @@
         android:clickable="true"
         android:focusable="true"
         android:padding="10dp"
-        android:text="बंद करें"
+        android:text="@string/ui_a019f8b7"
         android:textColor="@color/royal_green"
         android:textSize="14sp"
         android:textStyle="bold" />

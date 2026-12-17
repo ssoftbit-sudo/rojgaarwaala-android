@@ -25,7 +25,7 @@
                 android:layout_width="44dp"
                 android:layout_height="44dp"
                 android:background="@drawable/bg_action_circle_outline"
-                android:contentDescription="Back"
+                android:contentDescription="@string/ui_0557fa92"
                 android:foreground="?attr/selectableItemBackgroundBorderless"
                 android:padding="10dp"
                 android:src="@drawable/ic_chevron_left"
@@ -36,7 +36,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
-                android:text="Application Status"
+                android:text="@string/ui_deb5c3f3"
                 android:textColor="@color/text_primary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -65,7 +65,7 @@
                         android:id="@+id/jobTitleText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Job Title"
+                        android:text="@string/ui_754e1e13"
                         android:textColor="@color/text_primary"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -75,7 +75,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Category"
+                        android:text="@string/ui_3adbdb3a"
                         android:textColor="@color/accent"
                         android:textSize="14sp" />
 
@@ -84,7 +84,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Applied on"
+                        android:text="@string/ui_deec4663"
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp" />
 
@@ -93,7 +93,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:text="Loading..."
+                        android:text="@string/ui_8524de96"
                         android:textColor="@color/text_primary"
                         android:textSize="15sp" />
 
@@ -118,7 +118,7 @@
                         android:gravity="center"
                         android:minHeight="48dp"
                         android:padding="12dp"
-                        android:text="Pay now"
+                        android:text="@string/ui_8bd4837a"
                         android:textColor="@color/accent"
                         android:textSize="15sp"
                         android:textStyle="bold"
@@ -136,7 +136,7 @@
                         android:gravity="center"
                         android:minHeight="48dp"
                         android:padding="12dp"
-                        android:text="Refresh Status"
+                        android:text="@string/ui_e8e7d3e3"
                         android:textColor="@color/accent"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -147,7 +147,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
                     android:layout_marginBottom="8dp"
-                    android:text="Status Timeline"
+                    android:text="@string/ui_fb331cdf"
                     android:textColor="@color/text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -171,7 +171,7 @@
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:padding="12dp"
-                        android:text="Status updates will appear here."
+                        android:text="@string/ui_97eb67c4"
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp"
                         android:visibility="gone" />

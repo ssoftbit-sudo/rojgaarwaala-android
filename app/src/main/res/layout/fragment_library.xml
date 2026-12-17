@@ -7,7 +7,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="My Library"
+        android:text="@string/ui_43b2834c"
         android:textColor="@color/text_primary"
         android:textSize="24sp"
         android:layout_gravity="center" />

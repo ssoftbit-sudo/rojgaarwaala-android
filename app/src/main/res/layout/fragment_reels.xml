@@ -56,7 +56,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="इस कैटेगरी में अभी कोई रील नहीं"
+            android:text="@string/ui_f3c0f65f"
             android:textColor="#FFFFFF"
             android:textSize="17sp"
             android:textStyle="bold" />
@@ -70,7 +70,7 @@
             android:gravity="center"
             android:paddingStart="24dp"
             android:paddingEnd="24dp"
-            android:text="सब रील्स देखें"
+            android:text="@string/ui_01e8b143"
             android:textColor="#3A2600"
             android:textSize="15sp"
             android:textStyle="bold" />

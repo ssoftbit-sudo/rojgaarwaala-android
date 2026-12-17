@@ -21,7 +21,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="फ्री जॉब"
+            android:text="@string/ui_fc6cdd7a"
             android:textColor="#FFFFFF"
             android:textSize="24sp"
             android:textStyle="bold" />
@@ -31,7 +31,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="बिना पैसे के आवेदन करें"
+            android:text="@string/ui_a7d506ce"
             android:textColor="#CFE6DA"
             android:textSize="13sp" />
 

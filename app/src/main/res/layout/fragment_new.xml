@@ -7,7 +7,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="New"
+        android:text="@string/ui_03c2e7e4"
         android:textColor="@color/text_primary"
         android:textSize="24sp"
         android:layout_gravity="center" />

@@ -72,7 +72,7 @@
                     android:paddingTop="1dp"
                     android:paddingEnd="7dp"
                     android:paddingBottom="1dp"
-                    android:text="नया"
+                    android:text="@string/ui_ff7b94cd"
                     android:textColor="#FFFFFF"
                     android:textSize="10sp"
                     android:textStyle="bold"
@@ -160,7 +160,7 @@
             android:layout_weight="1"
             android:background="@drawable/bg_royal_button_green"
             android:gravity="center"
-            android:text="आवेदन करें · फ्री"
+            android:text="@string/ui_8be9447c"
             android:textColor="#FFFFFF"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -171,7 +171,7 @@
             android:layout_height="44dp"
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_royal_icon_soft"
-            android:contentDescription="कॉल करें"
+            android:contentDescription="@string/ui_e2324ce3"
             android:padding="12dp"
             android:src="@drawable/ic_reel_phone"
             app:tint="@color/royal_green" />

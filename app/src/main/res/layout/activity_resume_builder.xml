@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="12dp"
-            android:text="रिज़्यूमे बनाएँ"
+            android:text="@string/ui_12ed33e5"
             android:textColor="@color/text_primary"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -67,7 +67,7 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <TextView style="@style/ResumeStepTitle" android:text="आपकी जानकारी" />
+                <TextView style="@style/ResumeStepTitle" android:text="@string/ui_c65e20df" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -94,45 +94,45 @@
                         <TextView
                             android:id="@+id/resumeSelfieButton"
                             style="@style/ResumeOutlineButton"
-                            android:text="सेल्फी लें" />
+                            android:text="@string/ui_7488d60a" />
 
                         <TextView
                             android:id="@+id/resumePhotoButton"
                             style="@style/ResumeOutlineButton"
                             android:layout_marginTop="8dp"
-                            android:text="गैलरी से फोटो" />
+                            android:text="@string/ui_40875b24" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
-                            android:text="ज़रूरी • साफ़ चेहरे वाली फोटो"
+                            android:text="@string/ui_d381eafb"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
 
-                <TextView style="@style/ResumeLabel" android:text="पूरा नाम *" />
+                <TextView style="@style/ResumeLabel" android:text="@string/ui_c981531b" />
                 <EditText android:id="@+id/resumeName" style="@style/ResumeField" android:inputType="textPersonName|textCapWords" />
 
-                <TextView style="@style/ResumeLabel" android:text="अभी का फोन नंबर *" />
+                <TextView style="@style/ResumeLabel" android:text="@string/ui_d63ecbe7" />
                 <EditText android:id="@+id/resumeMobile" style="@style/ResumeField" android:inputType="phone" android:maxLength="10" />
 
-                <TextView style="@style/ResumeLabel" android:text="ईमेल (ज़रूरी नहीं)" />
+                <TextView style="@style/ResumeLabel" android:text="@string/ui_68ff6739" />
                 <EditText android:id="@+id/resumeEmail" style="@style/ResumeField" android:inputType="textEmailAddress" />
 
-                <TextView style="@style/ResumeLabel" android:text="जन्म तिथि *" />
+                <TextView style="@style/ResumeLabel" android:text="@string/ui_d3743a36" />
                 <TextView
                     android:id="@+id/resumeDob"
                     style="@style/ResumeField"
                     android:clickable="true"
                     android:focusable="true"
-                    android:hint="तारीख चुनें" />
+                    android:hint="@string/ui_b905fdcf" />
 
-                <TextView style="@style/ResumeLabel" android:text="अभी किस ज़िले में रहते हैं *" />
+                <TextView style="@style/ResumeLabel" android:text="@string/ui_91689055" />
                 <EditText android:id="@+id/resumeDistrict" style="@style/ResumeField" android:inputType="textCapWords" />
 
-                <TextView style="@style/ResumeLabel" android:text="अभी का पता (गाँव / मोहल्ला / शहर)" />
+                <TextView style="@style/ResumeLabel" android:text="@string/ui_0513b90b" />
                 <EditText android:id="@+id/resumeAddress" style="@style/ResumeField" android:inputType="textPostalAddress|textCapSentences" />
             </LinearLayout>
         </ScrollView>
@@ -150,23 +150,23 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <TextView style="@style/ResumeStepTitle" android:text="कौन सा काम चाहिए *" />
-                <TextView style="@style/ResumeLabel" android:layout_marginTop="2dp" android:text="एक से ज़्यादा काम जोड़ सकते हैं" />
+                <TextView style="@style/ResumeStepTitle" android:text="@string/ui_45a28ed9" />
+                <TextView style="@style/ResumeLabel" android:layout_marginTop="2dp" android:text="@string/ui_2a6ee873" />
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/resumeRoles"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp" />
 
-                <TextView style="@style/ResumeStepTitle" android:layout_marginTop="24dp" android:text="कहाँ नौकरी चाहिए *" />
-                <TextView style="@style/ResumeLabel" android:layout_marginTop="2dp" android:text="एक से ज़्यादा जगह चुन सकते हैं" />
+                <TextView style="@style/ResumeStepTitle" android:layout_marginTop="24dp" android:text="@string/ui_5b60edd7" />
+                <TextView style="@style/ResumeLabel" android:layout_marginTop="2dp" android:text="@string/ui_338f7eda" />
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/resumeJobLocations"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp" />
 
-                <TextView style="@style/ResumeStepTitle" android:layout_marginTop="24dp" android:text="काम का अनुभव" />
+                <TextView style="@style/ResumeStepTitle" android:layout_marginTop="24dp" android:text="@string/ui_cae1c4ec" />
 
                 <CheckBox
                     android:id="@+id/resumeFresher"
@@ -174,7 +174,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:buttonTint="@color/brand_color_yellow"
-                    android:text="मुझे अभी काम का अनुभव नहीं है (फ्रेशर)"
+                    android:text="@string/ui_a86d7bfa"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp" />
 
@@ -190,7 +190,7 @@
                     style="@style/ResumeOutlineButton"
                     android:layout_width="match_parent"
                     android:layout_marginTop="8dp"
-                    android:text="+ अनुभव जोड़ें" />
+                    android:text="@string/ui_abcee612" />
             </LinearLayout>
         </ScrollView>
 
@@ -207,7 +207,7 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <TextView style="@style/ResumeStepTitle" android:text="पढ़ाई" />
+                <TextView style="@style/ResumeStepTitle" android:text="@string/ui_d68901dc" />
 
                 <LinearLayout
                     android:id="@+id/resumeEducationList"
@@ -221,23 +221,23 @@
                     style="@style/ResumeOutlineButton"
                     android:layout_width="match_parent"
                     android:layout_marginTop="8dp"
-                    android:text="+ पढ़ाई जोड़ें" />
+                    android:text="@string/ui_8113b2bb" />
 
-                <TextView style="@style/ResumeStepTitle" android:layout_marginTop="28dp" android:text="हुनर" />
+                <TextView style="@style/ResumeStepTitle" android:layout_marginTop="28dp" android:text="@string/ui_6c7e8539" />
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/resumeSkills"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp" />
 
-                <TextView style="@style/ResumeStepTitle" android:layout_marginTop="24dp" android:text="भाषाएँ" />
+                <TextView style="@style/ResumeStepTitle" android:layout_marginTop="24dp" android:text="@string/ui_ca34632f" />
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/resumeLanguages"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp" />
 
-                <TextView style="@style/ResumeStepTitle" android:layout_marginTop="24dp" android:text="ड्राइविंग लाइसेंस" />
+                <TextView style="@style/ResumeStepTitle" android:layout_marginTop="24dp" android:text="@string/ui_70b7f021" />
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/resumeLicences"
                     android:layout_width="match_parent"
@@ -257,7 +257,7 @@
             android:paddingEnd="16dp"
             android:visibility="gone">
 
-            <TextView style="@style/ResumeLabel" android:layout_marginTop="0dp" android:text="रिज़्यूमे की भाषा" />
+            <TextView style="@style/ResumeLabel" android:layout_marginTop="0dp" android:text="@string/ui_aae5cce5" />
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/resumeLanguageChoice"
                 android:layout_width="match_parent"
@@ -303,7 +303,7 @@
             android:layout_marginEnd="12dp"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="पीछे" />
+            android:text="@string/ui_d5843690" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/resumeNext"
@@ -312,7 +312,7 @@
             android:layout_weight="2"
             android:background="@drawable/bg_brand_button"
             android:stateListAnimator="@null"
-            android:text="आगे"
+            android:text="@string/ui_187f5a66"
             android:textAllCaps="false"
             android:textColor="@color/on_brand"
             android:textSize="16sp"

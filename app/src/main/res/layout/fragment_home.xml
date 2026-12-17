@@ -62,7 +62,7 @@
                             android:id="@+id/homeHeroGreeting"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="नमस्ते 👋"
+                            android:text="@string/ui_ecebe060"
                             android:textColor="#CCFFFFFF"
                             android:textSize="13sp" />
 
@@ -77,7 +77,7 @@
                             android:drawablePadding="4dp"
                             android:gravity="center_vertical"
                             android:maxLines="1"
-                            android:text="पूरा छत्तीसगढ़"
+                            android:text="@string/ui_bc0d2a0e"
                             android:textColor="@color/white"
                             android:textSize="15sp"
                             android:textStyle="bold"
@@ -89,7 +89,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="18dp"
-                    android:text="आज का काम,"
+                    android:text="@string/ui_dfe14e3c"
                     android:textColor="@color/white"
                     android:textSize="27sp"
                     android:textStyle="bold" />
@@ -97,7 +97,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="आज ही पैसा"
+                    android:text="@string/ui_130e8a56"
                     android:textColor="@color/royal_gold"
                     android:textSize="27sp"
                     android:textStyle="bold" />
@@ -187,7 +187,7 @@
                             android:paddingTop="2dp"
                             android:paddingEnd="8dp"
                             android:paddingBottom="2dp"
-                            android:text="नया"
+                            android:text="@string/ui_ff7b94cd"
                             android:textColor="@color/on_brand"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -196,7 +196,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:text="1 दिन का काम ढूँढें"
+                            android:text="@string/ui_bb8aa6d6"
                             android:textColor="@color/white"
                             android:textSize="22sp"
                             android:textStyle="bold" />
@@ -205,7 +205,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="आज-कल की मज़दूरी · पास में"
+                            android:text="@string/ui_24804cd9"
                             android:textColor="#CCFFFFFF"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -243,7 +243,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:text="वीडियो जॉब"
+                            android:text="@string/ui_b2df0ac9"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -252,7 +252,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="देखो, अप्लाई करो"
+                            android:text="@string/ui_fe456e47"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -283,7 +283,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:text="फ्री जॉब"
+                            android:text="@string/ui_fc6cdd7a"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -292,7 +292,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="पोस्टर, पास के काम"
+                            android:text="@string/ui_0425d67d"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -336,7 +336,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:text="मेरी हाज़िरी"
+                            android:text="@string/ui_4e38189c"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -345,7 +345,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="पंच इन, पेमेंट"
+                            android:text="@string/ui_dac708c6"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -382,7 +382,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:text="मज़दूर चाहिए"
+                            android:text="@string/ui_30b61b52"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -391,7 +391,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="काम डालो, बुलाओ"
+                            android:text="@string/ui_d44e3847"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -424,7 +424,7 @@
                     <ImageView
                         android:layout_width="32dp"
                         android:layout_height="32dp"
-                        android:contentDescription="Attendance"
+                        android:contentDescription="@string/ui_6d1460aa"
                         android:src="@drawable/ic_attendance_badge" />
 
                     <LinearLayout
@@ -437,7 +437,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="मेरी हाज़िरी"
+                            android:text="@string/ui_4e38189c"
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold" />
@@ -446,7 +446,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="पंच इन, मजदूरी और पेमेंट"
+                            android:text="@string/ui_c593a774"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -454,7 +454,7 @@
                     <ImageView
                         android:layout_width="22dp"
                         android:layout_height="22dp"
-                        android:contentDescription="Open"
+                        android:contentDescription="@string/ui_c3bf447e"
                         android:src="@drawable/ic_chevron_right"
                         app:tint="@color/accent" />
                 </LinearLayout>
@@ -464,7 +464,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="हाज़िरी सुबह 9 बजे के आसपास लगाएं। समय की सीमा नहीं है।"
+                    android:text="@string/ui_ade3c749"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp"
                     android:visibility="gone" />
@@ -510,7 +510,7 @@
                         <ImageView
                             android:layout_width="22dp"
                             android:layout_height="22dp"
-                            android:contentDescription="क्या आप फैक्ट्री आ गए?"
+                            android:contentDescription="@string/ui_ba35c228"
                             android:src="@drawable/ic_punch_sun" />
 
                         <TextView
@@ -518,7 +518,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:gravity="center"
-                            android:text="क्या आप फैक्ट्री आ गए?"
+                            android:text="@string/ui_ba35c228"
                             android:textColor="@color/royal_on_gold"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -543,7 +543,7 @@
                         <ImageView
                             android:layout_width="22dp"
                             android:layout_height="22dp"
-                            android:contentDescription="क्या आप घर जा रहे हैं?"
+                            android:contentDescription="@string/ui_3cbbfb29"
                             android:src="@drawable/ic_punch_moon" />
 
                         <TextView
@@ -551,7 +551,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:gravity="center"
-                            android:text="क्या आप घर जा रहे हैं?"
+                            android:text="@string/ui_3cbbfb29"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -596,7 +596,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="1 दिन का काम ढूँढें"
+                            android:text="@string/ui_bb8aa6d6"
                             android:textColor="@color/text_primary"
                             android:textSize="18sp"
                             android:textStyle="bold" />
@@ -605,7 +605,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
-                            android:text="पास में रोज़ की मज़दूरी, आज और कल का काम"
+                            android:text="@string/ui_79ba56d7"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -617,7 +617,7 @@
                         android:background="@drawable/bg_brand_button"
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="2dp"
-                        android:text="नया"
+                        android:text="@string/ui_ff7b94cd"
                         android:textColor="@color/on_brand"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -651,7 +651,7 @@
                         android:layout_weight="1"
                         android:background="@drawable/bg_day_job_tile_amber"
                         android:clickable="true"
-                        android:contentDescription="काम ढूँढें"
+                        android:contentDescription="@string/ui_0cc5818b"
                         android:focusable="true"
                         android:minHeight="92dp"
                         android:orientation="vertical"
@@ -668,7 +668,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="काम ढूँढें"
+                            android:text="@string/ui_0cc5818b"
                             android:textColor="@color/on_brand"
                             android:textSize="16sp"
                             android:textStyle="bold" />
@@ -676,7 +676,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="पास के काम देखें"
+                            android:text="@string/ui_074b3690"
                             android:textColor="#5A4300"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -689,7 +689,7 @@
                         android:layout_weight="1"
                         android:background="@drawable/bg_day_job_tile_outline"
                         android:clickable="true"
-                        android:contentDescription="मज़दूर चाहिए"
+                        android:contentDescription="@string/ui_30b61b52"
                         android:focusable="true"
                         android:minHeight="92dp"
                         android:orientation="vertical"
@@ -706,7 +706,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="मज़दूर चाहिए"
+                            android:text="@string/ui_30b61b52"
                             android:textColor="@color/accent"
                             android:textSize="16sp"
                             android:textStyle="bold" />
@@ -714,7 +714,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="काम डालें, मज़दूर बुलाएँ"
+                            android:text="@string/ui_0bfebde5"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -737,7 +737,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="कैटेगरी"
+                    android:text="@string/ui_b62a1f8f"
                     android:textColor="@color/text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -751,7 +751,7 @@
                     android:paddingTop="5dp"
                     android:paddingEnd="12dp"
                     android:paddingBottom="5dp"
-                    android:text="सब देखें →"
+                    android:text="@string/ui_d95555a3"
                     android:textColor="@color/royal_green"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -787,7 +787,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="टॉप वीडियो जॉब"
+                    android:text="@string/ui_5e7aba72"
                     android:textColor="@color/text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -796,7 +796,7 @@
                     android:id="@+id/topVideosViewAll"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="सब देखें →"
+                    android:text="@string/ui_d95555a3"
                     android:background="@drawable/bg_royal_pill_soft"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
@@ -845,14 +845,14 @@
                     android:layout_width="64dp"
                     android:layout_height="64dp"
                     android:src="@android:drawable/ic_menu_search"
-                    android:contentDescription="No results"
+                    android:contentDescription="@string/ui_c49c29bb"
                     android:layout_marginBottom="16dp"
                     app:tint="@color/gray_light_3" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="कुछ नहीं मिला"
+                    android:text="@string/ui_a4f049b4"
                     android:textColor="@color/text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold"
@@ -861,7 +861,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="दूसरे शब्द से खोजें"
+                    android:text="@string/ui_6cc404aa"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp"
                     android:gravity="center" />
@@ -890,7 +890,7 @@
             android:id="@+id/loaderText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="थोड़ा रुकें…"
+            android:text="@string/ui_5646f76e"
             android:textColor="@color/text_primary"
             android:textSize="18sp"
             android:layout_marginTop="16dp"

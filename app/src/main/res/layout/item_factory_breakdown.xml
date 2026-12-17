@@ -20,7 +20,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="2"
-            android:text="फैक्ट्री"
+            android:text="@string/ui_b1128cdc"
             android:textColor="@color/text_primary"
             android:textSize="15sp"
             android:textStyle="bold" />

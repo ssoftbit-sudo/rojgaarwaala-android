@@ -42,7 +42,7 @@
     <ImageView
         android:layout_width="22dp"
         android:layout_height="22dp"
-        android:contentDescription="Open"
+        android:contentDescription="@string/ui_c3bf447e"
         android:src="@drawable/ic_chevron_right"
         app:tint="@color/royal_green" />
 

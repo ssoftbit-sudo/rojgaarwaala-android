@@ -21,7 +21,7 @@
         android:id="@+id/nearbyJobsTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="पास के नए काम"
+        android:text="@string/ui_b650ad62"
         android:textColor="@color/text_primary"
         android:textSize="20sp"
         android:textStyle="bold" />
@@ -31,7 +31,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
         android:paddingBottom="12dp"
-        android:text="आपके घर के पास, अभी डाले गए"
+        android:text="@string/ui_cf122714"
         android:textColor="@color/text_secondary"
         android:textSize="13sp" />
 
@@ -48,7 +48,7 @@
         android:layout_marginTop="12dp"
         android:background="@drawable/bg_royal_pill_gold"
         android:gravity="center"
-        android:text="सब देखें →"
+        android:text="@string/ui_d95555a3"
         android:textColor="#3A2600"
         android:textSize="16sp"
         android:textStyle="bold" />

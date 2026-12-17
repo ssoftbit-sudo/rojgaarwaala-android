@@ -17,14 +17,14 @@
             android:layout_width="44dp"
             android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Back"
+            android:contentDescription="@string/ui_0557fa92"
             android:src="@drawable/ic_arrow_back_royal" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            android:text="कंपनी जोड़ें"
+            android:text="@string/ui_a1c3da4b"
             android:textColor="@color/text_primary"
             android:textSize="19sp"
             android:textStyle="bold" />
@@ -42,32 +42,32 @@
             android:paddingHorizontal="20dp"
             android:paddingBottom="20dp">
 
-            <TextView style="@style/ResumeLabel" android:text="कंपनी / दुकान का नाम *" />
+            <TextView style="@style/ResumeLabel" android:text="@string/ui_6c3e3e6d" />
             <EditText android:id="@+id/companyName" style="@style/ResumeField" android:inputType="textCapWords" />
 
-            <TextView style="@style/ResumeLabel" android:text="मालिक का नाम" />
+            <TextView style="@style/ResumeLabel" android:text="@string/ui_27f66eaa" />
             <EditText android:id="@+id/companyOwner" style="@style/ResumeField" android:inputType="textPersonName|textCapWords" />
 
-            <TextView style="@style/ResumeLabel" android:text="मज़दूर किस नंबर पर Call करें *" />
+            <TextView style="@style/ResumeLabel" android:text="@string/ui_7e2fe6a9" />
             <EditText android:id="@+id/companyPhone" style="@style/ResumeField" android:inputType="phone" android:maxLength="10" />
 
-            <TextView style="@style/ResumeLabel" android:text="साइट पर किससे बात करें (नाम)" />
-            <EditText android:id="@+id/companyContactName" style="@style/ResumeField" android:hint="जैसे: सुपरवाइज़र राजू" android:textColorHint="@color/search_hint" android:inputType="textPersonName|textCapWords" />
+            <TextView style="@style/ResumeLabel" android:text="@string/ui_1c509d69" />
+            <EditText android:id="@+id/companyContactName" style="@style/ResumeField" android:hint="@string/ui_cb2b9d77" android:textColorHint="@color/search_hint" android:inputType="textPersonName|textCapWords" />
 
-            <TextView style="@style/ResumeLabel" android:text="उनका मोबाइल नंबर" />
+            <TextView style="@style/ResumeLabel" android:text="@string/ui_04784cfb" />
             <EditText android:id="@+id/companyContactPhone" style="@style/ResumeField" android:inputType="phone" android:maxLength="10" />
 
-            <TextView style="@style/ResumeLabel" android:text="GST नंबर (ज़रूरी नहीं)" />
-            <EditText android:id="@+id/companyGst" style="@style/ResumeField" android:hint="जैसे: 22ABCDE1234F1Z5" android:textColorHint="@color/search_hint" android:inputType="textCapCharacters" android:maxLength="15" />
+            <TextView style="@style/ResumeLabel" android:text="@string/ui_8c399c19" />
+            <EditText android:id="@+id/companyGst" style="@style/ResumeField" android:hint="@string/ui_cc0223e1" android:textColorHint="@color/search_hint" android:inputType="textCapCharacters" android:maxLength="15" />
 
-            <TextView style="@style/ResumeLabel" android:text="ऑफ़िस / साइट का पता" />
+            <TextView style="@style/ResumeLabel" android:text="@string/ui_bed0ead7" />
             <TextView
                 android:id="@+id/companyAddress"
                 style="@style/ResumeField"
-                android:hint="नक्शे से चुनें"
+                android:hint="@string/ui_2f9c9c17"
                 android:textColorHint="@color/search_hint" />
 
-            <TextView style="@style/ResumeLabel" android:text="ज़िला" />
+            <TextView style="@style/ResumeLabel" android:text="@string/ui_4c5c717a" />
             <Spinner
                 android:id="@+id/companyDistrict"
                 style="@style/ResumeField"
@@ -76,7 +76,7 @@
             <TextView
                 style="@style/ResumeStepTitle"
                 android:layout_marginTop="24dp"
-                android:text="कंपनी के लिए नियम" />
+                android:text="@string/ui_d54b17cd" />
 
             <TextView
                 android:id="@+id/companyTerms"
@@ -95,7 +95,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:buttonTint="@color/brand_color_yellow"
-                android:text="मैं ये नियम मानता हूँ"
+                android:text="@string/ui_319cda11"
                 android:textColor="@color/text_primary" />
         </LinearLayout>
     </ScrollView>
@@ -107,7 +107,7 @@
         android:layout_margin="16dp"
         android:background="@drawable/bg_brand_button"
         android:gravity="center"
-        android:text="कंपनी जोड़ें"
+        android:text="@string/ui_a1c3da4b"
         android:textColor="@color/on_brand"
         android:textSize="16sp"
         android:textStyle="bold" />

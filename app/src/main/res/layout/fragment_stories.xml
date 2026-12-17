@@ -25,7 +25,7 @@
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:src="@android:drawable/ic_menu_search"
-            android:contentDescription="Search"
+            android:contentDescription="@string/ui_13348442"
             app:tint="@color/search_icon_tint" />
 
         <EditText
@@ -35,7 +35,7 @@
             android:layout_height="wrap_content"
             android:minHeight="44dp"
             android:layout_weight="1"
-            android:hint="Search stories..."
+            android:hint="@string/ui_70424b9b"
             android:gravity="center_vertical"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -48,7 +48,7 @@
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:src="@android:drawable/ic_menu_close_clear_cancel"
-            android:contentDescription="Clear search"
+            android:contentDescription="@string/ui_9983381c"
             android:visibility="gone"
             android:clickable="true"
             android:focusable="true"
@@ -172,14 +172,14 @@
             android:layout_width="64dp"
             android:layout_height="64dp"
             android:src="@android:drawable/ic_menu_search"
-            android:contentDescription="No results"
+            android:contentDescription="@string/ui_c49c29bb"
             android:layout_marginBottom="16dp"
             app:tint="@color/gray_light_3" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="कुछ नहीं मिला"
+            android:text="@string/ui_a4f049b4"
             android:textColor="@color/text_primary"
             android:textSize="18sp"
             android:textStyle="bold"
@@ -188,7 +188,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="दूसरे शब्द से खोजें"
+            android:text="@string/ui_6cc404aa"
             android:textColor="@color/text_secondary"
             android:textSize="14sp"
             android:gravity="center" />

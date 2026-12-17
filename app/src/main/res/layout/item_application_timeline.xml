@@ -37,7 +37,7 @@
             android:id="@+id/timelineStatusText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="आवेदन"
+            android:text="@string/ui_192e4634"
             android:textColor="@color/text_primary"
             android:textSize="15sp"
             android:textStyle="bold" />

@@ -17,14 +17,14 @@
             android:layout_width="44dp"
             android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Back"
+            android:contentDescription="@string/ui_0557fa92"
             android:src="@drawable/ic_arrow_back_royal" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:text="मेरे काम"
+            android:text="@string/ui_bf2c4399"
             android:textColor="@color/text_primary"
             android:textSize="19sp"
             android:textStyle="bold" />
@@ -60,7 +60,7 @@
             android:layout_marginTop="80dp"
             android:gravity="center"
             android:padding="24dp"
-            android:text="जिन कामों पर आपने हाँ कहा, वे यहाँ दिखेंगे।"
+            android:text="@string/ui_2e540ac7"
             android:textColor="@color/text_secondary"
             android:textSize="15sp"
             android:visibility="gone" />

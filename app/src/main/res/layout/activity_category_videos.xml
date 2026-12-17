@@ -17,7 +17,7 @@
             android:layout_width="38dp"
             android:layout_height="38dp"
             android:background="@android:color/transparent"
-            android:contentDescription="पीछे"
+            android:contentDescription="@string/ui_d5843690"
             android:src="@drawable/ic_arrow_back_royal" />
 
         <FrameLayout
@@ -42,7 +42,7 @@
             android:id="@+id/categoryTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="कैटेगरी"
+            android:text="@string/ui_b62a1f8f"
             android:textColor="@color/text_primary"
             android:textSize="20sp"
             android:textStyle="bold" />

@@ -28,7 +28,7 @@
             android:id="@+id/categoryViewAll"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="सब देखें"
+            android:text="@string/ui_49a072d0"
                     android:drawableEnd="@drawable/ic_view_all_arrow"
                     android:drawablePadding="2dp"
                     android:drawableTint="@color/brand_color_yellow"

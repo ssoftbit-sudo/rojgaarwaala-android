@@ -33,7 +33,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="2"
-            android:text="Job Title"
+            android:text="@string/ui_754e1e13"
             android:textColor="@color/text_primary"
             android:textSize="15sp"
             android:textStyle="bold" />
@@ -57,7 +57,7 @@
         android:paddingTop="4dp"
         android:paddingEnd="10dp"
         android:paddingBottom="4dp"
-        android:text="पैसे दिए"
+        android:text="@string/ui_48a84239"
         android:textColor="@color/royal_green"
         android:textSize="11sp"
         android:textStyle="bold"

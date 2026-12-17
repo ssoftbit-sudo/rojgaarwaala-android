@@ -78,7 +78,7 @@
             android:gravity="center"
             android:paddingTop="10dp"
             android:paddingBottom="10dp"
-            android:text="अप्रूव"
+            android:text="@string/ui_be7c6371"
             android:textColor="@color/white"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -92,7 +92,7 @@
             android:gravity="center"
             android:paddingTop="10dp"
             android:paddingBottom="10dp"
-            android:text="रिजेक्ट"
+            android:text="@string/ui_4bdefde1"
             android:textColor="@color/text_primary"
             android:textSize="14sp"
             android:textStyle="bold" />

@@ -217,7 +217,7 @@
                     android:background="@drawable/bg_button_outline_yellow"
                     android:gravity="center"
                     android:paddingVertical="4dp"
-                    android:text="APPLY"
+                    android:text="@string/ui_2919bace"
                     android:textColor="@color/accent"
                     android:textSize="9sp"
                     android:textStyle="bold" />
@@ -372,7 +372,7 @@
                     android:paddingTop="6dp"
                     android:paddingEnd="12dp"
                     android:paddingBottom="6dp"
-                    android:text="और जानकारी"
+                    android:text="@string/ui_77a6d1c3"
                     android:textColor="@color/on_brand"
                     android:textSize="12sp"
                     android:textStyle="bold"

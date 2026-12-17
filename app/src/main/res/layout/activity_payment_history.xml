@@ -24,7 +24,7 @@
                 android:layout_width="44dp"
                 android:layout_height="44dp"
                 android:background="@drawable/bg_action_circle_outline"
-                android:contentDescription="Back"
+                android:contentDescription="@string/ui_0557fa92"
                 android:foreground="?attr/selectableItemBackgroundBorderless"
                 android:padding="10dp"
                 android:src="@drawable/ic_chevron_left"
@@ -35,7 +35,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
-                android:text="पेमेंट इतिहास"
+                android:text="@string/ui_ba376172"
                 android:textColor="@color/text_primary"
                 android:textSize="21sp"
                 android:textStyle="bold" />
@@ -80,7 +80,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="एडवांस"
+                            android:text="@string/ui_8b1a3a1e"
                             android:textColor="#CFE6DA"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -103,7 +103,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="सैलरी"
+                            android:text="@string/ui_38fbda03"
                             android:textColor="#CFE6DA"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -126,7 +126,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="बोनस"
+                            android:text="@string/ui_e234907e"
                             android:textColor="#CFE6DA"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -149,7 +149,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="कटौती"
+                            android:text="@string/ui_607ad6c5"
                             android:textColor="#CFE6DA"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -161,7 +161,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:padding="32dp"
-                    android:text="अभी कोई पेमेंट नहीं है।"
+                    android:text="@string/ui_ce4353ca"
                     android:textColor="@color/text_secondary"
                     android:textSize="15sp"
                     android:visibility="gone" />
@@ -196,7 +196,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="पेमेंट लोड हो रही है..."
+                    android:text="@string/ui_6ce8f4b0"
                     android:textColor="@color/text_primary"
                     android:textSize="16sp" />
             </LinearLayout>
@@ -216,7 +216,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:text="पेमेंट लोड नहीं हो सकी।"
+                    android:text="@string/ui_2ce496e4"
                     android:textColor="@color/text_secondary"
                     android:textSize="15sp" />
 
@@ -232,7 +232,7 @@
                     android:paddingTop="12dp"
                     android:paddingEnd="28dp"
                     android:paddingBottom="12dp"
-                    android:text="फिर कोशिश करें"
+                    android:text="@string/ui_77b2a636"
                     android:textColor="#FFFFFF"
                     android:textSize="15sp"
                     android:textStyle="bold" />

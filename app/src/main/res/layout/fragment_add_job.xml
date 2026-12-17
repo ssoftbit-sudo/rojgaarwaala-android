@@ -27,7 +27,7 @@
                 android:layout_width="38dp"
                 android:layout_height="38dp"
                 android:background="@android:color/transparent"
-                android:contentDescription="पीछे"
+                android:contentDescription="@string/ui_d5843690"
                 android:src="@drawable/ic_arrow_back_royal" />
 
             <LinearLayout
@@ -41,7 +41,7 @@
                     android:id="@+id/addJobHeaderTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="काम डालें"
+                    android:text="@string/ui_4ecb0009"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -49,7 +49,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:alpha="0.85"
-                    android:text="महीने वाली नौकरी"
+                    android:text="@string/ui_1d49c3cb"
                     android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
@@ -94,7 +94,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="काम का नाम"
+                            android:text="@string/ui_c1570e24"
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
@@ -105,7 +105,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="60dp"
                             android:background="@drawable/bg_royal_search_light"
-                            android:hint="जैसे: ड्राइवर चाहिए"
+                            android:hint="@string/ui_a05b7697"
                             android:inputType="textPersonName"
                             android:textColorHint="@color/gray_light_3"
                             android:textColor="@color/text_primary"
@@ -125,7 +125,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="काम की जानकारी"
+                            android:text="@string/ui_61ad4d66"
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
@@ -136,7 +136,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="60dp"
                             android:background="@drawable/bg_royal_search_light"
-                            android:hint="समय, तनख़्वाह, सुविधा…"
+                            android:hint="@string/ui_549075f0"
                             android:inputType="textCapSentences"
                             android:textColorHint="@color/gray_light_3"
                             android:textColor="@color/text_primary"
@@ -157,7 +157,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="कैटेगरी"
+                            android:text="@string/ui_b62a1f8f"
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
@@ -168,7 +168,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="60dp"
                             android:background="@drawable/bg_royal_search_light"
-                            android:hint="चुनें"
+                            android:hint="@string/ui_ddac9a9b"
                             android:inputType="textPersonName"
                             android:textColorHint="@color/gray_light_3"
                             android:textColor="@color/text_primary"
@@ -188,7 +188,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="क्या काम करना होगा"
+                            android:text="@string/ui_07b36114"
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
@@ -199,7 +199,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="60dp"
                             android:background="@drawable/bg_royal_search_light"
-                            android:hint="जैसे: गाड़ी चलाना, सामान पहुँचाना"
+                            android:hint="@string/ui_392a7b01"
                             android:inputType="textCapSentences"
                             android:textColorHint="@color/gray_light_3"
                             android:textColor="@color/text_primary"
@@ -346,7 +346,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="पोस्टर / फ़ाइल लगाएँ (ज़रूरी नहीं)"
+                            android:text="@string/ui_1ab6bfd8"
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
@@ -367,13 +367,13 @@
                                 android:layout_height="24dp"
                                 android:src="@drawable/ic_pdf"
                                 android:layout_marginEnd="12dp"
-                                android:contentDescription="PDF Icon" />
+                                android:contentDescription="@string/ui_8128550c" />
 
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="PDF फ़ाइल"
+                                android:text="@string/ui_dacb7975"
                                 android:textColor="@color/text_primary"
                                 android:textSize="14sp"
                                 android:layout_marginEnd="12dp" />
@@ -393,7 +393,7 @@
                                 android:paddingTop="6dp"
                                 android:paddingEnd="12dp"
                                 android:paddingBottom="6dp"
-                                android:text="चुनें"
+                                android:text="@string/ui_ddac9a9b"
                                 android:textColor="@color/royal_green"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
@@ -403,7 +403,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="📏 ज़्यादा से ज़्यादा 10MB"
+                            android:text="@string/ui_59249e70"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp"
                             android:layout_marginBottom="8dp"
@@ -439,13 +439,13 @@
                                 android:layout_height="24dp"
                                 android:src="@drawable/ic_image"
                                 android:layout_marginEnd="12dp"
-                                android:contentDescription="Image Icon" />
+                                android:contentDescription="@string/ui_2f6623b1" />
 
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="काम का पोस्टर / फ़ोटो"
+                                android:text="@string/ui_b97cf729"
                                 android:textColor="@color/text_primary"
                                 android:textSize="14sp"
                                 android:layout_marginEnd="12dp" />
@@ -465,7 +465,7 @@
                                 android:paddingTop="6dp"
                                 android:paddingEnd="12dp"
                                 android:paddingBottom="6dp"
-                                android:text="चुनें"
+                                android:text="@string/ui_ddac9a9b"
                                 android:textColor="@color/royal_green"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
@@ -475,7 +475,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="📏 ज़्यादा से ज़्यादा 2MB"
+                            android:text="@string/ui_6abf84b8"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp"
                             android:layout_marginBottom="8dp"
@@ -511,13 +511,13 @@
                                 android:layout_height="24dp"
                                 android:src="@drawable/ic_logo"
                                 android:layout_marginEnd="12dp"
-                                android:contentDescription="Logo Icon" />
+                                android:contentDescription="@string/ui_e10e0eb7" />
 
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="कंपनी का लोगो"
+                                android:text="@string/ui_81c3b9d9"
                                 android:textColor="@color/text_primary"
                                 android:textSize="14sp"
                                 android:layout_marginEnd="12dp" />
@@ -537,7 +537,7 @@
                                 android:paddingTop="6dp"
                                 android:paddingEnd="12dp"
                                 android:paddingBottom="6dp"
-                                android:text="चुनें"
+                                android:text="@string/ui_ddac9a9b"
                                 android:textColor="@color/royal_green"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
@@ -547,7 +547,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="📏 ज़्यादा से ज़्यादा 2MB"
+                            android:text="@string/ui_6abf84b8"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp"
                             android:layout_marginBottom="8dp"
@@ -585,7 +585,7 @@
                         android:paddingTop="10dp"
                         android:paddingEnd="16dp"
                         android:paddingBottom="10dp"
-                        android:text="काम डालें"
+                        android:text="@string/ui_4ecb0009"
                         android:textAllCaps="false"
                         android:textColor="#3A2600"
                         android:textSize="16sp"

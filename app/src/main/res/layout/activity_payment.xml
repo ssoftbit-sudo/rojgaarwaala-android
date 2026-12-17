@@ -26,7 +26,7 @@
                 android:layout_width="44dp"
                 android:layout_height="44dp"
                 android:background="@drawable/bg_action_circle_outline"
-                android:contentDescription="Back"
+                android:contentDescription="@string/ui_0557fa92"
                 android:foreground="?attr/selectableItemBackgroundBorderless"
                 android:padding="10dp"
                 android:src="@drawable/ic_chevron_left"
@@ -37,7 +37,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
-                android:text="पेमेंट"
+                android:text="@string/ui_6ac1e168"
                 android:textColor="@color/text_primary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -63,7 +63,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="आवेदन शुल्क"
+                    android:text="@string/ui_d2ff75b2"
                     android:textColor="@color/text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -83,7 +83,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:gravity="center"
-                    android:text="पेमेंट ब्राउज़र के सुरक्षित पेज पर होगा। कार्ड की जानकारी ऐप में नहीं रखी जाती।"
+                    android:text="@string/ui_0f3460f6"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp" />
 
@@ -120,7 +120,7 @@
                     android:paddingTop="10dp"
                     android:paddingEnd="16dp"
                     android:paddingBottom="10dp"
-                    android:text="पैसे देकर आवेदन करें"
+                    android:text="@string/ui_96976316"
                     android:textAllCaps="false"
                     android:textColor="@color/royal_on_gold"
                     android:textSize="16sp"

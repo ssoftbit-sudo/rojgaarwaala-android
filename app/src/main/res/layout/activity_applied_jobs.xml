@@ -20,7 +20,7 @@
             android:layout_width="44dp"
             android:layout_height="44dp"
             android:background="@drawable/bg_action_circle_outline"
-            android:contentDescription="Back"
+            android:contentDescription="@string/ui_0557fa92"
             android:foreground="?attr/selectableItemBackgroundBorderless"
             android:padding="10dp"
             android:src="@drawable/ic_chevron_left"
@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
             android:layout_weight="1"
-            android:text="नौकरी का हाल"
+            android:text="@string/ui_b3109c76"
             android:textColor="@color/text_primary"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -64,7 +64,7 @@
             android:paddingTop="10dp"
             android:paddingEnd="16dp"
             android:paddingBottom="10dp"
-            android:text="सब"
+            android:text="@string/ui_e79adacd"
             android:textColor="@color/accent"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -83,7 +83,7 @@
             android:paddingTop="10dp"
             android:paddingEnd="16dp"
             android:paddingBottom="10dp"
-            android:text="पैसे दिए"
+            android:text="@string/ui_48a84239"
             android:textColor="@color/text_primary"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -102,7 +102,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:padding="24dp"
-        android:text="अभी कोई आवेदन नहीं।"
+        android:text="@string/ui_158ebc5d"
         android:textColor="@color/text_secondary"
         android:textSize="15sp"
         android:visibility="gone" />

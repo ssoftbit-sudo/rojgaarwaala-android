@@ -46,7 +46,7 @@
                 android:layout_width="46dp"
                 android:layout_height="46dp"
                 android:background="@drawable/bg_reel_round_dark"
-                android:contentDescription="पसंद"
+                android:contentDescription="@string/ui_f9e19cdf"
                 android:padding="11dp"
                 android:src="@drawable/ic_thumb_up_outline"
                 app:tint="@color/white" />
@@ -74,7 +74,7 @@
                 android:layout_width="46dp"
                 android:layout_height="46dp"
                 android:background="@drawable/bg_reel_round_dark"
-                android:contentDescription="नापसंद"
+                android:contentDescription="@string/ui_70046110"
                 android:padding="11dp"
                 android:src="@drawable/ic_thumb_down_outline"
                 app:tint="@color/white" />
@@ -100,7 +100,7 @@
                 android:layout_width="46dp"
                 android:layout_height="46dp"
                 android:background="@drawable/bg_reel_round_dark"
-                android:contentDescription="शेयर करें"
+                android:contentDescription="@string/ui_624925e1"
                 android:padding="11dp"
                 android:src="@drawable/ic_reel_share" />
 
@@ -108,7 +108,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
-                android:text="शेयर"
+                android:text="@string/ui_cb0a8e93"
                 android:textColor="#FFFFFF"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -201,7 +201,7 @@
                 android:background="@drawable/bg_reel_apply"
                 android:elevation="4dp"
                 android:gravity="center"
-                android:text="आवेदन करें  →"
+                android:text="@string/ui_986bfb08"
                 android:textColor="#3A2600"
                 android:textSize="17sp"
                 android:textStyle="bold" />
@@ -212,7 +212,7 @@
                 android:layout_height="54dp"
                 android:layout_marginStart="10dp"
                 android:background="@drawable/bg_reel_round_dark"
-                android:contentDescription="Call करें"
+                android:contentDescription="@string/ui_1c343874"
                 android:padding="14dp"
                 android:src="@drawable/ic_reel_phone" />
         </LinearLayout>

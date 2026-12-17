@@ -29,7 +29,7 @@
             android:scaleType="centerInside"
             android:src="@drawable/rojgaarwaala_logo_toolbar"
             android:padding="4dp"
-            android:contentDescription="Rojgaarwaala Logo"/>
+            android:contentDescription="@string/ui_ec14630a"/>
 
         <LinearLayout
             android:layout_width="0dp"
@@ -67,7 +67,7 @@
                     android:fontFamily="sans-serif"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:text="काम आपके पास, रोज़"
+                    android:text="@string/ui_980e0e10"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp"
                     android:textStyle="normal"
@@ -89,7 +89,7 @@
             android:id="@+id/ivProfile"
             app:tint="@color/text_primary"
             android:visibility="visible"
-            android:contentDescription="Profile"
+            android:contentDescription="@string/ui_cce99c59"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:padding="4dp"/>
     </LinearLayout>

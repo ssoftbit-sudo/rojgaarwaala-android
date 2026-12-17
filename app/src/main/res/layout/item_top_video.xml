@@ -27,7 +27,7 @@
             android:layout_margin="8dp"
             android:background="@drawable/bg_video_new_tag"
             android:elevation="4dp"
-            android:text="NEW"
+            android:text="@string/ui_24d459a8"
             android:textAllCaps="true"
             android:textColor="@color/on_brand"
             android:textSize="11sp"

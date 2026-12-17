@@ -67,7 +67,7 @@
             android:paddingVertical="10dp"
             android:paddingHorizontal="0dp"
             android:gravity="center"
-            android:text="बदलें"
+            android:text="@string/ui_610f90b3"
             android:textColor="@color/text_primary"
             android:textStyle="bold"
             android:textSize="14sp"
@@ -83,7 +83,7 @@
             android:paddingVertical="10dp"
             android:paddingHorizontal="0dp"
             android:gravity="center"
-            android:text="Delete"
+            android:text="@string/ui_f2a6c498"
             android:textColor="@color/text_primary"
             android:textStyle="bold"
             android:textSize="14sp" />

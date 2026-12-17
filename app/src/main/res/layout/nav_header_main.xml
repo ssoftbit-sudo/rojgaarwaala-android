@@ -10,7 +10,7 @@
         android:id="@+id/nav_header_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Welcome to Rojgaarwala!"
+        android:text="@string/ui_713846ca"
         android:textColor="@android:color/black"
         android:textSize="20sp"
         android:textStyle="bold"/>

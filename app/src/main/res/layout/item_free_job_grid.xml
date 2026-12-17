@@ -22,7 +22,7 @@
                 android:id="@+id/fjgImage"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:contentDescription="जॉब का पोस्टर"
+                android:contentDescription="@string/ui_cea1fc92"
                 android:scaleType="centerCrop" />
 
             <TextView
@@ -35,7 +35,7 @@
                 android:paddingTop="1dp"
                 android:paddingEnd="8dp"
                 android:paddingBottom="1dp"
-                android:text="फ्री"
+                android:text="@string/ui_49ad3e05"
                 android:textColor="#3A2600"
                 android:textSize="10sp"
                 android:textStyle="bold" />
@@ -51,7 +51,7 @@
                 android:paddingTop="1dp"
                 android:paddingEnd="7dp"
                 android:paddingBottom="1dp"
-                android:text="नया"
+                android:text="@string/ui_ff7b94cd"
                 android:textColor="#FFFFFF"
                 android:textSize="10sp"
                 android:textStyle="bold"

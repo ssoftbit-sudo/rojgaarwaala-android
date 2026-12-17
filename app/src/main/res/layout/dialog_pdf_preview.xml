@@ -19,7 +19,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="PDF Preview"
+            android:text="@string/ui_6c7e0168"
             android:textColor="@color/white"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -31,7 +31,7 @@
             android:src="@drawable/ic_close"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:padding="4dp"
-            android:contentDescription="Close" />
+            android:contentDescription="@string/ui_d3d2e617" />
 
     </LinearLayout>
 
@@ -62,7 +62,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_margin="32dp"
-            android:text="Failed to load PDF"
+            android:text="@string/ui_876bd30f"
             android:textColor="@color/black"
             android:textSize="16sp"
             android:gravity="center"

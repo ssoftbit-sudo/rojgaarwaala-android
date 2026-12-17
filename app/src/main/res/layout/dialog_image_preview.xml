@@ -19,7 +19,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="फ़ोटो"
+            android:text="@string/ui_e8ff3f30"
             android:textColor="@color/white"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -31,7 +31,7 @@
             android:src="@drawable/ic_close"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:padding="4dp"
-            android:contentDescription="Close" />
+            android:contentDescription="@string/ui_d3d2e617" />
 
     </LinearLayout>
 
@@ -47,7 +47,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:scaleType="fitCenter"
-            android:contentDescription="Preview Image" />
+            android:contentDescription="@string/ui_023aaf15" />
 
         <!-- Loading indicator -->
         <ProgressBar
@@ -63,7 +63,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|center_horizontal"
             android:layout_marginBottom="32dp"
-            android:text="बड़ा करने के लिए दो उँगली से फैलाएँ"
+            android:text="@string/ui_4b584ffd"
             android:textColor="@color/white"
             android:textSize="12sp"
             android:alpha="0.7"

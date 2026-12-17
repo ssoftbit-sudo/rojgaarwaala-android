@@ -60,7 +60,7 @@
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Back"
+                android:contentDescription="@string/ui_0557fa92"
                 android:padding="8dp"
                 android:src="@drawable/ic_arrow_back_white"
                 app:tint="@color/white" />
@@ -114,7 +114,7 @@
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Close"
+                android:contentDescription="@string/ui_d3d2e617"
                 android:padding="8dp"
                 android:src="@android:drawable/ic_menu_close_clear_cancel"
                 app:tint="@color/white" />
@@ -192,7 +192,7 @@
             android:paddingTop="2dp"
             android:paddingEnd="16dp"
             android:paddingBottom="8dp"
-            android:text="और जानें"
+            android:text="@string/ui_b07a8672"
             android:textColor="@color/brand_color_yellow"
             android:textSize="13sp"
             android:textStyle="bold"
@@ -226,7 +226,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Like story"
+                android:contentDescription="@string/ui_4dd62e15"
                 android:padding="10dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_story_like" />

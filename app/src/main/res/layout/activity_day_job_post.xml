@@ -18,14 +18,14 @@
             android:layout_width="44dp"
             android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Back"
+            android:contentDescription="@string/ui_0557fa92"
             android:src="@drawable/ic_arrow_back_royal" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            android:text="काम डालें"
+            android:text="@string/ui_4ecb0009"
             android:textColor="@color/text_primary"
             android:textSize="19sp"
             android:textStyle="bold" />
@@ -43,15 +43,15 @@
             android:paddingHorizontal="20dp"
             android:paddingBottom="20dp">
 
-            <TextView style="@style/ResumeLabel" android:layout_marginTop="4dp" android:text="क्या काम है? *" />
+            <TextView style="@style/ResumeLabel" android:layout_marginTop="4dp" android:text="@string/ui_938369ea" />
             <EditText
                 android:id="@+id/postTitle"
                 style="@style/ResumeField"
-                android:hint="जैसे: छत ढलाई, ट्रक से माल उतारना"
+                android:hint="@string/ui_63146dfd"
                 android:inputType="textCapSentences"
                 android:textColorHint="@color/search_hint" />
 
-            <TextView style="@style/ResumeLabel" android:text="कितने मज़दूर चाहिए *" />
+            <TextView style="@style/ResumeLabel" android:text="@string/ui_21a96511" />
             <LinearLayout
                 android:id="@+id/postSlots"
                 android:layout_width="match_parent"
@@ -60,7 +60,7 @@
                 android:orientation="vertical"
                 android:padding="6dp" />
 
-            <TextView style="@style/ResumeLabel" android:text="एक दिन की मज़दूरी (₹) *" />
+            <TextView style="@style/ResumeLabel" android:text="@string/ui_f2c9f7cd" />
             <EditText
                 android:id="@+id/postWage"
                 style="@style/ResumeField"
@@ -85,7 +85,7 @@
                 android:textSize="13sp"
                 android:visibility="gone" />
 
-            <TextView style="@style/ResumeLabel" android:text="तारीख़ *" />
+            <TextView style="@style/ResumeLabel" android:text="@string/ui_34ada936" />
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/postDateChips"
                 android:layout_width="match_parent"
@@ -105,11 +105,11 @@
                     android:layout_weight="1"
                     android:orientation="vertical">
 
-                    <TextView style="@style/ResumeLabel" android:text="काम शुरू होने का समय *" />
+                    <TextView style="@style/ResumeLabel" android:text="@string/ui_38828edb" />
                     <TextView
                         android:id="@+id/postTime"
                         style="@style/ResumeField"
-                        android:hint="चुनें"
+                        android:hint="@string/ui_ddac9a9b"
                         android:textColorHint="@color/search_hint" />
                 </LinearLayout>
 
@@ -120,7 +120,7 @@
                     android:layout_weight="1"
                     android:orientation="vertical">
 
-                    <TextView style="@style/ResumeLabel" android:text="कितने घंटे" />
+                    <TextView style="@style/ResumeLabel" android:text="@string/ui_0f6c8427" />
                     <Spinner
                         android:id="@+id/postHours"
                         style="@style/ResumeField"
@@ -128,25 +128,25 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <TextView style="@style/ResumeLabel" android:text="काम की जगह *" />
+            <TextView style="@style/ResumeLabel" android:text="@string/ui_dc962412" />
             <TextView
                 android:id="@+id/postSite"
                 style="@style/ResumeField"
                 android:drawableStart="@drawable/ic_free_job_map"
                 android:drawablePadding="10dp"
                 android:drawableTint="@color/brand_color_yellow"
-                android:hint="नक्शे पर जगह लगाएँ"
+                android:hint="@string/ui_2f1c7870"
                 android:minHeight="56dp"
                 android:textColorHint="@color/search_hint" />
 
             <TextView
                 android:id="@+id/postZonesLabel"
                 style="@style/ResumeLabel"
-                android:text="किस चौक पर ख़बर भेजें? (ज़रूरी नहीं)" />
+                android:text="@string/ui_d87f6571" />
             <TextView
                 android:id="@+id/postZones"
                 style="@style/ResumeField"
-                android:hint="चौक चुनें"
+                android:hint="@string/ui_12779711"
                 android:minHeight="56dp"
                 android:textColorHint="@color/search_hint" />
             <TextView
@@ -154,23 +154,23 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="पास के लेबर को ख़बर अपने आप जाती है। चुने हुए चौक के लेबर को भी तुरंत ख़बर जाएगी, चौक कितना भी दूर हो।"
+                android:text="@string/ui_00619339"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
-            <TextView style="@style/ResumeLabel" android:text="साइट की फ़ोटो (4 तक)" />
+            <TextView style="@style/ResumeLabel" android:text="@string/ui_53ea91fd" />
             <LinearLayout
                 android:id="@+id/postPhotos"
                 android:layout_width="match_parent"
                 android:layout_height="72dp"
                 android:orientation="horizontal" />
 
-            <TextView style="@style/ResumeLabel" android:text="और जानकारी" />
+            <TextView style="@style/ResumeLabel" android:text="@string/ui_77a6d1c3" />
             <EditText
                 android:id="@+id/postDescription"
                 style="@style/ResumeField"
                 android:gravity="top"
-                android:hint="खाना, औज़ार, क्या लेकर आना है…"
+                android:hint="@string/ui_1c2a2545"
                 android:inputType="textMultiLine|textCapSentences"
                 android:minHeight="90dp"
                 android:paddingTop="12dp"
@@ -185,7 +185,7 @@
         android:layout_margin="16dp"
         android:background="@drawable/bg_brand_button"
         android:gravity="center"
-        android:text="देखें और डालें"
+        android:text="@string/ui_a190e3fd"
         android:textColor="@color/on_brand"
         android:textSize="16sp"
         android:textStyle="bold" />

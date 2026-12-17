@@ -18,7 +18,7 @@
             android:layout_width="44dp"
             android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Back"
+            android:contentDescription="@string/ui_0557fa92"
             android:src="@drawable/ic_arrow_back_royal" />
 
         <TextView
@@ -27,7 +27,7 @@
             android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:id="@+id/dayJobTitle"
-            android:text="1 दिन का काम"
+            android:text="@string/ui_87014747"
             android:textColor="@color/text_primary"
             android:textSize="19sp"
             android:textStyle="bold" />
@@ -39,7 +39,7 @@
             android:background="@drawable/bg_free_job_map_button"
             android:gravity="center"
             android:paddingHorizontal="12dp"
-            android:text="❓ कैसे काम करता है"
+            android:text="@string/ui_2e04b3ca"
             android:textColor="@color/accent"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -62,7 +62,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="🔍 काम ढूँढें"
+            android:text="@string/ui_a7e527b1"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -72,7 +72,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="👷 मज़दूर चाहिए"
+            android:text="@string/ui_665bae67"
             android:textSize="15sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -128,13 +128,13 @@
 
                         <TextView
                             style="@style/ResumeStepTitle"
-                            android:text="आप कौन सा काम करते हैं?" />
+                            android:text="@string/ui_8eaab69d" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="पास में ऐसा काम आते ही हम आपको ख़बर देंगे।"
+                            android:text="@string/ui_507f5741"
                             android:textColor="@color/text_secondary"
                             android:textSize="13sp" />
 
@@ -151,7 +151,7 @@
                             android:layout_marginTop="12dp"
                             android:background="@drawable/bg_brand_button"
                             android:gravity="center"
-                            android:text="काम की ख़बर पाना शुरू करें"
+                            android:text="@string/ui_ff1f4bda"
                             android:textColor="@color/on_brand"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -179,7 +179,7 @@
                                 android:id="@+id/dayJobAvailable"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="काम के लिए तैयार"
+                                android:text="@string/ui_df8b06c8"
                                 android:textColor="@color/text_primary"
                                 android:textStyle="bold"
                                 app:thumbTint="@color/brand_color_yellow" />
@@ -196,7 +196,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:minHeight="36dp"
-                                android:text="नया काम बोलकर सुनाएँ  "
+                                android:text="@string/ui_56963e0c"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="12sp"
                                 app:thumbTint="@color/brand_color_yellow" />
@@ -226,7 +226,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:padding="8dp"
-                            android:text="बदलें"
+                            android:text="@string/ui_610f90b3"
                             android:textColor="@color/accent"
                             android:textStyle="bold" />
 
@@ -246,7 +246,7 @@
                             android:layout_weight="1"
                             android:gravity="center"
                             android:minHeight="38dp"
-                            android:text="📋 मेरे काम" />
+                            android:text="@string/ui_c94f4594" />
 
                         <TextView
                             android:id="@+id/dayJobMyTeam"
@@ -256,7 +256,7 @@
                             android:layout_marginStart="8dp"
                             android:gravity="center"
                             android:minHeight="38dp"
-                            android:text="👥 मेरी टीम" />
+                            android:text="@string/ui_c811f0de" />
                     </LinearLayout>
 
                     <TextView
@@ -277,7 +277,7 @@
                         android:layout_marginTop="10dp"
                         android:background="@drawable/bg_free_job_map_button"
                         android:gravity="center"
-                        android:text="मेरी जगह चुनें"
+                        android:text="@string/ui_8940aa8d"
                         android:textColor="@color/accent"
                         android:textStyle="bold"
                         android:visibility="gone" />
@@ -285,7 +285,7 @@
                     <TextView
                         style="@style/ResumeStepTitle"
                         android:layout_marginTop="16dp"
-                        android:text="आपके पास के काम" />
+                        android:text="@string/ui_ec2adb82" />
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/dayJobWorkerList"
@@ -301,7 +301,7 @@
                         android:layout_marginTop="8dp"
                         android:background="@drawable/bg_brand_button"
                         android:gravity="center"
-                        android:text="सब काम देखें ›"
+                        android:text="@string/ui_120320d0"
                         android:textColor="@color/on_brand"
                         android:textSize="18sp"
                         android:textStyle="bold"
@@ -314,7 +314,7 @@
                         android:layout_marginTop="8dp"
                         android:gravity="center"
                         android:padding="24dp"
-                        android:text="अभी पास में कोई काम नहीं। 'काम के लिए तैयार' चालू रखें, काम आते ही ख़बर देंगे।"
+                        android:text="@string/ui_bea72800"
                         android:textColor="@color/text_secondary"
                         android:visibility="gone" />
                 </LinearLayout>
@@ -339,13 +339,13 @@
 
                         <TextView
                             style="@style/ResumeStepTitle"
-                            android:text="एक दिन के लिए मज़दूर चाहिए?" />
+                            android:text="@string/ui_3b4cdb0e" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
-                            android:text="एक बार कंपनी जोड़ें। फिर काम डालें, आपकी साइट के पास के मज़दूरों को फ़ोन पर ख़बर जाएगी।"
+                            android:text="@string/ui_452695ac"
                             android:textColor="@color/text_secondary"
                             android:textSize="14sp" />
 
@@ -356,7 +356,7 @@
                             android:layout_marginTop="14dp"
                             android:background="@drawable/bg_brand_button"
                             android:gravity="center"
-                            android:text="कंपनी जोड़ें"
+                            android:text="@string/ui_a1c3da4b"
                             android:textColor="@color/on_brand"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -399,7 +399,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:padding="8dp"
-                                android:text="बदलें"
+                                android:text="@string/ui_610f90b3"
                                 android:textColor="@color/accent"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -420,7 +420,7 @@
                             android:layout_marginTop="14dp"
                             android:background="@drawable/bg_brand_button"
                             android:gravity="center"
-                            android:text="+ काम डालें"
+                            android:text="@string/ui_d423c056"
                             android:textColor="@color/on_brand"
                             android:textSize="20sp"
                             android:textStyle="bold" />
