@@ -113,7 +113,7 @@
     <string name="profile_address_placeholder">मैप पर पिन रखकर पता सेट करें</string>
     <string name="profile_set_map_address">मैप पर पता सेट करें</string>
     <string name="profile_map_address_required">मैप पर अपना पता सेट करें</string>
-    <string name="profile_resume">रिज्यूमे (ज़रूरी नहीं)</string>
+    <string name="profile_resume">रिज़्यूमे (ज़रूरी नहीं)</string>
     <string name="profile_resume_choose">चुनें</string>
     <string name="profile_save">प्रोफ़ाइल सेव करें</string>
     <string name="profile_confirm">कन्फर्म करें</string>
@@ -130,7 +130,7 @@
     <string name="profile_update_failed">प्रोफ़ाइल सेव नहीं हुई</string>
     <string name="profile_updated">प्रोफ़ाइल सेव हो गई</string>
     <string name="profile_logged_out">लॉग आउट हो गया</string>
-    <string name="profile_resume_saved">प्रोफ़ाइल पर सेव रिज्यूमे</string>
+    <string name="profile_resume_saved">प्रोफ़ाइल पर सेव रिज़्यूमे</string>
     <string name="profile_resume_selected">चुना: %1$s</string>
     <string name="profile_category_picker">2 या 3 कैटेगरी चुनें</string>
     <string name="profile_category_max">ज्यादा से ज्यादा 3 कैटेगरी चुनें</string>

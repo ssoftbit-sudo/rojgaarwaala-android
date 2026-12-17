@@ -280,7 +280,7 @@
                         android:minHeight="44dp"
                         android:paddingStart="16dp"
                         android:paddingEnd="16dp"
-                        android:text="रिज्यूमे नहीं है? यहाँ बनाएँ"
+                        android:text="रिज़्यूमे नहीं है? यहाँ बनाएँ"
                         android:textColor="#FFFFFF"
                         android:textSize="14sp"
                         android:textStyle="bold" />

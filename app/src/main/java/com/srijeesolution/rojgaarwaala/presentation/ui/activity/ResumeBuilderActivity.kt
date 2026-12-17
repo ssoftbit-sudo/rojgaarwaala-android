@@ -104,7 +104,7 @@ class ResumeBuilderActivity : AppCompatActivity() {
         }.getOrDefault(false)
         Toast.makeText(
             this,
-            if (saved) "रिज्यूमे डाउनलोड हो गया" else "डाउनलोड नहीं हो पाया, दोबारा कोशिश करें",
+            if (saved) "रिज़्यूमे डाउनलोड हो गया" else "डाउनलोड नहीं हो पाया, दोबारा कोशिश करें",
             Toast.LENGTH_SHORT,
         ).show()
         finishWith(source)
@@ -169,10 +169,10 @@ class ResumeBuilderActivity : AppCompatActivity() {
         step = n
         listOf(binding.resumeStep1, binding.resumeStep2, binding.resumeStep3, binding.resumeStep4)
             .forEachIndexed { index, view -> view.visibility = if (index == n - 1) View.VISIBLE else View.GONE }
-        binding.resumeStepLabel.text = "$n / $STEPS"
+        binding.resumeStepLabel.text = "कदम $n / $STEPS"
         binding.resumeProgress.progress = n
         binding.resumePrevious.text = if (n == 1) "रद्द करें" else "पीछे"
-        binding.resumeNext.text = if (n == STEPS) "रिज्यूमे सेव करें" else "आगे"
+        binding.resumeNext.text = if (n == STEPS) "रिज़्यूमे सेव करें" else "आगे"
         if (n == STEPS) renderPreview()
     }
 
@@ -555,7 +555,7 @@ class ResumeBuilderActivity : AppCompatActivity() {
                 })
             }
             if (pages.isEmpty()) {
-                Toast.makeText(this@ResumeBuilderActivity, "रिज्यूमे नहीं बन पाया, दोबारा कोशिश करें", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@ResumeBuilderActivity, "रिज़्यूमे नहीं बन पाया, दोबारा कोशिश करें", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -592,11 +592,11 @@ class ResumeBuilderActivity : AppCompatActivity() {
             binding.resumeNext.isEnabled = true
             binding.resumeWorking.visibility = View.GONE
             if (file == null) {
-                Toast.makeText(this@ResumeBuilderActivity, "रिज्यूमे सेव नहीं हो पाया, दोबारा कोशिश करें", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@ResumeBuilderActivity, "रिज़्यूमे सेव नहीं हो पाया, दोबारा कोशिश करें", Toast.LENGTH_SHORT).show()
                 return@launch
             }
             AlertDialog.Builder(this@ResumeBuilderActivity, R.style.Theme_Rojgaarwaala_AlertDialog)
-                .setTitle("रिज्यूमे तैयार है")
+                .setTitle("रिज़्यूमे तैयार है")
                 .setMessage("फोन में डाउनलोड करके कहीं भी भेज सकते हैं, या सीधे WhatsApp पर शेयर करें।")
                 .setPositiveButton("ठीक है") { _, _ -> finishWith(file) }
                 .setNegativeButton("डाउनलोड करें") { _, _ ->
@@ -624,7 +624,7 @@ class ResumeBuilderActivity : AppCompatActivity() {
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        startActivity(Intent.createChooser(send, "रिज्यूमे भेजें"))
+        startActivity(Intent.createChooser(send, "रिज़्यूमे भेजें"))
     }
 
     // ------------------------------------------------------------- small views

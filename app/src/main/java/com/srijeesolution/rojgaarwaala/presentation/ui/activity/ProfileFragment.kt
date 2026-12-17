@@ -246,7 +246,7 @@ class ProfileFragment : Fragment() {
         resumeFile = file
         binding.profileResumeFileName.text = getString(R.string.profile_resume_selected, file.name)
         binding.profileResumeFileName.visibility = View.VISIBLE
-        Toast.makeText(requireContext(), "प्रोफ़ाइल सेव करें, तब रिज्यूमे जुड़ जाएगा", Toast.LENGTH_LONG).show()
+        Toast.makeText(requireContext(), "प्रोफ़ाइल सेव करें, तब रिज़्यूमे जुड़ जाएगा", Toast.LENGTH_LONG).show()
     }
 
     override fun onCreateView(
