@@ -392,7 +392,7 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         val isHome = index == MainTabs.HOME
         // Reels run edge to edge like the design; every other tab keeps the header.
         // Reels run edge to edge; Home has its own Royal hero.
-        mainToolbar.visibility = if (index in setOf(MainTabs.REELS, MainTabs.HOME, MainTabs.SETTINGS, MainTabs.NOTIFICATIONS)) View.GONE else View.VISIBLE
+        mainToolbar.visibility = if (index in setOf(MainTabs.REELS, MainTabs.HOME, MainTabs.SETTINGS, MainTabs.NOTIFICATIONS, MainTabs.PROFILE, MainTabs.FREE_JOB)) View.GONE else View.VISIBLE
         // Search left the home header in the Royal design.
         mainSearchRow.visibility = View.GONE
         toolbarTitle.alpha = if (isHome) 1f else 0.92f

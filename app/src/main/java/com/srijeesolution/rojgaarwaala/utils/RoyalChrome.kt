@@ -85,6 +85,18 @@ object RoyalChrome {
         return null
     }
 
+    /** For a screen inside the main tabs: the header also clears the status bar. */
+    fun styleTabHeader(header: ViewGroup, back: View?) {
+        styleHeader(header, back)
+        val base = header.paddingTop
+        ViewCompat.setOnApplyWindowInsetsListener(header) { v, insets ->
+            val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+            v.setPadding(v.paddingLeft, base + top, v.paddingRight, v.paddingBottom)
+            insets
+        }
+        ViewCompat.requestApplyInsets(header)
+    }
+
     private fun styleHeader(header: ViewGroup, back: View?) {
         val ctx = header.context
         val dp = ctx.resources.displayMetrics.density

@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
             android:layout_weight="1"
-            android:text="Job Status"
+            android:text="नौकरी का हाल"
             android:textColor="@color/text_primary"
             android:textSize="22sp"
             android:textStyle="bold" />

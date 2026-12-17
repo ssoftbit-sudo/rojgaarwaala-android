@@ -98,19 +98,23 @@ class ProfileFragment : Fragment() {
         val context = requireContext()
         val only = activity?.intent?.getBooleanExtra(EXTRA_SHOW_WORK_DETAILS, false) == true
         val dp = { v: Int -> (v * resources.displayMetrics.density).toInt() }
-        val white = androidx.core.content.ContextCompat.getColor(context, R.color.white)
-        val yellow = androidx.core.content.ContextCompat.getColor(context, R.color.brand_color_yellow)
+        val white = androidx.core.content.ContextCompat.getColor(context, R.color.text_primary)
+        val muted = androidx.core.content.ContextCompat.getColor(context, R.color.text_secondary)
+        val yellow = androidx.core.content.ContextCompat.getColor(context, R.color.royal_green)
         val green = androidx.core.content.ContextCompat.getColor(context, R.color.day_job_green)
         val section = android.widget.LinearLayout(context).apply {
             orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(dp(if (only) 20 else 0), dp(16), dp(if (only) 20 else 0), dp(16))
+            // Royal card, like the other profile sections.
+            setBackgroundResource(R.drawable.bg_royal_tile)
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+            layoutParams = android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) }
         }
         fun heading(label: String, filled: Boolean) = android.widget.TextView(context).apply {
-            text = (if (filled) "✅ " else "⬜ ") + label
-            textSize = 16f
-            setTextColor(if (filled) green else white)
+            text = label + if (filled) "  ✓" else ""
+            textSize = 13f
+            setTextColor(if (filled) green else muted)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setPadding(0, dp(16), 0, dp(2))
+            setPadding(dp(2), dp(14), 0, dp(6))
         }
         fun field(label: String, example: String, value: String?, number: Boolean, max: Int): android.widget.EditText {
             section.addView(heading(label, !value.isNullOrBlank()))
@@ -121,6 +125,10 @@ class ProfileFragment : Fragment() {
                 setHintTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.search_hint))
                 inputType = if (number) android.text.InputType.TYPE_CLASS_NUMBER else android.text.InputType.TYPE_CLASS_TEXT
                 filters = arrayOf(android.text.InputFilter.LengthFilter(max))
+                textSize = 15f
+                setBackgroundResource(R.drawable.modern_edit_text_background)
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                minHeight = dp(50)
                 section.addView(this)
             }
         }
@@ -133,14 +141,14 @@ class ProfileFragment : Fragment() {
         })
         section.addView(android.widget.TextView(context).apply {
             text = "1 दिन के काम की प्रोफ़ाइल"
-            textSize = 20f
+            textSize = 18f
             setTextColor(white)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
         section.addView(android.widget.TextView(context).apply {
-            text = "${worker.profilePercent}% पूरी है। ✅ मतलब भरा हुआ है, ⬜ मतलब बाक़ी है। काम लेने के लिए उम्र, अनुभव, पता और घर वालों का नंबर ज़रूरी है। फ़ोटो ज़रूरी नहीं।"
-            textSize = 14f
-            setTextColor(white)
+            text = "${worker.profilePercent}% पूरी · काम लेने के लिए उम्र, अनुभव, पता और घर वालों का नंबर ज़रूरी है। फ़ोटो ज़रूरी नहीं।"
+            textSize = 12f
+            setTextColor(muted)
             setPadding(0, dp(6), 0, 0)
         })
         val age = field("आपकी उम्र", "जैसे: 30", worker.age?.toString(), true, 2)
@@ -150,17 +158,21 @@ class ProfileFragment : Fragment() {
         section.addView(heading("आपकी फ़ोटो (ज़रूरी नहीं)", worker.hasPhoto))
         workPhotoLabel = android.widget.TextView(context).apply {
             text = if (worker.hasPhoto) "📷 फ़ोटो बदलें" else "📷 फ़ोटो चुनने के लिए यहाँ दबाएँ"
-            textSize = 16f
+            textSize = 14f
             setTextColor(yellow)
-            setPadding(0, dp(8), 0, dp(20))
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            gravity = android.view.Gravity.CENTER
+            setBackgroundResource(R.drawable.bg_royal_pill_soft)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            layoutParams = android.widget.LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) }
             setOnClickListener { workPhotoLauncher.launch("image/*") }
         }
         section.addView(workPhotoLabel)
         section.addView(android.widget.TextView(context).apply {
-            text = "सेव करें"
-            textSize = 17f
+            text = "1 दिन की जानकारी सेव करें ✓"
+            textSize = 16f
             gravity = android.view.Gravity.CENTER
-            setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.day_job_on_green))
+            setTextColor(android.graphics.Color.WHITE)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setPadding(0, dp(14), 0, dp(14))
             setBackgroundResource(R.drawable.bg_day_job_green_button)
@@ -173,7 +185,7 @@ class ProfileFragment : Fragment() {
                         address.text.toString().trim(), emergency.text.toString().trim(), workPhoto)
                     val failed = result as? com.srijeesolution.rojgaarwaala.data.repository.DayJobOutcome.Fail
                     button.isEnabled = true
-                    text = "सेव करें"
+                    text = "1 दिन की जानकारी सेव करें ✓"
                     Toast.makeText(context, failed?.message ?: "जानकारी सेव हो गई", Toast.LENGTH_SHORT).show()
                     if (failed == null && only) requireActivity().finish()
                 }
@@ -250,8 +262,16 @@ class ProfileFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.appVersionText.text =
             "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
-        binding.profileHeaderBar.visibility = if (fromOtp) View.VISIBLE else View.GONE
-        binding.profileBackButton.visibility = if (fromOtp) View.GONE else View.VISIBLE
+        // Royal (8f): green "मेरी जानकारी" header everywhere; a back button only when
+        // this page was opened on its own (not as a tab, not right after OTP).
+        val inTabs = activity is MainActivity
+        binding.profileHeaderBar.visibility = View.VISIBLE
+        binding.profileBackButton.visibility = if (fromOtp || inTabs) View.GONE else View.VISIBLE
+        if (inTabs) {
+            com.srijeesolution.rojgaarwaala.utils.RoyalChrome.styleTabHeader(binding.profileHeaderBar, binding.profileBackButton)
+            // Logout lives in Settings now.
+            binding.logoutButton.visibility = View.GONE
+        }
 
         homePageViewModel = ViewModelProvider(this)[HomePageViewModel::class.java]
         loadWorkDetails()

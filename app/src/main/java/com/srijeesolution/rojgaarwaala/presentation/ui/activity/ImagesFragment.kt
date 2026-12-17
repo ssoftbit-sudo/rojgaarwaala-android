@@ -70,6 +70,16 @@ class ImagesFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        // No app toolbar on this tab: the green hero clears the status bar itself.
+        view.findViewById<View>(R.id.freeJobHero)?.let { hero ->
+            val base = hero.paddingTop
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(hero) { v, insets ->
+                val top = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top
+                v.setPadding(v.paddingLeft, base + top, v.paddingRight, v.paddingBottom)
+                insets
+            }
+            androidx.core.view.ViewCompat.requestApplyInsets(hero)
+        }
         super.onViewCreated(view, savedInstanceState)
         viewModel = ViewModelProvider(requireActivity())[HomePageViewModel::class.java]
         mainToolbarViewModel = ViewModelProvider(requireActivity())[MainToolbarViewModel::class.java]

@@ -4,9 +4,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    android:background="@drawable/bg_theme_panel"
+    android:background="@drawable/bg_royal_tile"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:padding="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,7 +17,7 @@
         <FrameLayout
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:background="@drawable/bg_free_job_avatar">
+            android:background="@drawable/bg_royal_icon_soft">
 
             <!-- First letter, shown until (or unless) the category icon loads. -->
             <TextView
@@ -25,7 +25,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center"
-                android:textColor="@color/accent"
+                android:textColor="@color/royal_green"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -66,13 +66,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_free_job_badge"
+                    android:background="@drawable/bg_royal_pill_gold"
                     android:paddingStart="8dp"
                     android:paddingTop="2dp"
                     android:paddingEnd="8dp"
                     android:paddingBottom="2dp"
                     android:text="@string/free_job"
-                    android:textColor="@color/accent"
+                    android:textColor="#3A2600"
                     android:textSize="10sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -122,7 +122,7 @@
         android:textColor="@color/text_primary"
         android:textSize="13sp"
         android:textStyle="bold"
-        app:drawableTint="@color/brand_color_yellow" />
+        app:drawableTint="@color/royal_green" />
 
     <TextView
         android:id="@+id/freeJobPlace"
@@ -140,16 +140,17 @@
     <!-- The whole block is the button: icon and label, with the distance under them. -->
     <LinearLayout
         android:id="@+id/freeJobViewMap"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:background="@drawable/bg_free_job_map_button"
+        android:background="@drawable/bg_royal_pill_soft"
         android:clickable="true"
         android:focusable="true"
-        android:gravity="center"
-        android:minHeight="40dp"
-        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
         android:paddingTop="8dp"
+        android:paddingEnd="14dp"
         android:paddingBottom="8dp">
 
         <LinearLayout
@@ -163,14 +164,14 @@
                 android:layout_height="16dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_free_job_map"
-                app:tint="@color/brand_color_yellow" />
+                app:tint="@color/royal_green" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:text="@string/free_job_view_on_map"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/royal_green"
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -179,13 +180,13 @@
             android:id="@+id/freeJobMapDistrict"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:background="@drawable/bg_brand_button"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_royal_pill_gold"
             android:paddingStart="10dp"
             android:paddingTop="1dp"
             android:paddingEnd="10dp"
             android:paddingBottom="1dp"
-            android:textColor="@color/on_brand"
+            android:textColor="#3A2600"
             android:textSize="12sp"
             android:textStyle="bold"
             android:visibility="gone" />
@@ -194,7 +195,7 @@
             android:id="@+id/freeJobMapDistance"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginStart="8dp"
             android:textColor="@color/text_secondary"
             android:textSize="11sp"
             android:visibility="gone" />
