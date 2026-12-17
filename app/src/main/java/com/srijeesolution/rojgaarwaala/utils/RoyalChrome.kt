@@ -9,6 +9,7 @@ import android.graphics.drawable.LayerDrawable
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
@@ -128,6 +129,21 @@ object RoyalChrome {
             setTitleTextColor(white)
             setSubtitleTextColor(0xCCFFFFFF.toInt())
             navigationIcon?.mutate()?.setTint(white)
+            // The up arrow is added after setSupportActionBar, so style it a frame later:
+            // white arrow in the same glass circle as the other screens.
+            post {
+                navigationIcon?.mutate()?.setTint(white)
+                for (i in 0 until childCount) {
+                    val b = getChildAt(i) as? ImageButton ?: continue
+                    if (b.drawable == null || b.drawable !== navigationIcon) continue
+                    val inset = px(9)
+                    b.background = android.graphics.drawable.InsetDrawable(GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(0x26FFFFFF)
+                        setStroke(px(1), 0x33FFFFFF)
+                    }, inset)
+                }
+            }
         }
 
         if (back is ImageView) {
