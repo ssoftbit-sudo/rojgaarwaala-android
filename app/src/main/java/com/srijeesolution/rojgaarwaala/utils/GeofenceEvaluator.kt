@@ -116,8 +116,8 @@ object GeofenceEvaluator {
                 distanceMetres = null,
                 radiusMetres = radius,
                 accuracyThresholdMetres = threshold,
-                label = "फैक्ट्री नहीं",
-                message = "आज आप किसी फैक्ट्री में नहीं लगे हैं। सुपरवाइज़र से बात करें।",
+                label = Lang.t("फैक्ट्री नहीं", "No factory"),
+                message = Lang.t("आज आप किसी फैक्ट्री में नहीं लगे हैं। सुपरवाइज़र से बात करें।", "You are not assigned to a factory today. Talk to your supervisor."),
             )
         }
 
@@ -129,8 +129,8 @@ object GeofenceEvaluator {
                 distanceMetres = null,
                 radiusMetres = radius,
                 accuracyThresholdMetres = threshold,
-                label = "लोकेशन नहीं है",
-                message = "फैक्ट्री की लोकेशन सेट नहीं है। सुपरवाइज़र से बात करें।",
+                label = Lang.t("लोकेशन नहीं है", "No location"),
+                message = Lang.t("फैक्ट्री की लोकेशन सेट नहीं है। सुपरवाइज़र से बात करें।", "Factory location is not set. Talk to your supervisor."),
             )
         }
 
@@ -140,13 +140,13 @@ object GeofenceEvaluator {
                 distanceMetres = null,
                 radiusMetres = radius,
                 accuracyThresholdMetres = threshold,
-                label = "लोकेशन ढूंढ रहे हैं...",
-                message = "आपकी लोकेशन ढूंढ रहे हैं...",
+                label = Lang.t("लोकेशन ढूंढ रहे हैं...", "Finding location..."),
+                message = Lang.t("आपकी लोकेशन ढूंढ रहे हैं...", "Finding your location..."),
             )
         }
 
         val distance = distanceInMetres(latitude, longitude, factoryLat, factoryLng)
-        val factoryName = factory.name?.takeIf { it.isNotBlank() } ?: "फैक्ट्री"
+        val factoryName = factory.name?.takeIf { it.isNotBlank() } ?: Lang.t("फैक्ट्री", "Factory")
 
         if (distance > radius) {
             return Evaluation(
@@ -154,9 +154,9 @@ object GeofenceEvaluator {
                 distanceMetres = distance,
                 radiusMetres = radius,
                 accuracyThresholdMetres = threshold,
-                label = "बाहर हैं",
-                message = "आप $factoryName से ${formatDistance(distance)} दूर हैं। " +
-                    "हाज़िरी लगाने के लिए फैक्ट्री के $radius meters के अंदर आएं।",
+                label = Lang.t("बाहर हैं", "Outside"),
+                message = Lang.t("आप $factoryName से ${formatDistance(distance)} दूर हैं। ", "You are ${formatDistance(distance)} from $factoryName. ") +
+                    Lang.t("हाज़िरी लगाने के लिए फैक्ट्री के $radius meters के अंदर आएं।", "Come within $radius meters of the factory to mark attendance."),
             )
         }
 
@@ -170,10 +170,10 @@ object GeofenceEvaluator {
                 distanceMetres = distance,
                 radiusMetres = radius,
                 accuracyThresholdMetres = threshold,
-                label = "कमजोर GPS",
-                message = "आपकी लोकेशन ${formatDistance(uncertainty)} तक ही सही है, " +
-                    "इससे $radius meters के अंदर होना पक्का नहीं होता। " +
-                    "खुली जगह पर जाकर थोड़ा रुकें।",
+                label = Lang.t("कमजोर GPS", "Weak GPS"),
+                message = Lang.t("आपकी लोकेशन ${formatDistance(uncertainty)} तक ही सही है, ", "Your location is only accurate to ${formatDistance(uncertainty)}, ") +
+                    Lang.t("इससे $radius meters के अंदर होना पक्का नहीं होता। ", "so being within $radius meters cannot be confirmed. ") +
+                    Lang.t("खुली जगह पर जाकर थोड़ा रुकें।", "Move to an open place and wait a moment."),
             )
         }
 
@@ -182,9 +182,9 @@ object GeofenceEvaluator {
             distanceMetres = distance,
             radiusMetres = radius,
             accuracyThresholdMetres = threshold,
-                label = "अंदर हैं",
-                message = "आप $factoryName से ${formatDistance(distance)} पर हैं, " +
-                    "$radius meters के अंदर। हाज़िरी लगा सकते हैं।",
+                label = Lang.t("अंदर हैं", "Inside"),
+                message = Lang.t("आप $factoryName से ${formatDistance(distance)} पर हैं, ", "You are ${formatDistance(distance)} from $factoryName, ") +
+                    Lang.t("$radius meters के अंदर। हाज़िरी लगा सकते हैं।", "within $radius meters. You can mark attendance."),
         )
     }
 

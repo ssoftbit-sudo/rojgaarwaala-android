@@ -29,12 +29,12 @@ object SelfAbsentPolicy {
     fun teamStatus(statusText: String, selfAbsent: Boolean?, reason: String?): String {
         if (selfAbsent != true) return statusText
         val why = reason?.takeIf { it.isNotBlank() }
-        return if (why == null) "$statusText, खुद बताया" else "$statusText, खुद बताया: $why"
+        return if (why == null) Lang.t("$statusText, खुद बताया", "$statusText, self-reported") else Lang.t("$statusText, खुद बताया: $why", "$statusText, self-reported: $why")
     }
 
     fun notice(reason: String?): String = buildString {
-        append("आज आपने खुद को नहीं आए लगाया है।")
-        reason?.takeIf { it.isNotBlank() }?.let { append("\nकारण: ").append(it) }
-        append("\nफिर भी फैक्ट्री आ जाएं तो पंच इन लगा दें, ग़ैरहाज़िरी हट जाएगी।")
+        append(Lang.t("आज आपने खुद को नहीं आए लगाया है।", "You marked yourself absent today."))
+        reason?.takeIf { it.isNotBlank() }?.let { append(Lang.t("\nकारण: ", "\nReason: ")).append(it) }
+        append(Lang.t("\nफिर भी फैक्ट्री आ जाएं तो पंच इन लगा दें, ग़ैरहाज़िरी हट जाएगी।", "\nIf you still come to the factory, punch in and the absence will be removed."))
     }
 }

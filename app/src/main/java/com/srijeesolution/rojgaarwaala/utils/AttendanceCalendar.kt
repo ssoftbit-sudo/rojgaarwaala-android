@@ -9,7 +9,7 @@ object AttendanceCalendar {
 
     data class Cell(val day: Int?, val kind: Kind, val isToday: Boolean = false)
 
-    val WEEK_DAYS = listOf("र", "सो", "मं", "बु", "गु", "शु", "श")
+    val WEEK_DAYS = listOf(Lang.t("र", "S"), Lang.t("सो", "M"), Lang.t("मं", "T"), Lang.t("बु", "W"), Lang.t("गु", "T"), Lang.t("शु", "F"), Lang.t("श", "S"))
 
     fun kindOf(status: String?): Kind {
         val key = status?.trim()?.lowercase()?.replace('_', ' ') ?: return Kind.NONE

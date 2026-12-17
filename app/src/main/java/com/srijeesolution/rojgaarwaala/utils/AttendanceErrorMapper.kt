@@ -32,24 +32,24 @@ object AttendanceErrorMapper {
     fun message(errorCode: String?, serverMessage: String? = null): String {
         val fallback = serverMessage?.takeIf { it.isNotBlank() }
         return when (errorCode) {
-            NOT_AN_EMPLOYEE -> fallback ?: "आप कर्मचारी नहीं हैं।"
-            EMPLOYEE_INACTIVE -> fallback ?: "आपका अकाउंट बंद है।"
-            NO_ACTIVE_ASSIGNMENT -> "आज आप किसी फैक्ट्री में नहीं लगे हैं"
+            NOT_AN_EMPLOYEE -> fallback ?: Lang.t("आप कर्मचारी नहीं हैं।", "You are not an employee.")
+            EMPLOYEE_INACTIVE -> fallback ?: Lang.t("आपका अकाउंट बंद है।", "Your account is inactive.")
+            NO_ACTIVE_ASSIGNMENT -> Lang.t("आज आप किसी फैक्ट्री में नहीं लगे हैं", "You are not assigned to a factory today")
             TERMS_NOT_ACCEPTED ->
-                "हाज़िरी लगाने से पहले फैक्ट्री के नियम पढ़कर मान लें।"
-            ALREADY_PUNCHED_IN -> "आज हाज़िरी पहले ही लग चुकी है"
-            NOT_PUNCHED_IN -> fallback ?: "आज अभी पंच इन नहीं लगा है।"
-            ALREADY_PUNCHED_OUT -> fallback ?: "आज पंच आउट पहले ही लग चुका है।"
-            OUTSIDE_GEOFENCE -> fallback ?: "आप फैक्ट्री की सीमा से बाहर हैं"
+                Lang.t("हाज़िरी लगाने से पहले फैक्ट्री के नियम पढ़कर मान लें।", "Read and accept the factory rules before marking attendance.")
+            ALREADY_PUNCHED_IN -> Lang.t("आज हाज़िरी पहले ही लग चुकी है", "Attendance already marked today")
+            NOT_PUNCHED_IN -> fallback ?: Lang.t("आज अभी पंच इन नहीं लगा है।", "You have not punched in today.")
+            ALREADY_PUNCHED_OUT -> fallback ?: Lang.t("आज पंच आउट पहले ही लग चुका है।", "Already punched out today.")
+            OUTSIDE_GEOFENCE -> fallback ?: Lang.t("आप फैक्ट्री की सीमा से बाहर हैं", "You are outside the factory area")
             POOR_ACCURACY ->
-                "सही लोकेशन नहीं मिल रही। खुली जगह पर जाकर फिर कोशिश करें।"
+                Lang.t("सही लोकेशन नहीं मिल रही। खुली जगह पर जाकर फिर कोशिश करें।", "Cannot get an accurate location. Move to an open place and try again.")
             FACTORY_LOCATION_MISSING ->
-                fallback ?: "फैक्ट्री की लोकेशन सेट नहीं है। सुपरवाइज़र से बात करें।"
+                fallback ?: Lang.t("फैक्ट्री की लोकेशन सेट नहीं है। सुपरवाइज़र से बात करें।", "Factory location is not set. Talk to your supervisor.")
             STAFF_DOES_NOT_PUNCH ->
-                "आप हाज़िरी नहीं लगाते। वर्कर की हाज़िरी और OT अप्रूव करें।"
+                Lang.t("आप हाज़िरी नहीं लगाते। वर्कर की हाज़िरी और OT अप्रूव करें।", "You do not mark attendance. Approve worker attendance and OT.")
             MOCK_LOCATION ->
-                "फोन में नकली GPS (Fake GPS) ऐप चालू है। उसे बंद करें और फिर कोशिश करें।"
-            ABSENT_NOT_ALLOWED -> "आज की हाज़िरी पहले ही लग चुकी है, इसलिए नहीं आए नहीं लगा सकते।"
+                Lang.t("फोन में नकली GPS (Fake GPS) ऐप चालू है। उसे बंद करें और फिर कोशिश करें।", "A fake GPS app is on. Turn it off and try again.")
+            ABSENT_NOT_ALLOWED -> Lang.t("आज की हाज़िरी पहले ही लग चुकी है, इसलिए नहीं आए नहीं लगा सकते।", "Attendance is already marked today, so you cannot mark absent.")
             else -> fallback ?: GENERIC_MESSAGE
         }
     }

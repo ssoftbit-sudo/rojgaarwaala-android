@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -40,7 +42,7 @@ class OtReviewActivity : AppCompatActivity() {
         when (result) {
             is ApiResult.Loading -> {
                 binding.statusText.visibility = View.VISIBLE
-                binding.statusText.text = "ओवरटाइम लोड हो रहा है..."
+                binding.statusText.text = Lang.t("ओवरटाइम लोड हो रहा है...", "Loading overtime...")
             }
             is ApiResult.Success -> {
                 binding.statusText.visibility = View.GONE
@@ -61,11 +63,11 @@ class OtReviewActivity : AppCompatActivity() {
             is ApiResult.Loading -> {
                 reviewing = true
                 binding.statusText.visibility = View.VISIBLE
-                binding.statusText.text = "सेव हो रहा है..."
+                binding.statusText.text = Lang.t("सेव हो रहा है...", "Saving...")
             }
             is ApiResult.Success -> {
                 reviewing = false
-                Toast.makeText(this, result.data?.message ?: "सेव हो गया", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, result.data?.message ?: Lang.t("सेव हो गया", "Saved"), Toast.LENGTH_SHORT).show()
                 viewModel.loadOtReviews()
             }
             is ApiResult.Error -> {
@@ -79,7 +81,7 @@ class OtReviewActivity : AppCompatActivity() {
     private fun renderPending(items: List<OtRequestItem>) {
         binding.pendingList.removeAllViews()
         if (items.isEmpty()) {
-            binding.pendingList.addView(emptyRow("अभी कोई पेंडिंग ओवरटाइम नहीं").root)
+            binding.pendingList.addView(emptyRow(Lang.t("अभी कोई पेंडिंग ओवरटाइम नहीं", "No pending overtime")).root)
             return
         }
         items.forEach { binding.pendingList.addView(reviewRow(it, showActions = true).root) }
@@ -88,7 +90,7 @@ class OtReviewActivity : AppCompatActivity() {
     private fun renderHistory(items: List<OtRequestItem>) {
         binding.historyList.removeAllViews()
         if (items.isEmpty()) {
-            binding.historyList.addView(emptyRow("अभी कोई हिस्ट्री नहीं").root)
+            binding.historyList.addView(emptyRow(Lang.t("अभी कोई हिस्ट्री नहीं", "No history yet")).root)
             return
         }
         items.forEach { binding.historyList.addView(reviewRow(it, showActions = false).root) }
@@ -107,7 +109,7 @@ class OtReviewActivity : AppCompatActivity() {
 
     private fun reviewRow(item: OtRequestItem, showActions: Boolean): ItemOtReviewBinding {
         val row = ItemOtReviewBinding.inflate(layoutInflater, binding.pendingList, false)
-        val name = item.employeeName.orEmpty().ifBlank { "वर्कर" }
+        val name = item.employeeName.orEmpty().ifBlank { Lang.t("वर्कर", "Worker") }
         val code = item.employeeCode.orEmpty()
         row.otEmployeeText.text = if (code.isBlank()) name else "$name  •  $code"
         row.otStatusText.text = AttendanceHindi.status(item.status)
@@ -116,7 +118,7 @@ class OtReviewActivity : AppCompatActivity() {
         val hours = item.hours ?: 0
         val amount = item.approvedAmount
         row.otHoursText.text = buildString {
-            append("$hours घंटे")
+            append(Lang.t("$hours घंटे", "$hours h"))
             if (amount != null && amount > 0) {
                 append("  •  ₹${amount.toInt()}")
             }

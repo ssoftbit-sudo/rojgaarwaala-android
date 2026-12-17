@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.os.Bundle
 import android.view.View
 import android.widget.CheckBox
@@ -42,7 +44,7 @@ class BulkAttendanceActivity : AppCompatActivity() {
             when (result) {
                 is ApiResult.Loading -> binding.statusText.apply {
                     visibility = View.VISIBLE
-                    text = "टीम लोड हो रही है..."
+                    text = Lang.t("टीम लोड हो रही है...", "Loading team...")
                 }
                 is ApiResult.Success -> {
                     binding.statusText.visibility = View.GONE
@@ -61,13 +63,13 @@ class BulkAttendanceActivity : AppCompatActivity() {
                 is ApiResult.Loading -> {
                     binding.submitButton.isEnabled = false
                     binding.statusText.visibility = View.VISIBLE
-                    binding.statusText.text = "हाज़िरी लग रही है..."
+                    binding.statusText.text = Lang.t("हाज़िरी लग रही है...", "Marking attendance...")
                 }
                 is ApiResult.Success -> {
                     binding.submitButton.isEnabled = true
                     val punched = result.data?.data?.punched?.size ?: 0
                     val skipped = result.data?.data?.skipped?.size ?: 0
-                    Toast.makeText(this, "लग गई $punched, छोड़ी $skipped", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, Lang.t("लग गई $punched, छोड़ी $skipped", "Marked $punched, skipped $skipped"), Toast.LENGTH_LONG).show()
                     viewModel.loadTeam()
                 }
                 is ApiResult.Error -> {
@@ -109,12 +111,12 @@ class BulkAttendanceActivity : AppCompatActivity() {
             is ApiResult.Loading -> {
                 reviewing = true
                 binding.statusText.visibility = View.VISIBLE
-                binding.statusText.text = "सेव हो रहा है..."
+                binding.statusText.text = Lang.t("सेव हो रहा है...", "Saving...")
             }
             is ApiResult.Success -> {
                 reviewing = false
                 binding.statusText.visibility = View.GONE
-                Toast.makeText(this, result.data?.message ?: "सेव हो गया", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, result.data?.message ?: Lang.t("सेव हो गया", "Saved"), Toast.LENGTH_SHORT).show()
                 viewModel.loadMissedPunchReviews()
                 viewModel.loadTeam()
             }
@@ -129,7 +131,7 @@ class BulkAttendanceActivity : AppCompatActivity() {
     private fun renderMissedRequests(pending: List<MissedPunchItem>, history: List<MissedPunchItem>) {
         binding.missedRequestList.removeAllViews()
         if (pending.isEmpty() && history.isEmpty()) {
-            binding.missedRequestList.addView(emptyMissedRow("अभी कोई मिस्ड पंच रिक्वेस्ट नहीं").root)
+            binding.missedRequestList.addView(emptyMissedRow(Lang.t("अभी कोई मिस्ड पंच रिक्वेस्ट नहीं", "No missed punch requests")).root)
             return
         }
         pending.forEach { item ->
@@ -153,7 +155,7 @@ class BulkAttendanceActivity : AppCompatActivity() {
 
     private fun missedRow(item: MissedPunchItem, showActions: Boolean): ItemOtReviewBinding {
         val row = ItemOtReviewBinding.inflate(layoutInflater, binding.missedRequestList, false)
-        val name = item.employeeName.orEmpty().ifBlank { "वर्कर" }
+        val name = item.employeeName.orEmpty().ifBlank { Lang.t("वर्कर", "Worker") }
         val code = item.employeeCode.orEmpty()
         row.otEmployeeText.text = if (code.isBlank()) name else "$name  •  $code"
         row.otStatusText.text = AttendanceHindi.status(item.status)
@@ -196,7 +198,7 @@ class BulkAttendanceActivity : AppCompatActivity() {
         if (members.isEmpty()) {
             binding.teamListContainer.addView(
                 CheckBox(this).apply {
-                    text = "आज आपकी फैक्ट्री में कोई वर्कर नहीं है।"
+                    text = Lang.t("आज आपकी फैक्ट्री में कोई वर्कर नहीं है।", "No workers in your factory today.")
                     setTextColor(0xFF5A6762.toInt())
                     isEnabled = false
                     isClickable = false
@@ -210,7 +212,7 @@ class BulkAttendanceActivity : AppCompatActivity() {
             if (box.isChecked && box.isEnabled) box.tag as? Int else null
         }
         if (ids.isEmpty()) {
-            Toast.makeText(this, "कम से कम एक वर्कर चुनें", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("कम से कम एक वर्कर चुनें", "Select at least one worker"), Toast.LENGTH_SHORT).show()
             return
         }
         locationHelper.requestCurrentLocation { result ->

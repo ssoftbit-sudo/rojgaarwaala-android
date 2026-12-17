@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.app.DatePickerDialog
 import android.os.Bundle
 import android.view.View
@@ -49,17 +51,17 @@ class AttendanceRequestActivity : AppCompatActivity() {
         binding.workDateText.setOnClickListener { openWorkDatePicker() }
 
         if (missed) {
-            binding.titleText.text = "मिस्ड पंच"
+            binding.titleText.text = Lang.t("मिस्ड पंच", "Missed punch")
             binding.helpText.text =
-                "मिस हुए दिन पर टैप करके रिक्वेस्ट भेजें। सुपरवाइज़र अप्रूव करेंगे।"
+                Lang.t("मिस हुए दिन पर टैप करके रिक्वेस्ट भेजें। सुपरवाइज़र अप्रूव करेंगे।", "Tap a missed day to send a request. Your supervisor will approve it.")
             binding.hoursLabel.visibility = View.GONE
             binding.hoursInput.visibility = View.GONE
             binding.punchTypeGroup.visibility = View.VISIBLE
-            binding.workDateLabel.text = "या तारीख चुनकर भेजें"
-            binding.submitButton.text = "मिस्ड पंच रिक्वेस्ट भेजें"
+            binding.workDateLabel.text = Lang.t("या तारीख चुनकर भेजें", "Or pick a date and send")
+            binding.submitButton.text = Lang.t("मिस्ड पंच रिक्वेस्ट भेजें", "Send missed punch request")
             viewModel.loadMissedPunches()
         } else {
-            binding.workDateLabel.text = "किस तारीख का ओवरटाइम है?"
+            binding.workDateLabel.text = Lang.t("किस तारीख का ओवरटाइम है?", "Which date is the overtime for?")
             binding.otHistoryLabel.visibility = View.VISIBLE
             binding.otHistoryList.visibility = View.VISIBLE
             viewModel.loadOtRequests()
@@ -84,7 +86,7 @@ class AttendanceRequestActivity : AppCompatActivity() {
     private fun submit(missed: Boolean) {
         val reason = binding.reasonInput.text?.toString()?.trim().orEmpty()
         if (reason.length < 3) {
-            Toast.makeText(this, "कारण लिखें", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("कारण लिखें", "Write a reason"), Toast.LENGTH_SHORT).show()
             return
         }
         if (missed) {
@@ -93,7 +95,7 @@ class AttendanceRequestActivity : AppCompatActivity() {
         } else {
             val hours = binding.hoursInput.text?.toString()?.toIntOrNull() ?: 0
             if (hours < 1) {
-                Toast.makeText(this, "ओवरटाइम के घंटे लिखें", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, Lang.t("ओवरटाइम के घंटे लिखें", "Enter overtime hours"), Toast.LENGTH_SHORT).show()
                 return
             }
             viewModel.submitOtRequest(hours, reason, apiWorkDate())
@@ -115,7 +117,7 @@ class AttendanceRequestActivity : AppCompatActivity() {
                 if (sendingSuggestion) {
                     sendingSuggestion = false
                     binding.submitButton.isEnabled = true
-                    Toast.makeText(this, result.data?.message ?: "रिक्वेस्ट भेज दी गई", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, result.data?.message ?: Lang.t("रिक्वेस्ट भेज दी गई", "Request sent"), Toast.LENGTH_SHORT).show()
                     viewModel.loadMissedPunches()
                 } else {
                     onSent(result.data?.message)
@@ -154,8 +156,8 @@ class AttendanceRequestActivity : AppCompatActivity() {
     private fun suggestionRow(item: MissedPunchSuggestion): ItemOtRequestBinding {
         val row = ItemOtRequestBinding.inflate(layoutInflater, binding.suggestedList, false)
         row.otDateText.text = item.dateLabel ?: item.workDate ?: "-"
-        row.otStatusText.text = "भेजें"
-        row.otHoursText.text = AttendanceHindi.punchType(item.punchType) + "  •  टैप करके रिक्वेस्ट भेजें"
+        row.otStatusText.text = Lang.t("भेजें", "Send")
+        row.otHoursText.text = AttendanceHindi.punchType(item.punchType) + Lang.t("  •  टैप करके रिक्वेस्ट भेजें", "  •  Tap to send a request")
         row.otReasonText.visibility = View.GONE
         row.root.setOnClickListener {
             sendSuggested(item.workDate, item.punchType)
@@ -177,7 +179,7 @@ class AttendanceRequestActivity : AppCompatActivity() {
         binding.otHistoryList.removeAllViews()
         if (items.isEmpty()) {
             val empty = ItemOtRequestBinding.inflate(layoutInflater, binding.otHistoryList, false)
-            empty.otDateText.text = "अभी कोई रिक्वेस्ट नहीं"
+            empty.otDateText.text = Lang.t("अभी कोई रिक्वेस्ट नहीं", "No requests yet")
             empty.otStatusText.visibility = View.GONE
             empty.otHoursText.visibility = View.GONE
             empty.otReasonText.visibility = View.GONE
@@ -207,7 +209,7 @@ class AttendanceRequestActivity : AppCompatActivity() {
         binding.otHistoryList.removeAllViews()
         if (items.isEmpty()) {
             val empty = ItemOtRequestBinding.inflate(layoutInflater, binding.otHistoryList, false)
-            empty.otDateText.text = "अभी कोई रिक्वेस्ट नहीं"
+            empty.otDateText.text = Lang.t("अभी कोई रिक्वेस्ट नहीं", "No requests yet")
             empty.otStatusText.visibility = View.GONE
             empty.otHoursText.visibility = View.GONE
             empty.otReasonText.visibility = View.GONE
@@ -225,7 +227,7 @@ class AttendanceRequestActivity : AppCompatActivity() {
         val hours = item.hours ?: 0
         val amount = item.approvedAmount
         row.otHoursText.text = buildString {
-            append("$hours घंटे")
+            append(Lang.t("$hours घंटे", "$hours h"))
             if (amount != null && amount > 0) {
                 append("  •  ₹${amount.toInt()}")
             }
@@ -266,8 +268,8 @@ class AttendanceRequestActivity : AppCompatActivity() {
 
     private fun hindiDate(calendar: Calendar): String {
         val months = arrayOf(
-            "जनवरी", "फरवरी", "मार्च", "अप्रैल", "मई", "जून",
-            "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर",
+            Lang.t("जनवरी", "January"), Lang.t("फरवरी", "February"), Lang.t("मार्च", "March"), Lang.t("अप्रैल", "April"), Lang.t("मई", "May"), Lang.t("जून", "June"),
+            Lang.t("जुलाई", "July"), Lang.t("अगस्त", "August"), Lang.t("सितंबर", "September"), Lang.t("अक्टूबर", "October"), Lang.t("नवंबर", "November"), Lang.t("दिसंबर", "December"),
         )
         val day = calendar.get(Calendar.DAY_OF_MONTH)
         val month = months[calendar.get(Calendar.MONTH)]
@@ -278,18 +280,18 @@ class AttendanceRequestActivity : AppCompatActivity() {
     private fun showSending() {
         binding.submitButton.isEnabled = false
         binding.statusText.visibility = View.VISIBLE
-        binding.statusText.text = "भेज रहे हैं..."
+        binding.statusText.text = Lang.t("भेज रहे हैं...", "Sending...")
     }
 
     private fun onSent(message: String?) {
         binding.submitButton.isEnabled = true
-        Toast.makeText(this, message ?: "रिक्वेस्ट भेज दी गई", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, message ?: Lang.t("रिक्वेस्ट भेज दी गई", "Request sent"), Toast.LENGTH_LONG).show()
         finish()
     }
 
     private fun onFailed(message: String?) {
         binding.submitButton.isEnabled = true
         binding.statusText.visibility = View.VISIBLE
-        binding.statusText.text = message ?: "रिक्वेस्ट नहीं गई"
+        binding.statusText.text = message ?: Lang.t("रिक्वेस्ट नहीं गई", "Request not sent")
     }
 }

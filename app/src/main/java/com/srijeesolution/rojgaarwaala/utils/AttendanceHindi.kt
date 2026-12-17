@@ -7,27 +7,27 @@ package com.srijeesolution.rojgaarwaala.utils
 object AttendanceHindi {
 
     fun greeting(value: String?): String = when (value?.trim()?.lowercase()) {
-        "good morning" -> "सुप्रभात"
-        "good afternoon" -> "नमस्कार"
-        "good evening" -> "शुभ संध्या"
-        "welcome" -> "स्वागत है"
-        else -> value?.takeIf { it.isNotBlank() } ?: "स्वागत है"
+        "good morning" -> Lang.t("सुप्रभात", "Good morning")
+        "good afternoon" -> Lang.t("नमस्कार", "Good afternoon")
+        "good evening" -> Lang.t("शुभ संध्या", "Good evening")
+        "welcome" -> Lang.t("स्वागत है", "Welcome")
+        else -> value?.takeIf { it.isNotBlank() } ?: Lang.t("स्वागत है", "Welcome")
     }
 
     fun status(value: String?): String {
-        val key = value?.trim()?.lowercase()?.replace('_', ' ') ?: return "हाज़िरी नहीं लगी"
+        val key = value?.trim()?.lowercase()?.replace('_', ' ') ?: return Lang.t("हाज़िरी नहीं लगी", "Not marked")
         return when (key) {
-            "present" -> "आए"
-            "absent" -> "नहीं आए"
-            "half day" -> "आधा दिन"
-            "not marked", "unmarked" -> "हाज़िरी नहीं लगी"
-            "0 hours", "0 hour" -> "0 घंटे"
-            "marked" -> "लग गई"
-            "paid leave" -> "पेड छुट्टी"
-            "unpaid leave" -> "बिना पे छुट्टी"
-            "pending" -> "पेंडिंग"
-            "approved" -> "अप्रूव्ड"
-            "rejected" -> "रिजेक्ट"
+            "present" -> Lang.t("आए", "Present")
+            "absent" -> Lang.t("नहीं आए", "Absent")
+            "half day" -> Lang.t("आधा दिन", "Half day")
+            "not marked", "unmarked" -> Lang.t("हाज़िरी नहीं लगी", "Not marked")
+            "0 hours", "0 hour" -> Lang.t("0 घंटे", "0 hours")
+            "marked" -> Lang.t("लग गई", "Marked")
+            "paid leave" -> Lang.t("पेड छुट्टी", "Paid leave")
+            "unpaid leave" -> Lang.t("बिना पे छुट्टी", "Unpaid leave")
+            "pending" -> Lang.t("पेंडिंग", "Pending")
+            "approved" -> Lang.t("अप्रूव्ड", "Approved")
+            "rejected" -> Lang.t("रिजेक्ट", "Rejected")
             else -> value
         }
     }
@@ -35,8 +35,8 @@ object AttendanceHindi {
     fun punchType(value: String?): String {
         val key = value?.trim()?.lowercase()?.replace('_', ' ') ?: return "-"
         return when (key) {
-            "punch in" -> "पंच इन"
-            "punch out" -> "पंच आउट"
+            "punch in" -> Lang.t("पंच इन", "Punch in")
+            "punch out" -> Lang.t("पंच आउट", "Punch out")
             else -> checkNotNull(value)
         }
     }
@@ -44,11 +44,11 @@ object AttendanceHindi {
     fun paymentType(value: String?): String {
         val key = value?.trim()?.lowercase()?.replace('_', ' ') ?: return "-"
         return when (key) {
-            "advance" -> "एडवांस"
-            "salary", "salary payment", "salary paid" -> "सैलरी"
-            "bonus" -> "बोनस"
-            "deduction" -> "कटौती"
-            "other" -> "अन्य"
+            "advance" -> Lang.t("एडवांस", "Advance")
+            "salary", "salary payment", "salary paid" -> Lang.t("सैलरी", "Salary")
+            "bonus" -> Lang.t("बोनस", "Bonus")
+            "deduction" -> Lang.t("कटौती", "Deduction")
+            "other" -> Lang.t("अन्य", "Other")
             else -> value
         }
     }
