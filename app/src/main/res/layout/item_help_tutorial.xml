@@ -11,7 +11,7 @@
         android:id="@+id/tutorialTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/white"
+        android:textColor="@color/text_primary"
         android:textSize="16sp"
         android:textStyle="bold" />
 
@@ -20,7 +20,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:textColor="@color/search_hint"
+        android:textColor="@color/text_secondary"
         android:textSize="14sp" />
 
     <TextView
@@ -28,7 +28,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:textColor="@color/white"
+        android:textColor="@color/text_primary"
         android:textSize="14sp"
         android:visibility="gone" />
 
@@ -49,7 +49,7 @@
             android:paddingEnd="12dp"
             android:paddingBottom="8dp"
             android:text="@string/watch_tutorial"
-            android:textColor="@color/brand_color_yellow"
+            android:textColor="@color/accent"
             android:visibility="gone" />
 
         <TextView
@@ -62,7 +62,7 @@
             android:paddingEnd="12dp"
             android:paddingBottom="8dp"
             android:text="@string/listen_audio"
-            android:textColor="@color/brand_color_yellow"
+            android:textColor="@color/accent"
             android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

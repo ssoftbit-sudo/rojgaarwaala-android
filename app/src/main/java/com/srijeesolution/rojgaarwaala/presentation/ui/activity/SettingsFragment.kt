@@ -110,12 +110,12 @@ class SettingsFragment : Fragment() {
 
     private fun header(): View {
         val ctx = requireContext()
-        val gold = ContextCompat.getColor(ctx, R.color.brand_color_yellow)
+        val gold = ContextCompat.getColor(ctx, R.color.royal_gold)
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), dp(16), dp(16), dp(16))
-            background = rounded(ContextCompat.getColor(ctx, R.color.card_bg), 22)
+            background = rounded(ContextCompat.getColor(ctx, R.color.royal_green), 22)
             isClickable = true
             setOnClickListener { main?.selectTabFromFragment(MainTabs.PROFILE) }
             addView(TextView(ctx).apply {
@@ -137,7 +137,7 @@ class SettingsFragment : Fragment() {
                 }
                 subView = TextView(ctx).apply {
                     textSize = 13f
-                    setTextColor(ContextCompat.getColor(ctx, R.color.tab_unselected))
+                    setTextColor(ContextCompat.getColor(ctx, R.color.nav_unselected))
                 }
                 addView(nameView)
                 addView(subView)
@@ -182,7 +182,7 @@ class SettingsFragment : Fragment() {
 
     private fun rowView(row: Row, last: Boolean): View {
         val ctx = requireContext()
-        val ink = if (row.danger) Color.parseColor("#EF5350") else Color.WHITE
+        val ink = if (row.danger) Color.parseColor("#EF5350") else ContextCompat.getColor(ctx, R.color.text_primary)
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL

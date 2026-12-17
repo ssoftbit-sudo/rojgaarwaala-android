@@ -28,7 +28,7 @@
                 android:foreground="?attr/selectableItemBackgroundBorderless"
                 android:padding="10dp"
                 android:src="@drawable/ic_chevron_left"
-                app:tint="@color/white" />
+                app:tint="@color/text_primary" />
 
             <TextView
                 android:id="@+id/locationPickerTitle"
@@ -37,7 +37,7 @@
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
                 android:text="@string/location_picker_title"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -55,7 +55,7 @@
             android:inputType="textCapWords"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="@color/white"
+            android:textColor="@color/text_primary"
             android:textColorHint="@color/gray_light_3"
             android:textSize="15sp" />
 

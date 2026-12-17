@@ -27,7 +27,7 @@
             android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:text="1 दिन का काम"
-            android:textColor="@color/white"
+            android:textColor="@color/text_primary"
             android:textSize="19sp"
             android:textStyle="bold" />
 
@@ -39,7 +39,7 @@
             android:gravity="center"
             android:paddingHorizontal="12dp"
             android:text="❓ कैसे काम करता है"
-            android:textColor="@color/brand_color_yellow"
+            android:textColor="@color/accent"
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -132,7 +132,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="पास में ऐसा काम आते ही हम आपको ख़बर देंगे।"
-                            android:textColor="@color/search_hint"
+                            android:textColor="@color/text_secondary"
                             android:textSize="13sp" />
 
                         <com.google.android.material.chip.ChipGroup
@@ -177,7 +177,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="काम के लिए तैयार"
-                                android:textColor="@color/white"
+                                android:textColor="@color/text_primary"
                                 android:textStyle="bold"
                                 app:thumbTint="@color/brand_color_yellow" />
 
@@ -185,7 +185,7 @@
                                 android:id="@+id/dayJobMyTrades"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="@color/search_hint"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="12sp" />
 
                             <com.google.android.material.switchmaterial.SwitchMaterial
@@ -194,7 +194,7 @@
                                 android:layout_height="wrap_content"
                                 android:minHeight="36dp"
                                 android:text="नया काम बोलकर सुनाएँ  "
-                                android:textColor="@color/search_hint"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="12sp"
                                 app:thumbTint="@color/brand_color_yellow" />
 
@@ -204,7 +204,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:paddingVertical="4dp"
-                                android:textColor="@color/brand_color_yellow"
+                                android:textColor="@color/accent"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
 
@@ -213,7 +213,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:paddingVertical="4dp"
-                                android:textColor="@color/brand_color_yellow"
+                                android:textColor="@color/accent"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -224,7 +224,7 @@
                             android:layout_height="wrap_content"
                             android:padding="8dp"
                             android:text="बदलें"
-                            android:textColor="@color/brand_color_yellow"
+                            android:textColor="@color/accent"
                             android:textStyle="bold" />
 
                     </LinearLayout>
@@ -275,7 +275,7 @@
                         android:background="@drawable/bg_free_job_map_button"
                         android:gravity="center"
                         android:text="मेरी जगह चुनें"
-                        android:textColor="@color/brand_color_yellow"
+                        android:textColor="@color/accent"
                         android:textStyle="bold"
                         android:visibility="gone" />
 
@@ -312,7 +312,7 @@
                         android:gravity="center"
                         android:padding="24dp"
                         android:text="अभी पास में कोई काम नहीं। 'काम के लिए तैयार' चालू रखें, काम आते ही ख़बर देंगे।"
-                        android:textColor="@color/search_hint"
+                        android:textColor="@color/text_secondary"
                         android:visibility="gone" />
                 </LinearLayout>
 
@@ -343,7 +343,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:text="एक बार कंपनी जोड़ें। फिर काम डालें, आपकी साइट के पास के मज़दूरों को फ़ोन पर ख़बर जाएगी।"
-                            android:textColor="@color/search_hint"
+                            android:textColor="@color/text_secondary"
                             android:textSize="14sp" />
 
                         <TextView
@@ -377,7 +377,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:textColor="@color/white"
+                                android:textColor="@color/text_primary"
                                 android:textSize="17sp"
                                 android:textStyle="bold" />
 
@@ -397,7 +397,7 @@
                                 android:layout_height="wrap_content"
                                 android:padding="8dp"
                                 android:text="बदलें"
-                                android:textColor="@color/brand_color_yellow"
+                                android:textColor="@color/accent"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
@@ -406,7 +406,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
-                            android:textColor="@color/search_hint"
+                            android:textColor="@color/text_secondary"
                             android:textSize="13sp"
                             android:visibility="gone" />
 
@@ -443,7 +443,7 @@
                             android:layout_height="wrap_content"
                             android:gravity="center"
                             android:padding="24dp"
-                            android:textColor="@color/search_hint"
+                            android:textColor="@color/text_secondary"
                             android:visibility="gone" />
                     </LinearLayout>
                 </LinearLayout>

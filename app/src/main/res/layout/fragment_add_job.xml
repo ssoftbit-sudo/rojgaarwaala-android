@@ -55,7 +55,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Job Title"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
                             android:layout_marginBottom="8dp" />
@@ -68,7 +68,7 @@
                             android:hint="Enter job title"
                             android:inputType="textPersonName"
                             android:textColorHint="@color/gray_light_3"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:paddingStart="20dp"
                             android:paddingEnd="20dp" />
@@ -86,7 +86,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Job Description"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
                             android:layout_marginBottom="8dp" />
@@ -99,7 +99,7 @@
                             android:hint="Enter job description"
                             android:inputType="textCapSentences"
                             android:textColorHint="@color/gray_light_3"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:paddingStart="20dp"
                             android:paddingEnd="20dp" />
@@ -118,7 +118,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Job Category"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
                             android:layout_marginBottom="8dp" />
@@ -131,7 +131,7 @@
                             android:hint="Enter job category"
                             android:inputType="textPersonName"
                             android:textColorHint="@color/gray_light_3"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:paddingStart="20dp"
                             android:paddingEnd="20dp" />
@@ -149,7 +149,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Job Responsibility"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
                             android:layout_marginBottom="8dp" />
@@ -162,7 +162,7 @@
                             android:hint="Enter job responsibility"
                             android:inputType="textCapSentences"
                             android:textColorHint="@color/gray_light_3"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:paddingStart="20dp"
                             android:paddingEnd="20dp" />
@@ -181,7 +181,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/job_locations_label"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
                             android:layout_marginBottom="8dp" />
@@ -246,7 +246,7 @@
                             android:focusable="true"
                             android:gravity="center"
                             android:text="@string/add_job_all_chhattisgarh"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="13sp"
                             android:textStyle="bold" />
 
@@ -255,7 +255,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="13sp"
                             android:visibility="gone" />
 
@@ -272,7 +272,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:text="@string/add_job_radius_label"
-                                android:textColor="@color/white"
+                                android:textColor="@color/text_primary"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
 
@@ -291,7 +291,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:text="@string/job_locations_hint"
-                            android:textColor="@color/gray_light_3"
+                            android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
 
@@ -307,7 +307,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Upload Files (Optional)"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
                             android:layout_marginBottom="16dp" />
@@ -334,7 +334,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="PDF Document"
-                                android:textColor="@color/white"
+                                android:textColor="@color/text_primary"
                                 android:textSize="14sp"
                                 android:layout_marginEnd="12dp" />
 
@@ -364,7 +364,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="📏 Maximum size: 10MB"
-                            android:textColor="@color/gray_light_3"
+                            android:textColor="@color/text_secondary"
                             android:textSize="11sp"
                             android:layout_marginBottom="8dp"
                             android:layout_marginStart="16dp" />
@@ -374,7 +374,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text=""
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="12sp"
                             android:layout_marginBottom="8dp"
                             android:visibility="gone"
@@ -406,7 +406,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="Job Image"
-                                android:textColor="@color/white"
+                                android:textColor="@color/text_primary"
                                 android:textSize="14sp"
                                 android:layout_marginEnd="12dp" />
 
@@ -436,7 +436,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="📏 Maximum size: 2MB"
-                            android:textColor="@color/gray_light_3"
+                            android:textColor="@color/text_secondary"
                             android:textSize="11sp"
                             android:layout_marginBottom="8dp"
                             android:layout_marginStart="16dp" />
@@ -446,7 +446,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text=""
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="12sp"
                             android:layout_marginBottom="8dp"
                             android:visibility="gone"
@@ -478,7 +478,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="Company Logo"
-                                android:textColor="@color/white"
+                                android:textColor="@color/text_primary"
                                 android:textSize="14sp"
                                 android:layout_marginEnd="12dp" />
 
@@ -508,7 +508,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="📏 Maximum size: 2MB"
-                            android:textColor="@color/gray_light_3"
+                            android:textColor="@color/text_secondary"
                             android:textSize="11sp"
                             android:layout_marginBottom="8dp"
                             android:layout_marginStart="16dp" />
@@ -518,7 +518,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text=""
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="12sp"
                             android:layout_marginBottom="8dp"
                             android:visibility="gone"

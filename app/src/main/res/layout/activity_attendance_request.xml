@@ -24,7 +24,7 @@
             android:foreground="?attr/selectableItemBackgroundBorderless"
             android:padding="10dp"
             android:src="@drawable/ic_chevron_left"
-            app:tint="@color/white" />
+            app:tint="@color/text_primary" />
 
         <TextView
             android:id="@+id/titleText"
@@ -33,7 +33,7 @@
             android:layout_marginStart="14dp"
             android:layout_weight="1"
             android:text="ओवरटाइम रिक्वेस्ट"
-            android:textColor="@color/white"
+            android:textColor="@color/text_primary"
             android:textSize="21sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -54,7 +54,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="ओवरटाइम के घंटे सुपरवाइज़र अप्रूव करेंगे।"
-                android:textColor="@color/gray_light_3"
+                android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
 
             <TextView
@@ -63,7 +63,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:text="घंटे"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
             <EditText
@@ -75,7 +75,7 @@
                 android:hint="2"
                 android:inputType="number"
                 android:padding="14dp"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textColorHint="@color/search_hint"
                 android:textSize="16sp" />
 
@@ -85,7 +85,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:text="मिस हुए दिन — टैप करके रिक्वेस्ट भेजें"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="13sp"
                 android:visibility="gone" />
 
@@ -110,7 +110,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="कौन सी तारीख का पंच मिस हुआ?"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_primary"
                     android:textSize="13sp" />
 
                 <TextView
@@ -123,7 +123,7 @@
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                     android:padding="14dp"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_primary"
                     android:textSize="16sp" />
             </LinearLayout>
 
@@ -141,7 +141,7 @@
                     android:layout_height="wrap_content"
                     android:checked="true"
                     android:text="पंच इन"
-                    android:textColor="@color/white" />
+                    android:textColor="@color/text_primary" />
 
                 <RadioButton
                     android:id="@+id/punchOutOption"
@@ -149,7 +149,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="18dp"
                     android:text="पंच आउट"
-                    android:textColor="@color/white" />
+                    android:textColor="@color/text_primary" />
             </RadioGroup>
 
             <TextView
@@ -157,7 +157,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:text="कारण"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
             <EditText
@@ -171,7 +171,7 @@
                 android:inputType="textMultiLine"
                 android:minLines="3"
                 android:padding="14dp"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textColorHint="@color/search_hint"
                 android:textSize="15sp" />
 
@@ -185,7 +185,7 @@
                 android:paddingTop="16dp"
                 android:paddingBottom="16dp"
                 android:text="रिक्वेस्ट भेजें"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -194,7 +194,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:textColor="@color/gray_light_3"
+                android:textColor="@color/text_secondary"
                 android:textSize="14sp"
                 android:visibility="gone" />
 
@@ -204,7 +204,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:text="पिछली रिक्वेस्ट"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:visibility="gone" />

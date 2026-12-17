@@ -6,14 +6,14 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
 
-    android:background="@color/black">
+    android:background="@color/app_background">
 
     <!-- 🧭 Toolbar at the top -->
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/black"
+        android:background="@color/app_background"
         android:elevation="4dp"
         android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
         android:title="Add Job"
@@ -26,7 +26,7 @@
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:layout_marginTop="?attr/actionBarSize"
-        android:background="@color/black">
+        android:background="@color/app_background">
 
         <FrameLayout
             android:layout_width="match_parent"
@@ -69,7 +69,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Add New Job"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textStyle="bold"
                             android:textSize="28sp"
                             android:layout_marginBottom="8dp"/>
@@ -78,7 +78,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Share job opportunities with the community"
-                            android:textColor="@color/gray_light_3"
+                            android:textColor="@color/text_secondary"
                             android:textSize="16sp"
                             android:gravity="center" />
 
@@ -95,7 +95,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Job Title"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
                             android:layout_marginBottom="8dp" />
@@ -108,7 +108,7 @@
                             android:hint="Enter job title"
                             android:inputType="textPersonName"
                             android:textColorHint="@color/gray_light_3"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:paddingStart="20dp"
                             android:paddingEnd="20dp" />
@@ -126,7 +126,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Job Description"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
                             android:layout_marginBottom="8dp" />
@@ -139,7 +139,7 @@
                             android:hint="Enter job description"
                             android:inputType="textCapSentences"
                             android:textColorHint="@color/gray_light_3"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:paddingStart="20dp"
                             android:paddingEnd="20dp" />
@@ -157,7 +157,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Job Category"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
                             android:layout_marginBottom="8dp" />
@@ -170,7 +170,7 @@
                             android:hint="Enter job category"
                             android:inputType="textPersonName"
                             android:textColorHint="@color/gray_light_3"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:paddingStart="20dp"
                             android:paddingEnd="20dp" />
@@ -188,7 +188,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Job Responsibility"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
                             android:layout_marginBottom="8dp" />
@@ -201,7 +201,7 @@
                             android:hint="Enter job responsibilities"
                             android:inputType="textCapSentences"
                             android:textColorHint="@color/gray_light_3"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:paddingStart="20dp"
                             android:paddingEnd="20dp" />
@@ -216,7 +216,7 @@
                         android:layout_marginBottom="24dp"
                         android:background="@drawable/modern_button_background"
                         android:text="Submit Job"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="18sp"
                         android:textStyle="bold"
                         android:stateListAnimator="@null"

@@ -29,7 +29,7 @@
                 android:foreground="?attr/selectableItemBackgroundBorderless"
                 android:padding="10dp"
                 android:src="@drawable/ic_chevron_left"
-                app:tint="@color/white" />
+                app:tint="@color/text_primary" />
 
             <TextView
                 android:layout_width="0dp"
@@ -37,7 +37,7 @@
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
                 android:text="@string/help_desk"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -61,7 +61,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/quick_support"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -80,7 +80,7 @@
                         android:background="@drawable/bg_theme_primary_button"
                         android:text="@string/call_now"
                         android:textAllCaps="false"
-                        android:textColor="@color/white" />
+                        android:textColor="@color/text_primary" />
 
                     <Button
                         android:id="@+id/helpDeskWhatsappButton"
@@ -90,7 +90,7 @@
                         android:background="@drawable/bg_theme_secondary_button"
                         android:text="@string/whatsapp_now"
                         android:textAllCaps="false"
-                        android:textColor="@color/white" />
+                        android:textColor="@color/text_primary" />
                 </LinearLayout>
 
                 <TextView
@@ -98,7 +98,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
                     android:text="@string/select_issue_category"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -128,7 +128,7 @@
                         android:hint="@string/search_faq_hint"
                         android:inputType="text"
                         android:padding="14dp"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textColorHint="@color/search_hint" />
 
                     <TextView
@@ -137,7 +137,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:text="@string/suggested_answers"
-                        android:textColor="@color/brand_color_yellow"
+                        android:textColor="@color/accent"
                         android:visibility="gone" />
 
                     <androidx.recyclerview.widget.RecyclerView
@@ -161,7 +161,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="@string/help_desk_empty"
-                        android:textColor="@color/search_hint"
+                        android:textColor="@color/text_secondary"
                         android:visibility="gone" />
 
                     <androidx.recyclerview.widget.RecyclerView
@@ -185,7 +185,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/watch_tutorials"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
@@ -203,7 +203,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="@string/no_tutorials"
-                        android:textColor="@color/search_hint"
+                        android:textColor="@color/text_secondary"
                         android:visibility="gone" />
 
                     <androidx.recyclerview.widget.RecyclerView
@@ -231,7 +231,7 @@
                         android:hint="@string/your_name"
                         android:inputType="textPersonName"
                         android:padding="14dp"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textColorHint="@color/search_hint" />
 
                     <Spinner
@@ -255,7 +255,7 @@
                         android:inputType="textMultiLine|textCapSentences"
                         android:minLines="4"
                         android:padding="14dp"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textColorHint="@color/search_hint" />
 
                     <Button
@@ -266,14 +266,14 @@
                         android:background="@drawable/bg_theme_secondary_button"
                         android:text="@string/upload_screenshot"
                         android:textAllCaps="false"
-                        android:textColor="@color/white" />
+                        android:textColor="@color/text_primary" />
 
                     <TextView
                         android:id="@+id/enquiryPhotoName"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="12dp"
-                        android:textColor="@color/search_hint"
+                        android:textColor="@color/text_secondary"
                         android:visibility="gone" />
 
                     <Button
@@ -283,7 +283,7 @@
                         android:background="@drawable/bg_theme_primary_button"
                         android:text="@string/submit_query"
                         android:textAllCaps="false"
-                        android:textColor="@color/white" />
+                        android:textColor="@color/text_primary" />
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>

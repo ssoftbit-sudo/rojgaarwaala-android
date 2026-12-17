@@ -34,7 +34,7 @@
         android:id="@+id/categoryGridTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@color/white"
+        android:textColor="@color/text_primary"
         android:textSize="12sp"
         android:gravity="center"
         android:maxLines="2"

@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
             android:text="कंपनी जोड़ें"
-            android:textColor="@color/white"
+            android:textColor="@color/text_primary"
             android:textSize="19sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -86,7 +86,7 @@
                 android:background="@drawable/bg_day_job_card"
                 android:lineSpacingExtra="4dp"
                 android:padding="14dp"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
             <CheckBox
@@ -96,7 +96,7 @@
                 android:layout_marginTop="10dp"
                 android:buttonTint="@color/brand_color_yellow"
                 android:text="मैं ये नियम मानता हूँ"
-                android:textColor="@color/white" />
+                android:textColor="@color/text_primary" />
         </LinearLayout>
     </ScrollView>
 

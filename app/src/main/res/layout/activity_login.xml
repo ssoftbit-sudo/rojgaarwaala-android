@@ -37,7 +37,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="@string/login_title"
-            android:textColor="@color/white"
+            android:textColor="@color/text_primary"
             android:textSize="22sp"
             android:textStyle="bold" />
 
@@ -46,7 +46,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="@string/login_subtitle"
-            android:textColor="@color/search_hint"
+            android:textColor="@color/text_secondary"
             android:textSize="14sp" />
 
         <LinearLayout
@@ -63,7 +63,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="+91"
-                android:textColor="@color/brand_color_yellow"
+                android:textColor="@color/accent"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -87,7 +87,7 @@
                 android:maxLength="10"
                 android:paddingStart="12dp"
                 android:paddingEnd="8dp"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textColorHint="@color/search_hint"
                 android:textSize="17sp" />
         </LinearLayout>
@@ -114,7 +114,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/login_sms_note"
-            android:textColor="@color/search_hint"
+            android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
         <!-- An account is made by verifying the number, so there is no separate sign-up or skip. -->

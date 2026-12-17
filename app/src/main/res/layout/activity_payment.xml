@@ -30,7 +30,7 @@
                 android:foreground="?attr/selectableItemBackgroundBorderless"
                 android:padding="10dp"
                 android:src="@drawable/ic_chevron_left"
-                app:tint="@color/white" />
+                app:tint="@color/text_primary" />
 
             <TextView
                 android:layout_width="0dp"
@@ -38,7 +38,7 @@
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
                 android:text="Payment"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -64,7 +64,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Application Fee"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
@@ -84,7 +84,7 @@
                     android:layout_marginTop="8dp"
                     android:gravity="center"
                     android:text="You will pay on a secure page in your browser. Card details are never stored in the app."
-                    android:textColor="@color/gray_light_3"
+                    android:textColor="@color/text_secondary"
                     android:textSize="14sp" />
 
                 <TextView

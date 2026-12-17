@@ -7,5 +7,5 @@
     android:maxLines="1"
     android:paddingVertical="12dp"
     android:paddingHorizontal="4dp"
-    android:textColor="@color/white"
+    android:textColor="@color/text_primary"
     android:textSize="15sp" />

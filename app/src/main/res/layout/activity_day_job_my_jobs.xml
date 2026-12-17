@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
             android:text="मेरे काम"
-            android:textColor="@color/white"
+            android:textColor="@color/text_primary"
             android:textSize="19sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -49,7 +49,7 @@
             android:gravity="center"
             android:padding="24dp"
             android:text="जिन कामों पर आपने हाँ कहा, वे यहाँ दिखेंगे।"
-            android:textColor="@color/search_hint"
+            android:textColor="@color/text_secondary"
             android:visibility="gone" />
 
         <ProgressBar

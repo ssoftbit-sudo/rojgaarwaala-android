@@ -29,7 +29,7 @@
                 android:foreground="?attr/selectableItemBackgroundBorderless"
                 android:padding="10dp"
                 android:src="@drawable/ic_chevron_left"
-                app:tint="@color/white" />
+                app:tint="@color/text_primary" />
 
             <TextView
                 android:layout_width="0dp"
@@ -37,7 +37,7 @@
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
                 android:text="Apply for Job"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -83,7 +83,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:text="Job Title"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -108,7 +108,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="You have already applied for this job."
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
 
@@ -167,7 +167,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="18dp"
                         android:text="Full Name"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -181,7 +181,7 @@
                         android:inputType="textPersonName"
                         android:paddingStart="18dp"
                         android:paddingEnd="18dp"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textColorHint="@color/search_hint"
                         android:textSize="16sp" />
 
@@ -190,7 +190,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:text="Phone Number"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -205,7 +205,7 @@
                         android:maxLength="10"
                         android:paddingStart="18dp"
                         android:paddingEnd="18dp"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textColorHint="@color/search_hint"
                         android:textSize="16sp" />
 
@@ -214,7 +214,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:text="Email Address"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -228,7 +228,7 @@
                         android:inputType="textEmailAddress"
                         android:paddingStart="18dp"
                         android:paddingEnd="18dp"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textColorHint="@color/search_hint"
                         android:textSize="16sp" />
 
@@ -237,7 +237,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="18dp"
                         android:text="Resume / CV"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -267,7 +267,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="No file selected"
-                        android:textColor="@color/gray_light_3"
+                        android:textColor="@color/text_secondary"
                         android:textSize="13sp" />
 
                     <TextView

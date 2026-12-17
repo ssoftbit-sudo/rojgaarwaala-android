@@ -25,7 +25,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center"
-                android:textColor="@color/brand_color_yellow"
+                android:textColor="@color/accent"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -58,7 +58,7 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:textColor="@color/search_hint"
+                    android:textColor="@color/text_secondary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -72,7 +72,7 @@
                     android:paddingEnd="8dp"
                     android:paddingBottom="2dp"
                     android:text="@string/free_job"
-                    android:textColor="@color/brand_color_yellow"
+                    android:textColor="@color/accent"
                     android:textSize="10sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -84,7 +84,7 @@
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -106,7 +106,7 @@
             android:drawablePadding="6dp"
             android:drawableStart="@drawable/ic_free_job_clock"
             android:gravity="center_vertical"
-            android:textColor="@color/search_hint"
+            android:textColor="@color/text_secondary"
             android:textSize="12sp"
             app:drawableTint="@color/search_hint" />
     </LinearLayout>
@@ -119,7 +119,7 @@
         android:drawablePadding="6dp"
         android:drawableStart="@drawable/ic_free_job_money"
         android:gravity="center_vertical"
-        android:textColor="@color/white"
+        android:textColor="@color/text_primary"
         android:textSize="13sp"
         android:textStyle="bold"
         app:drawableTint="@color/brand_color_yellow" />
@@ -133,7 +133,7 @@
         android:drawableStart="@drawable/ic_free_job_map"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textColor="@color/search_hint"
+        android:textColor="@color/text_secondary"
         android:textSize="12sp"
         app:drawableTint="@color/search_hint" />
 
@@ -170,7 +170,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:text="@string/free_job_view_on_map"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -195,7 +195,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:textColor="@color/search_hint"
+            android:textColor="@color/text_secondary"
             android:textSize="11sp"
             android:visibility="gone" />
     </LinearLayout>

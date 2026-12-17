@@ -28,7 +28,7 @@
                 android:foreground="?attr/selectableItemBackgroundBorderless"
                 android:padding="10dp"
                 android:src="@drawable/ic_chevron_left"
-                app:tint="@color/white" />
+                app:tint="@color/text_primary" />
 
             <TextView
                 android:layout_width="0dp"
@@ -36,7 +36,7 @@
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
                 android:text="मेरी हाजिरी"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -95,7 +95,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="स्वागत है"
-                            android:textColor="@color/gray_light_3"
+                            android:textColor="@color/text_secondary"
                             android:textSize="13sp" />
 
                         <TextView
@@ -106,7 +106,7 @@
                             android:ellipsize="end"
                             android:maxLines="1"
                             android:text="-"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="19sp"
                             android:textStyle="bold" />
 
@@ -115,7 +115,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:textColor="@color/search_hint"
+                            android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -141,7 +141,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="आज"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold" />
 
@@ -166,7 +166,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:text="आज कोई फैक्ट्री नहीं मिली"
-                        android:textColor="@color/gray_light_3"
+                        android:textColor="@color/text_secondary"
                         android:textSize="14sp" />
 
                     <TextView
@@ -174,7 +174,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:textColor="@color/gray_light_3"
+                        android:textColor="@color/text_secondary"
                         android:textSize="14sp" />
 
                     <LinearLayout
@@ -193,7 +193,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="पंच इन"
-                                android:textColor="@color/search_hint"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
 
                             <TextView
@@ -201,7 +201,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="--"
-                                android:textColor="@color/white"
+                                android:textColor="@color/text_primary"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -216,7 +216,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="पंच आउट"
-                                android:textColor="@color/search_hint"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
 
                             <TextView
@@ -224,7 +224,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="--"
-                                android:textColor="@color/white"
+                                android:textColor="@color/text_primary"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -239,7 +239,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="आज की कमाई"
-                                android:textColor="@color/search_hint"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
 
                             <TextView
@@ -291,7 +291,7 @@
                             android:paddingEnd="10dp"
                             android:paddingBottom="4dp"
                             android:text="लोकेशन ढूंढ रहे हैं..."
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -301,7 +301,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:gravity="end"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -319,7 +319,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:textColor="@color/gray_light_3"
+                        android:textColor="@color/text_secondary"
                         android:textSize="13sp" />
                 </LinearLayout>
 
@@ -348,7 +348,7 @@
                         android:layout_marginStart="14dp"
                         android:layout_weight="1"
                         android:text="आपकी लोकेशन ले रहे हैं..."
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="14sp" />
                 </LinearLayout>
 
@@ -359,7 +359,7 @@
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_theme_panel"
                     android:padding="14dp"
-                    android:textColor="@color/gray_light_3"
+                    android:textColor="@color/text_secondary"
                     android:textSize="14sp"
                     android:visibility="gone" />
 
@@ -369,7 +369,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:text="हाजिरी सुबह 9 बजे के आसपास लगाएं। समय की सीमा नहीं है।"
-                    android:textColor="@color/search_hint"
+                    android:textColor="@color/text_secondary"
                     android:textSize="13sp"
                     android:visibility="gone" />
 
@@ -402,7 +402,7 @@
                         android:layout_marginStart="10dp"
                         android:gravity="center"
                         android:text="क्या आप फैक्ट्री आ गए?"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="17sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -436,7 +436,7 @@
                         android:layout_marginStart="10dp"
                         android:gravity="center"
                         android:text="क्या आप घर जा रहे हैं?"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="17sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -495,7 +495,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="22dp"
                     android:text="इस महीने"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_primary"
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
@@ -511,7 +511,7 @@
                         android:id="@+id/monthLabelText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/gray_light_3"
+                        android:textColor="@color/text_secondary"
                         android:textSize="13sp" />
 
                     <LinearLayout
@@ -531,7 +531,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="0"
-                                android:textColor="@color/white"
+                                android:textColor="@color/text_primary"
                                 android:textSize="20sp"
                                 android:textStyle="bold" />
 
@@ -539,7 +539,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="हाजिर"
-                                android:textColor="@color/search_hint"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
 
@@ -554,7 +554,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="0"
-                                android:textColor="@color/white"
+                                android:textColor="@color/text_primary"
                                 android:textSize="20sp"
                                 android:textStyle="bold" />
 
@@ -562,7 +562,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="गैरहाजिर"
-                                android:textColor="@color/search_hint"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
 
@@ -577,7 +577,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="0"
-                                android:textColor="@color/white"
+                                android:textColor="@color/text_primary"
                                 android:textSize="20sp"
                                 android:textStyle="bold" />
 
@@ -585,7 +585,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="आधा दिन"
-                                android:textColor="@color/search_hint"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
                     </LinearLayout>
@@ -607,7 +607,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="कुल कमाई"
-                            android:textColor="@color/gray_light_3"
+                            android:textColor="@color/text_secondary"
                             android:textSize="14sp" />
 
                         <TextView
@@ -615,7 +615,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="₹0"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -631,7 +631,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="बची हुई रकम"
-                            android:textColor="@color/gray_light_3"
+                            android:textColor="@color/text_secondary"
                             android:textSize="14sp" />
 
                         <TextView
@@ -651,7 +651,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="22dp"
                     android:text="और भी"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_primary"
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
@@ -736,7 +736,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="हाजिरी लोड हो रही है..."
-            android:textColor="@color/white"
+            android:textColor="@color/text_primary"
             android:textSize="16sp" />
     </LinearLayout>
 
@@ -756,7 +756,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="हाजिरी लोड नहीं हो सकी।"
-            android:textColor="@color/gray_light_3"
+            android:textColor="@color/text_secondary"
             android:textSize="15sp" />
 
         <TextView

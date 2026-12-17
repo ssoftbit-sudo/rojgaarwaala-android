@@ -37,7 +37,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="@string/otp_title"
-            android:textColor="@color/white"
+            android:textColor="@color/text_primary"
             android:textSize="22sp"
             android:textStyle="bold" />
 
@@ -46,7 +46,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:textColor="@color/search_hint"
+            android:textColor="@color/text_secondary"
             android:textSize="14sp" />
 
         <!-- Six boxes drawn under one real field, so paste and SMS autofill still work. -->
@@ -67,7 +67,7 @@
                     android:layout_marginStart="0dp"
                     android:background="@drawable/bg_otp_box"
                     android:gravity="center"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_primary"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -78,7 +78,7 @@
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_otp_box"
                     android:gravity="center"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_primary"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -89,7 +89,7 @@
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_otp_box"
                     android:gravity="center"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_primary"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -100,7 +100,7 @@
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_otp_box"
                     android:gravity="center"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_primary"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -111,7 +111,7 @@
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_otp_box"
                     android:gravity="center"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_primary"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -122,7 +122,7 @@
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_otp_box"
                     android:gravity="center"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_primary"
                     android:textSize="20sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -163,7 +163,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:textColor="@color/brand_color_yellow"
+            android:textColor="@color/accent"
             android:textSize="13sp"
             android:visibility="gone" />
 

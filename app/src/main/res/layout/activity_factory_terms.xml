@@ -28,7 +28,7 @@
                 android:foreground="?attr/selectableItemBackgroundBorderless"
                 android:padding="10dp"
                 android:src="@drawable/ic_chevron_left"
-                app:tint="@color/white" />
+                app:tint="@color/text_primary" />
 
             <TextView
                 android:layout_width="0dp"
@@ -36,7 +36,7 @@
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
                 android:text="फैक्ट्री के नियम"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="21sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -62,7 +62,7 @@
                     android:background="@drawable/bg_theme_panel"
                     android:padding="16dp"
                     android:text="-"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_primary"
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
@@ -73,7 +73,7 @@
                     android:gravity="center"
                     android:padding="32dp"
                     android:text="आपकी फैक्ट्री के नियम अभी नहीं बने हैं।"
-                    android:textColor="@color/search_hint"
+                    android:textColor="@color/text_secondary"
                     android:textSize="15sp"
                     android:visibility="gone" />
 
@@ -117,7 +117,7 @@
                             android:layout_gravity="center_vertical"
                             android:layout_weight="1"
                             android:text="मैंने ये नियम पढ़ लिए हैं और मानता हूँ"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_primary"
                             android:textSize="14sp" />
                     </LinearLayout>
 
@@ -134,7 +134,7 @@
                         android:paddingTop="16dp"
                         android:paddingBottom="16dp"
                         android:text="मान गया, आगे बढ़ें"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
@@ -168,7 +168,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:text="नियम लोड हो रहे हैं..."
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_primary"
                     android:textSize="16sp" />
             </LinearLayout>
 
@@ -188,7 +188,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:text="नियम लोड नहीं हो सके।"
-                    android:textColor="@color/gray_light_3"
+                    android:textColor="@color/text_secondary"
                     android:textSize="15sp" />
 
                 <TextView

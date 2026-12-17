@@ -8,41 +8,51 @@
     <color name="black">#000000</color>
     <color name="white">#FFFFFF</color>
     <color name="color_green">#9cc12f</color>
-    <color name="dark_black">#FFFFFF</color>
+    <color name="dark_black">#0E1F19</color>
     <color name="gray_light">#E8E7E7</color>
     <color name="gray_light_1">#C9DAD8D8</color>
     <color name="gray_light_2">#111111</color>
-    <color name="gray_light_3">#CCCCCC</color>
+    <color name="gray_light_3">#65736D</color>
     <!-- The amber of the Rojgaar Wala logo. One accent for the whole app. -->
-    <color name="brand_color_yellow">#FFBB02</color>
+    <color name="brand_color_yellow">#E9B44C</color>
     <!-- Text and icons that sit on the amber. White on it is too faint to read. -->
-    <color name="on_brand">#1A1A1A</color>
+    <color name="on_brand">#3A2600</color>
     <color name="brand_color_red">#fc0004</color>
     <color name="colorLightGrey">#E6E6E6</color>
-    <color name="primary">#121212</color>
-    <color name="primary_variant">#222222</color>
-    <color name="secondary">#1F1F1F</color>
-    <color name="accent">#FFBB02</color>
+    <color name="primary">#0F4D3A</color>
+    <color name="primary_variant">#0A2E22</color>
+    <color name="secondary">#FFFFFF</color>
+    <color name="accent">#B7791F</color>
     <color name="new_tag_red">#E53935</color>
-    <color name="card_bg">#181818</color>
-    <color name="icon_tint">#FFFFFF</color>
-    <color name="tab_unselected">#888888</color>
-    <color name="tab_selected">#FFFFFF</color>
-    <color name="colorPrimary">#121212</color>
-    <color name="gray">#CCCCCC</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="icon_tint">#0E1F19</color>
+    <color name="tab_unselected">#65736D</color>
+    <color name="tab_selected">#0F4D3A</color>
+    <color name="colorPrimary">#0F4D3A</color>
+    <color name="gray">#65736D</color>
 
     <!-- Global dark screen + search bar (matches pill search mockup) -->
-    <color name="app_background">#121212</color>
-    <color name="search_bar_fill">#252525</color>
-    <color name="search_bar_stroke">#3A3A3C</color>
-    <color name="search_hint">#8E8E93</color>
-    <color name="search_icon_tint">#EBEBF5</color>
+    <color name="app_background">#F7F5F0</color>
+    <color name="search_bar_fill">#FFFFFF</color>
+    <color name="search_bar_stroke">#E1DED6</color>
+    <color name="search_hint">#65736D</color>
+    <color name="search_icon_tint">#0E1F19</color>
 
     <!-- Dialog surface, kept dark in both light and dark mode -->
-    <color name="dialog_surface">#2A2A2A</color>
+    <color name="dialog_surface">#FFFFFF</color>
     <!-- 1 Day Job -->
-    <color name="day_job_green">#3FBF6A</color>
-    <color name="day_job_on_green">#06210F</color>
-    <color name="day_job_card">#1C1B19</color>
-    <color name="day_job_card_2">#25231F</color>
+    <color name="day_job_green">#177A5A</color>
+    <color name="day_job_on_green">#FFFFFF</color>
+    <color name="day_job_card">#FFFFFF</color>
+    <color name="day_job_card_2">#FFF8E6</color>
+    <!-- Royal (design 8): cream page, green header, gold actions. -->
+    <color name="text_primary">#0E1F19</color>
+    <color name="text_secondary">#65736D</color>
+    <color name="royal_green">#0F4D3A</color>
+    <color name="royal_green_dark">#0A2E22</color>
+    <color name="royal_gold">#F6D27A</color>
+    <color name="royal_gold_deep">#C98F2A</color>
+    <color name="nav_bg">#0E1F19</color>
+    <color name="nav_unselected">#9FB3AA</color>
+    <color name="royal_line">#E9E7E2</color>
 </resources>

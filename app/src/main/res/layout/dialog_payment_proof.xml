@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Payment Proof"
-        android:textColor="@color/white"
+        android:textColor="@color/text_primary"
         android:textSize="17sp"
         android:textStyle="bold" />
 
@@ -20,7 +20,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:textColor="@color/gray_light_3"
+        android:textColor="@color/text_secondary"
         android:textSize="12sp" />
 
     <FrameLayout
@@ -33,7 +33,7 @@
             android:layout_width="match_parent"
             android:layout_height="320dp"
             android:adjustViewBounds="true"
-            android:background="@color/black"
+            android:background="@color/app_background"
             android:contentDescription="Payment proof"
             android:scaleType="fitCenter"
             android:visibility="gone" />
@@ -52,7 +52,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:padding="24dp"
-            android:textColor="@color/gray_light_3"
+            android:textColor="@color/text_secondary"
             android:textSize="14sp"
             android:visibility="gone" />
     </FrameLayout>

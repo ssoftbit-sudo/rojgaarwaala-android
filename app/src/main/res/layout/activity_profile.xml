@@ -31,7 +31,7 @@
                 android:foreground="?attr/selectableItemBackgroundBorderless"
                 android:padding="10dp"
                 android:src="@drawable/ic_chevron_left"
-                app:tint="@color/white" />
+                app:tint="@color/text_primary" />
 
             <TextView
                 android:layout_width="0dp"
@@ -39,7 +39,7 @@
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
                 android:text="@string/profile_title"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -76,7 +76,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
                         android:text="@string/profile_heading"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="28sp"
                         android:textStyle="bold" />
 
@@ -85,7 +85,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:text="@string/profile_heading_hint"
-                        android:textColor="@color/gray_light_3"
+                        android:textColor="@color/text_secondary"
                         android:textSize="15sp" />
                 </LinearLayout>
 
@@ -100,7 +100,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/profile_name"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -114,7 +114,7 @@
                         android:inputType="textPersonName"
                         android:paddingStart="18dp"
                         android:paddingEnd="18dp"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textColorHint="@color/search_hint"
                         android:textSize="16sp" />
 
@@ -123,7 +123,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:text="@string/profile_mobile"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -138,7 +138,7 @@
                         android:maxLength="10"
                         android:paddingStart="18dp"
                         android:paddingEnd="18dp"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textColorHint="@color/search_hint"
                         android:textSize="16sp" />
 
@@ -147,7 +147,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:text="@string/profile_email"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -161,7 +161,7 @@
                         android:inputType="textEmailAddress"
                         android:paddingStart="18dp"
                         android:paddingEnd="18dp"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textColorHint="@color/search_hint"
                         android:textSize="16sp" />
                 </LinearLayout>
@@ -178,7 +178,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/job_preferences_section_title"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 
@@ -188,7 +188,7 @@
                         android:layout_marginTop="6dp"
                         android:layout_marginBottom="4dp"
                         android:text="@string/job_preferences_section_hint"
-                        android:textColor="@color/gray_light_3"
+                        android:textColor="@color/text_secondary"
                         android:textSize="14sp" />
 
                     <TextView
@@ -196,7 +196,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="20dp"
                         android:text="@string/profile_preferred_job"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -209,7 +209,7 @@
                         android:hint="@string/profile_preferred_job_hint"
                         android:paddingStart="18dp"
                         android:paddingEnd="18dp"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textColorHint="@color/search_hint"
                         android:textSize="16sp"
                         android:focusable="false"
@@ -223,7 +223,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:text="@string/profile_district"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -237,7 +237,7 @@
                         android:hint="@string/profile_district_hint"
                         android:paddingStart="18dp"
                         android:paddingEnd="18dp"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textColorHint="@color/search_hint"
                         android:textSize="16sp"
                         android:clickable="true"
@@ -249,7 +249,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:text="@string/profile_address"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -265,7 +265,7 @@
                         android:minHeight="56dp"
                         android:padding="14dp"
                         android:text="@string/profile_address_placeholder"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="14sp" />
 
                     <TextView
@@ -304,7 +304,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/profile_resume"
-                                android:textColor="@color/white"
+                                android:textColor="@color/text_primary"
                                 android:textSize="14sp" />
 
                             <TextView
@@ -312,7 +312,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
                                 android:text="@string/resume_format_hint"
-                                android:textColor="@color/gray_light_3"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
 
@@ -341,7 +341,7 @@
                         android:layout_marginTop="8dp"
                         android:background="@drawable/bg_theme_field"
                         android:padding="12dp"
-                        android:textColor="@color/white"
+                        android:textColor="@color/text_primary"
                         android:textSize="12sp"
                         android:visibility="gone" />
 
@@ -416,7 +416,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="18dp"
                         android:gravity="center"
-                        android:textColor="@color/gray_light_3"
+                        android:textColor="@color/text_secondary"
                         android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>

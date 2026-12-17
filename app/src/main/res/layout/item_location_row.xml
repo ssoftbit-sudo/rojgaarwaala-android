@@ -8,5 +8,5 @@
     android:paddingTop="16dp"
     android:paddingEnd="20dp"
     android:paddingBottom="16dp"
-    android:textColor="@color/white"
+    android:textColor="@color/text_primary"
     android:textSize="16sp" />

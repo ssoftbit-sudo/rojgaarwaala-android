@@ -21,7 +21,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Category Title"
-            android:textColor="@color/white"
+            android:textColor="@color/text_primary"
             android:textSize="18sp"
             android:textStyle="bold"
             android:fontFamily="sans-serif-medium" />
@@ -36,7 +36,7 @@
                     android:drawableTint="@color/brand_color_yellow"
                     android:gravity="center_vertical"
                     android:textStyle="bold"
-            android:textColor="@color/brand_color_yellow"
+            android:textColor="@color/accent"
             android:textSize="14sp"
             android:background="?android:attr/selectableItemBackground"
             android:padding="8dp"

@@ -58,7 +58,7 @@
                         android:gravity="center"
                         android:maxLines="1"
                         android:text="@string/app_name"
-                        android:textColor="@color/dark_black"
+                        android:textColor="@color/text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold"
                         android:maxWidth="230dp"
@@ -71,7 +71,7 @@
                         android:gravity="center"
                         android:maxLines="1"
                         android:text="\u2022 PLYWOOD \u2022 LAMINATE \u2022 HARDWARE"
-                        android:textColor="@color/dark_black"
+                        android:textColor="@color/text_primary"
                         android:textSize="12sp"
                         android:textStyle="bold"
                         android:maxWidth="230dp"
@@ -121,7 +121,7 @@
                 tools:text="Product Title"
                 android:layout_marginHorizontal="10dp"
                 android:paddingVertical="10dp"
-                android:textColor="@color/dark_black"/>
+                android:textColor="@color/text_primary"/>
             <TextView
                 android:id="@+id/sizeTextView"
                 android:layout_width="match_parent"
@@ -130,7 +130,7 @@
                 tools:text="Product Size"
                 android:layout_marginHorizontal="10dp"
                 android:paddingBottom="10dp"
-                android:textColor="@color/gray_light_3"/>
+                android:textColor="@color/text_secondary"/>
             <TextView
                 android:id="@+id/subtitleTextView"
                 android:layout_width="match_parent"
@@ -139,7 +139,7 @@
                 tools:text="Product Subtitle"
                 android:layout_marginHorizontal="10dp"
                 android:paddingBottom="10dp"
-                android:textColor="@color/gray_light_3"/>
+                android:textColor="@color/text_secondary"/>
             <TextView
                 android:id="@+id/subtitleTextViewPrice"
                 android:layout_width="match_parent"
@@ -148,7 +148,7 @@
                 tools:text="Product Subtitle"
                 android:layout_marginHorizontal="10dp"
                 android:paddingBottom="10dp"
-                android:textColor="@color/gray_light_3"/>
+                android:textColor="@color/text_secondary"/>
 
         </LinearLayout>
     </ScrollView>

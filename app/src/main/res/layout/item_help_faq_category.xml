@@ -5,6 +5,6 @@
     android:layout_height="wrap_content"
     android:layout_marginTop="12dp"
     android:layout_marginBottom="6dp"
-    android:textColor="@color/brand_color_yellow"
+    android:textColor="@color/accent"
     android:textSize="15sp"
     android:textStyle="bold" />

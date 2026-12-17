@@ -5,7 +5,7 @@
     android:id="@+id/customBottomNav"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/card_bg"
+    android:background="@color/nav_bg"
     android:clipChildren="false"
     android:clipToPadding="false"
     android:gravity="bottom"
@@ -39,7 +39,7 @@
                 android:layout_gravity="center"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_nav_reels"
-                app:tint="@color/tab_unselected" />
+                app:tint="@color/nav_unselected" />
 
             <View
                 android:id="@+id/reelsNavBadge"
@@ -60,7 +60,7 @@
             android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
             android:text="@string/nav_reels"
-            android:textColor="@color/tab_unselected"
+            android:textColor="@color/nav_unselected"
             android:textSize="11sp" />
     </LinearLayout>
 
@@ -87,7 +87,7 @@
                 android:layout_gravity="center"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_nav_free_job"
-                app:tint="@color/tab_unselected" />
+                app:tint="@color/nav_unselected" />
 
         </FrameLayout>
 
@@ -99,7 +99,7 @@
             android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
             android:text="@string/nav_free_job"
-            android:textColor="@color/tab_unselected"
+            android:textColor="@color/nav_unselected"
             android:textSize="11sp" />
     </LinearLayout>
 
@@ -168,7 +168,7 @@
                 android:layout_gravity="center"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_notifications_bell"
-                app:tint="@color/tab_unselected" />
+                app:tint="@color/nav_unselected" />
 
             <TextView
                 android:id="@+id/notificationsNavBadge"
@@ -196,7 +196,7 @@
             android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
             android:text="@string/nav_notifications"
-            android:textColor="@color/tab_unselected"
+            android:textColor="@color/nav_unselected"
             android:textSize="11sp" />
     </LinearLayout>
 
@@ -223,7 +223,7 @@
                 android:layout_gravity="center"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_nav_settings"
-                app:tint="@color/tab_unselected" />
+                app:tint="@color/nav_unselected" />
 
         </FrameLayout>
 
@@ -235,7 +235,7 @@
             android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
             android:text="@string/nav_settings"
-            android:textColor="@color/tab_unselected"
+            android:textColor="@color/nav_unselected"
             android:textSize="11sp" />
     </LinearLayout>
 

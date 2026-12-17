@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/black">
+    android:background="@color/app_background">
 
     <!-- Main Content -->
     <ScrollView
@@ -21,7 +21,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="All Jobs"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="24sp"
                 android:textStyle="bold"
                 android:gravity="center"
@@ -33,10 +33,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="In Review Jobs"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:background="@color/black"
+                android:background="@color/app_background"
                 android:paddingStart="16dp"
                 android:paddingTop="8dp"
                 android:paddingBottom="4dp" />
@@ -64,10 +64,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Live Jobs"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:background="@color/black"
+                android:background="@color/app_background"
                 android:paddingStart="16dp"
                 android:paddingTop="8dp"
                 android:paddingBottom="4dp" />
@@ -90,7 +90,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="No jobs available"
-                android:textColor="@color/gray_light_3"
+                android:textColor="@color/text_secondary"
                 android:textSize="16sp"
                 android:gravity="center"
                 android:visibility="gone"
@@ -113,7 +113,7 @@
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:gravity="center"
-        android:background="@color/black"
+        android:background="@color/app_background"
         android:visibility="gone">
 
         <ProgressBar
@@ -126,7 +126,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Loading jobs..."
-            android:textColor="@color/white"
+            android:textColor="@color/text_primary"
             android:textSize="16sp"
             android:layout_marginTop="16dp" />
 

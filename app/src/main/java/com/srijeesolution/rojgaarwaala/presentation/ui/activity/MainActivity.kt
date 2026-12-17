@@ -419,8 +419,8 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         if (JobPreferenceGate.blocks(jobPreferenceState, index)) {
             refreshJobPreference()
         }
-        val selectedColor = ContextCompat.getColor(this, R.color.brand_color_yellow)
-        val unselectedColor = ContextCompat.getColor(this, R.color.tab_unselected)
+        val selectedColor = ContextCompat.getColor(this, R.color.royal_gold)
+        val unselectedColor = ContextCompat.getColor(this, R.color.nav_unselected)
 
         listOf(iconReels, iconFreeJob, iconNotifications, iconSettings).forEach {
             it.setColorFilter(unselectedColor)
