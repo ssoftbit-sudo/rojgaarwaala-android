@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
@@ -157,12 +159,17 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         observeJobPreference()
         preloadStories()
 
-        if (savedInstanceState == null) {
-            selectTab(MainTabs.HOME)
-        }
+        // After a language change the activity is recreated: reopen the same tab
+        // so the toolbar and bottom bar match it.
+        selectTab(savedInstanceState?.getInt(STATE_TAB, MainTabs.HOME) ?: MainTabs.HOME)
 
         handleNotificationNavigation(intent)
         checkForBackgroundNotification()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_TAB, currentTabIndex)
     }
 
     private fun bindViews() {
@@ -265,7 +272,7 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
             startActivity(Intent(this, AppliedJobsActivity::class.java))
         } else {
             startActivity(Intent(this, LoginActivity::class.java))
-            Toast.makeText(this, "नौकरी का हाल देखने के लिए लॉगिन करें", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("नौकरी का हाल देखने के लिए लॉगिन करें", "Log in to see job status"), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -278,7 +285,7 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
             )
         } else {
             startActivity(Intent(this, LoginActivity::class.java))
-            Toast.makeText(this, "पैसे दिए आवेदन देखने के लिए लॉगिन करें", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("पैसे दिए आवेदन देखने के लिए लॉगिन करें", "Log in to see paid applications"), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -287,7 +294,7 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
             selectTab(MainTabs.ADD_JOB)
         } else {
             startActivity(Intent(this, LoginActivity::class.java))
-            Toast.makeText(this, "काम डालने के लिए लॉगिन करें", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("काम डालने के लिए लॉगिन करें", "Log in to post a job"), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -356,7 +363,7 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
             selectTab(MainTabs.PROFILE)
         } else {
             startActivity(Intent(this, LoginActivity::class.java))
-            Toast.makeText(this, "प्रोफ़ाइल के लिए लॉगिन करें", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("प्रोफ़ाइल के लिए लॉगिन करें", "Log in to open your profile"), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -581,10 +588,10 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
     private fun showJobPreferenceDialog() {
         if (jobPreferenceDialog?.isShowing == true || isFinishing || isDestroyed) return
         jobPreferenceDialog = AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-            .setTitle("पहले नौकरी की पसंद पूरी करें")
+            .setTitle(Lang.t("पहले नौकरी की पसंद पूरी करें", "Complete your job preferences first"))
             .setMessage(JobPreferenceGate.message(missingJobPreferences))
-            .setPositiveButton("प्रोफ़ाइल खोलें") { _, _ -> selectTab(MainTabs.PROFILE) }
-            .setNegativeButton("रद्द करें", null)
+            .setPositiveButton(Lang.t("प्रोफ़ाइल खोलें", "Open profile")) { _, _ -> selectTab(MainTabs.PROFILE) }
+            .setNegativeButton(Lang.t("रद्द करें", "Cancel"), null)
             .show()
     }
 
@@ -644,12 +651,12 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
 
     private fun showUpdateDialog(config: AndroidUpdateConfig, required: Boolean) {
         val title = if (required) {
-            config.title?.takeIf { it.isNotBlank() } ?: "अपडेट ज़रूरी है"
+            config.title?.takeIf { it.isNotBlank() } ?: Lang.t("अपडेट ज़रूरी है", "Update required")
         } else {
-            "नया अपडेट आया है"
+            Lang.t("नया अपडेट आया है", "Update available")
         }
         val message = config.message?.takeIf { it.isNotBlank() }
-            ?: "रोज़गारवाला का नया रूप तैयार है। Play Store से अपडेट करें।"
+            ?: Lang.t("रोज़गारवाला का नया रूप तैयार है। Play Store से अपडेट करें।", "A new version of Rojgaarwaala is ready. Update from Play Store.")
         val storeUrl = config.storeUrl?.takeIf { it.isNotBlank() }
             ?: "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
 
@@ -657,8 +664,8 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
             .setTitle(title)
             .setMessage(message)
             .setCancelable(!required)
-            .setPositiveButton("अपडेट करें", null)
-            .setNegativeButton(if (required) "बंद करें" else "बाद में") { _, _ ->
+            .setPositiveButton(Lang.t("अपडेट करें", "Update"), null)
+            .setNegativeButton(if (required) Lang.t("बंद करें", "Exit") else Lang.t("बाद में", "Later")) { _, _ ->
                 if (required) {
                     finishAffinity()
                 } else {
@@ -908,6 +915,7 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
 
     companion object {
         private const val MENU_ADD_JOB = 1
+        private const val STATE_TAB = "main_tab"
         private const val MENU_JOB_STATUS = 6
         private const val MENU_HELP_DESK = 4
         private const val MENU_PAID_APPLICATIONS = 5

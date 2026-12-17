@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -275,7 +277,7 @@ class ImagesFragment : Fragment() {
         val row = binding.freeJobChips
         row.removeAllViews()
         val dp = resources.displayMetrics.density
-        val chips = listOf<Pair<Int?, String>>(null to "सब") +
+        val chips = listOf<Pair<Int?, String>>(null to Lang.t("सब", "All")) +
             allCategories.filter { it.id != null && !it.title.isNullOrBlank() }.map { it.id to it.title.orEmpty() }
         chips.forEach { (id, title) ->
             row.addView(android.widget.TextView(requireContext()).apply {

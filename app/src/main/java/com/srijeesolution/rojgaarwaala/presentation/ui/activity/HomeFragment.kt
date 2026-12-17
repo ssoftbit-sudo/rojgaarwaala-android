@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
 import com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob.DayJobHomeActivity
@@ -188,7 +190,7 @@ class HomeFragment : Fragment() {
             val count = (result as? com.srijeesolution.rojgaarwaala.data.repository.DayJobOutcome.Ok)
                 ?.data?.jobs?.count { it.myBooking?.status != "accepted" } ?: 0
             b.homeDayJobLive.visibility = if (count > 0) View.VISIBLE else View.GONE
-            b.homeDayJobLive.text = "● आपके 10 km में $count काम " + if (count == 1) "खुला है" else "खुले हैं"
+            b.homeDayJobLive.text = Lang.t("● आपके 10 km में $count काम ", "● $count jobs within 10 km ") + if (count == 1) Lang.t("खुला है", "open") else Lang.t("खुले हैं", "open")
         }
     }
 
@@ -237,14 +239,14 @@ class HomeFragment : Fragment() {
         homePageViewModel.profileUpdateLiveData.observe(viewLifecycleOwner) { result ->
             val name = (result as? ApiResult.Success)?.data?.dataObj?.userDetails?.name
                 ?.trim()?.takeIf { it.isNotEmpty() && !it.startsWith("User_") }
-            binding.homeHeroGreeting.text = if (name != null) "नमस्ते, ${name.substringBefore(' ')} 👋" else "नमस्ते 👋"
+            binding.homeHeroGreeting.text = if (name != null) Lang.t("नमस्ते, ${name.substringBefore(' ')} 👋", "Hello, ${name.substringBefore(' ')} 👋") else Lang.t("नमस्ते 👋", "Hello 👋")
         }
         homePageViewModel.getProfileData()
     }
 
     fun setHeroLocation(text: String?) {
         if (_binding == null) return
-        binding.homeHeroLocation.text = text?.takeIf { it.isNotBlank() && it != "All Chhattisgarh" } ?: "पूरा छत्तीसगढ़"
+        binding.homeHeroLocation.text = text?.takeIf { it.isNotBlank() && it != "All Chhattisgarh" } ?: Lang.t("पूरा छत्तीसगढ़", "All Chhattisgarh")
     }
 
     private fun openTopVideosList() {
@@ -486,7 +488,7 @@ class HomeFragment : Fragment() {
             ProfileLocationStore.latitude(sharedPrefs),
             ProfileLocationStore.longitude(sharedPrefs),
         )
-        sheet.findViewById<android.widget.TextView>(R.id.nearbyJobsTitle).text = "पास के ${jobs.size} नए काम"
+        sheet.findViewById<android.widget.TextView>(R.id.nearbyJobsTitle).text = Lang.t("पास के ${jobs.size} नए काम", "${jobs.size} new jobs near you")
         withDistance.take(6).forEach { job ->
             val card = layoutInflater.inflate(R.layout.item_nearby_job_card, cards, false)
             card.findViewById<android.widget.TextView>(R.id.nearbyJobTitle).text =
@@ -639,7 +641,7 @@ class HomeFragment : Fragment() {
                     binding.topVideosLabel.visibility = View.VISIBLE
                     binding.topVideosRecyclerView.visibility = View.VISIBLE
                     binding.categorySectionsContainer.visibility = View.GONE
-                    Toast.makeText(requireContext(), "होम लोड नहीं हुआ, फिर कोशिश करें", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), Lang.t("होम लोड नहीं हुआ, फिर कोशिश करें", "Could not load home, try again"), Toast.LENGTH_SHORT).show()
                 }
             }
         }

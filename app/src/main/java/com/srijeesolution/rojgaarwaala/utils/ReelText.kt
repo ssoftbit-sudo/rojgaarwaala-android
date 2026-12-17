@@ -9,10 +9,10 @@ import java.util.TimeZone
 object ReelText {
 
     fun badge(item: ReelItem): String = when {
-        item.isStory -> "📢 स्टोरी"
-        item.isNew -> "🆕 नया"
+        item.isStory -> Lang.t("📢 स्टोरी", "📢 Story")
+        item.isNew -> Lang.t("🆕 नया", "🆕 New")
         !item.categoryName.isNullOrBlank() -> "📂 ${item.categoryName}"
-        else -> "📂 नौकरी"
+        else -> Lang.t("📂 नौकरी", "📂 Job")
     }
 
     fun badgeColor(item: ReelItem): Int = when {
@@ -26,17 +26,17 @@ object ReelText {
         val time = parse(at) ?: return ""
         val minutes = ((now - time) / 60_000).coerceAtLeast(0)
         return when {
-            minutes < 1 -> "अभी"
-            minutes < 60 -> "$minutes मिनट पहले"
-            minutes < 24 * 60 -> "${minutes / 60} घंटे पहले"
-            else -> "${minutes / (24 * 60)} दिन पहले"
+            minutes < 1 -> Lang.t("अभी", "just now")
+            minutes < 60 -> Lang.t("$minutes मिनट पहले", "$minutes min ago")
+            minutes < 24 * 60 -> Lang.t("${minutes / 60} घंटे पहले", "${minutes / 60} h ago")
+            else -> Lang.t("${minutes / (24 * 60)} दिन पहले", "${minutes / (24 * 60)} days ago")
         }
     }
 
     fun shareText(item: ReelItem): String {
         val link = "https://play.google.com/store/apps/details?id=com.srijeesolution.rojgaarwaala"
-        val title = item.title?.takeIf { it.isNotBlank() } ?: "रोज़गारवाला"
-        return "$title\nरोज़गारवाला ऐप पर देखें: $link"
+        val title = item.title?.takeIf { it.isNotBlank() } ?: Lang.t("रोज़गारवाला", "Rojgaarwaala")
+        return Lang.t("$title\nरोज़गारवाला ऐप पर देखें: $link", "$title\nSee it on the Rojgaarwaala app: $link")
     }
 
     fun parse(at: String?): Long? {

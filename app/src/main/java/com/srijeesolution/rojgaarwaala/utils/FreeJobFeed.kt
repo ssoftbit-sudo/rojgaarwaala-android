@@ -216,7 +216,7 @@ object FreeJobFeed {
     /** "4 km" or "600 मी" for the place pill; empty without a distance. */
     fun shortDistance(km: Double?): String {
         if (km == null || km < 0) return ""
-        return if (km < 1.0) "${(km * 1000).toInt()} मी" else "${kotlin.math.round(km).toInt()} km"
+        return if (km < 1.0) Lang.t("${(km * 1000).toInt()} मी", "${(km * 1000).toInt()} m") else "${kotlin.math.round(km).toInt()} km"
     }
 
     /** "भाठागांव · 4 km": place and distance in one pill. */

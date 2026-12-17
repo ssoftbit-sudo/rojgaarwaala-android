@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Color
@@ -90,7 +92,7 @@ class NotificationsFragment : Fragment() {
     private fun render() {
         val all = InAppNotificationStore.list(sharedPrefs).sortedByDescending { it.receivedAt }
         val unread = all.count { !it.read }
-        subtitle?.text = if (unread > 0) "$unread नई सूचनाएँ" else "सब पढ़ ली गईं"
+        subtitle?.text = if (unread > 0) Lang.t("$unread नई सूचनाएँ", "$unread new") else Lang.t("सब पढ़ ली गईं", "All read")
         renderChips()
         val shown = all.filter { NotificationGroups.matches(it.type, chip) }
         val rows = mutableListOf<Any>()
@@ -123,14 +125,14 @@ class NotificationsFragment : Fragment() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             addView(TextView(ctx).apply {
-                text = "सूचनाएँ"
+                text = Lang.t("सूचनाएँ", "Notifications")
                 textSize = 22f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(Color.WHITE)
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             })
             addView(TextView(ctx).apply {
-                text = "✓ सब पढ़ लिया"
+                text = Lang.t("✓ सब पढ़ लिया", "✓ Mark all read")
                 textSize = 13f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(color(R.color.royal_gold))
@@ -188,14 +190,14 @@ class NotificationsFragment : Fragment() {
                 layoutParams = LinearLayout.LayoutParams(dp(84), dp(84))
             })
             addView(TextView(ctx).apply {
-                text = "अभी कोई सूचना नहीं"
+                text = Lang.t("अभी कोई सूचना नहीं", "No notifications yet")
                 textSize = 18f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(color(R.color.text_primary))
                 setPadding(0, dp(16), 0, dp(6))
             })
             addView(TextView(ctx).apply {
-                text = "नया काम, हाज़िरी या पेमेंट की ख़बर यहाँ आएगी"
+                text = Lang.t("नया काम, हाज़िरी या पेमेंट की ख़बर यहाँ आएगी", "New work, attendance and payment alerts will show here")
                 textSize = 13f
                 gravity = Gravity.CENTER
                 setTextColor(color(R.color.text_secondary))
@@ -223,10 +225,10 @@ class NotificationsFragment : Fragment() {
 
     /** Icon, its tint box and the button word for each kind. */
     private fun style(kind: Kind): Triple<Int, Int, String> = when (kind) {
-        Kind.WORK -> Triple(R.drawable.ic_royal_bricks_dark, 0xFFFFF0C8.toInt(), "काम देखें")
-        Kind.ATTENDANCE -> Triple(R.drawable.ic_royal_check, 0xFFE4F1EA.toInt(), "देखें")
-        Kind.PAYMENT -> Triple(R.drawable.ic_royal_rupee_blue, 0xFFE3EEFD.toInt(), "देखें")
-        else -> Triple(R.drawable.ic_royal_play_purple, 0xFFF3E5F5.toInt(), "देखें")
+        Kind.WORK -> Triple(R.drawable.ic_royal_bricks_dark, 0xFFFFF0C8.toInt(), Lang.t("काम देखें", "View job"))
+        Kind.ATTENDANCE -> Triple(R.drawable.ic_royal_check, 0xFFE4F1EA.toInt(), Lang.t("देखें", "View"))
+        Kind.PAYMENT -> Triple(R.drawable.ic_royal_rupee_blue, 0xFFE3EEFD.toInt(), Lang.t("देखें", "View"))
+        else -> Triple(R.drawable.ic_royal_play_purple, 0xFFF3E5F5.toInt(), Lang.t("देखें", "View"))
     }
 
     private inner class Adapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -312,7 +314,7 @@ class NotificationsFragment : Fragment() {
             if (dX < 0) {
                 val r = RectF(v.right + dX, v.top.toFloat(), v.right.toFloat(), (v.bottom - dp(10)).toFloat())
                 c.drawRoundRect(r, dp(20).toFloat(), dp(20).toFloat(), red)
-                c.drawText("✕ हटाएँ", v.right - dp(48).toFloat(), v.top + (v.height - dp(10)) / 2f + dp(5), label)
+                c.drawText(Lang.t("✕ हटाएँ", "✕ Remove"), v.right - dp(48).toFloat(), v.top + (v.height - dp(10)) / 2f + dp(5), label)
             }
             super.onChildDraw(c, rv, vh, dX, dY, state, active)
         }

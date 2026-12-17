@@ -24,13 +24,13 @@ object CategoryPicker {
             setPadding((16 * dp).toInt(), (18 * dp).toInt(), (16 * dp).toInt(), (20 * dp).toInt())
         }
         root.addView(TextView(context).apply {
-            text = "सब कैटेगरी"
+            text = Lang.t("सब कैटेगरी", "All categories")
             textSize = 20f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setTextColor(context.getColor(R.color.text_primary))
         })
         root.addView(TextView(context).apply {
-            text = "कैटेगरी चुनें, उसकी रील्स खुलेंगी"
+            text = Lang.t("कैटेगरी चुनें, उसकी रील्स खुलेंगी", "Pick a category to open its reels")
             textSize = 13f
             setTextColor(context.getColor(R.color.text_secondary))
             setPadding(0, (2 * dp).toInt(), 0, (12 * dp).toInt())

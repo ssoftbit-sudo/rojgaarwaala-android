@@ -186,7 +186,7 @@
     <string name="nav_free_job">Free Job</string>
     <string name="nav_home">Home</string>
     <string name="nav_notifications">Alerts</string>
-    <string name="nav_settings">Settings</string>
+    <string name="nav_settings">More</string>
     <string-array name="help_desk_problems">
         <item>Fake job / scam</item>
         <item>Payment issue</item>

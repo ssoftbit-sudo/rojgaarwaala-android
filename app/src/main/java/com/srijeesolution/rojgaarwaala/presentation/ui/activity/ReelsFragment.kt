@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -145,7 +147,7 @@ class ReelsFragment : Fragment() {
             loading.visibility = if (s.loading && s.items.isEmpty()) View.VISIBLE else View.GONE
             empty.visibility = if (!s.loading && s.items.isEmpty()) View.VISIBLE else View.GONE
             view.findViewById<TextView>(R.id.reelsEmptyText).text =
-                if (s.error) "इंटरनेट नहीं है या रील्स नहीं आईं" else "इस कैटेगरी में अभी कोई रील नहीं"
+                if (s.error) Lang.t("इंटरनेट नहीं है या रील्स नहीं आईं", "No internet or reels did not load") else Lang.t("इस कैटेगरी में अभी कोई रील नहीं", "No reels in this category yet")
             val jump = pendingStartId?.let { id -> s.items.indexOfFirst { !it.isStory && it.id == id } }?.takeIf { it >= 0 }
             if (jump != null) {
                 pendingStartId = null
@@ -182,7 +184,7 @@ class ReelsFragment : Fragment() {
         container.removeAllViews()
         // First chip opens the full category list.
         container.addView(TextView(requireContext()).apply {
-            text = "☰ सब कैटेगरी"
+            text = Lang.t("☰ सब कैटेगरी", "☰ All categories")
             textSize = 13f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setBackgroundResource(R.drawable.bg_reel_chip)
@@ -197,7 +199,7 @@ class ReelsFragment : Fragment() {
                 }
             }
         })
-        val all = listOf<Pair<Int?, String>>(null to "सब") + categories.map { it.id to it.title.orEmpty() }
+        val all = listOf<Pair<Int?, String>>(null to Lang.t("सब", "All")) + categories.map { it.id to it.title.orEmpty() }
         all.forEach { (id, title) ->
             container.addView(TextView(requireContext()).apply {
                 text = title
@@ -342,7 +344,7 @@ class ReelsFragment : Fragment() {
                     type = "text/plain"
                     putExtra(Intent.EXTRA_TEXT, text)
                 },
-                "शेयर करें",
+                Lang.t("शेयर करें", "Share"),
             ),
         )
     }
@@ -415,8 +417,8 @@ private class ReelsAdapter(
         holder.dislikeIcon.setImageResource(if (r.disliked) R.drawable.ic_thumb_down_filled else R.drawable.ic_thumb_down_outline)
         holder.likeIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (r.liked) 0xFFF6D27A.toInt() else 0xFFFFFFFF.toInt())
         holder.dislikeIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (r.disliked) 0xFFF6D27A.toInt() else 0xFFFFFFFF.toInt())
-        holder.likeCount.text = if (r.likes > 0) r.likes.toString() else "पसंद"
-        holder.dislikeCount.text = if (r.dislikes > 0) r.dislikes.toString() else "नापसंद"
+        holder.likeCount.text = if (r.likes > 0) r.likes.toString() else Lang.t("पसंद", "Like")
+        holder.dislikeCount.text = if (r.dislikes > 0) r.dislikes.toString() else Lang.t("नापसंद", "Dislike")
     }
 
     var items: List<ReelItem> = emptyList()
@@ -455,11 +457,11 @@ private class ReelsAdapter(
             holder.call.visibility = View.GONE
             val hasLink = item.linkUrl?.startsWith("http") == true
             holder.actions.visibility = if (hasLink) View.VISIBLE else View.GONE
-            holder.apply.text = "और जानें  →"
+            holder.apply.text = Lang.t("और जानें  →", "Read more  →")
             holder.apply.setOnClickListener { onStoryLink(item) }
         } else {
             holder.actions.visibility = View.VISIBLE
-            holder.apply.text = "आवेदन करें  →"
+            holder.apply.text = Lang.t("आवेदन करें  →", "Apply  →")
             holder.apply.setOnClickListener { onApply(item) }
             val hasPhone = !item.phoneNumber.isNullOrBlank()
             holder.call.visibility = if (hasPhone) View.VISIBLE else View.GONE

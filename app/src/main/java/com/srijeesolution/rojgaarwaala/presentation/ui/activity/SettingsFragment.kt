@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.app.Dialog
 import android.content.Intent
 import android.graphics.Color
@@ -68,21 +70,22 @@ class SettingsFragment : Fragment() {
         }
         column.addView(body)
 
-        body.addView(group("मेरी जानकारी", listOf(
-            Row(R.drawable.ic_royal_user, "मेरी प्रोफ़ाइल", "नाम, मोबाइल, नौकरी की पसंद") { main?.selectTabFromFragment(MainTabs.PROFILE) },
-            Row(R.drawable.ic_royal_doc, "रिज़्यूमे", "बनाएँ या बदलें", badge = true) { open(ResumeBuilderActivity::class.java) },
+        body.addView(group(Lang.t("मेरी जानकारी", "My details"), listOf(
+            Row(R.drawable.ic_royal_user, Lang.t("मेरी प्रोफ़ाइल", "My profile"), Lang.t("नाम, मोबाइल, नौकरी की पसंद", "Name, mobile, job preferences")) { main?.selectTabFromFragment(MainTabs.PROFILE) },
+            Row(R.drawable.ic_royal_doc, Lang.t("रिज़्यूमे", "Resume"), Lang.t("बनाएँ या बदलें", "Make or edit"), badge = true) { open(ResumeBuilderActivity::class.java) },
         )))
-        body.addView(group("मेरे काम", listOf(
-            Row(R.drawable.ic_royal_plus, "काम डालें (नौकरी पोस्ट करें)", "कंपनी / दुकान के लिए") { main?.openAddJob() },
-            Row(R.drawable.ic_royal_list, "नौकरी का हाल", "मेरे आवेदन") { main?.openJobStatusScreen() },
-            Row(R.drawable.ic_royal_rupee, "पैसे दिए आवेदन", null) { main?.openPaidApplicationsScreen() },
-            Row(R.drawable.ic_royal_bell, "जॉब अलर्ट", "नया काम आते ही ख़बर") { open(JobAlertsActivity::class.java) },
+        body.addView(group(Lang.t("मेरे काम", "My work"), listOf(
+            Row(R.drawable.ic_royal_plus, Lang.t("काम डालें (नौकरी पोस्ट करें)", "Post a job"), Lang.t("कंपनी / दुकान के लिए", "For company / shop")) { main?.openAddJob() },
+            Row(R.drawable.ic_royal_list, Lang.t("नौकरी का हाल", "Job status"), Lang.t("मेरे आवेदन", "My applications")) { main?.openJobStatusScreen() },
+            Row(R.drawable.ic_royal_rupee, Lang.t("पैसे दिए आवेदन", "Paid applications"), null) { main?.openPaidApplicationsScreen() },
+            Row(R.drawable.ic_royal_bell, Lang.t("जॉब अलर्ट", "Job alerts"), Lang.t("नया काम आते ही ख़बर", "Alert as soon as new work comes")) { open(JobAlertsActivity::class.java) },
         )))
         val location = sharedPrefs.getPrefs(SharedPrefsConstant.HOME_SELECTED_LOCATION, "").orEmpty()
         val allState = HomeLocationDefaults.skipsDistrictFilter(location)
-        body.addView(group("ऐप", listOf(
-            Row(R.drawable.ic_royal_pin, "मेरी जगह बदलें", "अभी: " + location.ifBlank { "पूरा छत्तीसगढ़" }) { main?.openLocationPicker() },
-            Row(R.drawable.ic_royal_globe, "पूरे छत्तीसगढ़ के काम देखें", "जगह हटाकर सब काम", switchOn = allState) { on ->
+        body.addView(group(Lang.t("ऐप", "App"), listOf(
+            Row(R.drawable.ic_royal_globe, "भाषा / Language", if (com.srijeesolution.rojgaarwaala.utils.Lang.isEnglish) "English" else "हिंदी") { chooseLanguage() },
+            Row(R.drawable.ic_royal_pin, Lang.t("मेरी जगह बदलें", "Change my place"), Lang.t("अभी: ", "Now: ") + location.ifBlank { Lang.t("पूरा छत्तीसगढ़", "All Chhattisgarh") }) { main?.openLocationPicker() },
+            Row(R.drawable.ic_royal_globe, Lang.t("पूरे छत्तीसगढ़ के काम देखें", "See jobs across Chhattisgarh"), Lang.t("जगह हटाकर सब काम", "All jobs, no place filter"), switchOn = allState) { on ->
                 if (on) {
                     main?.clearSelectedLocation()
                     main?.selectTabFromFragment(MainTabs.SETTINGS)
@@ -91,14 +94,14 @@ class SettingsFragment : Fragment() {
                 }
             },
         )))
-        body.addView(group("मदद", listOf(
-            Row(R.drawable.ic_royal_help, "मदद डेस्क / शिकायत", "हम 24 घंटे में जवाब देंगे") { open(HelpDeskActivity::class.java) },
-            Row(R.drawable.ic_royal_share, "ऐप शेयर करें", "दोस्तों को बताएँ") { shareApp() },
-            Row(R.drawable.ic_royal_star, "ऐप को रेटिंग दें", null) { rateApp() },
+        body.addView(group(Lang.t("मदद", "Help"), listOf(
+            Row(R.drawable.ic_royal_help, Lang.t("मदद डेस्क / शिकायत", "Help desk / complaint"), Lang.t("हम 24 घंटे में जवाब देंगे", "We reply within 24 hours")) { open(HelpDeskActivity::class.java) },
+            Row(R.drawable.ic_royal_share, Lang.t("ऐप शेयर करें", "Share app"), Lang.t("दोस्तों को बताएँ", "Tell your friends")) { shareApp() },
+            Row(R.drawable.ic_royal_star, Lang.t("ऐप को रेटिंग दें", "Rate the app"), null) { rateApp() },
         )))
-        body.addView(group(null, listOf(Row(R.drawable.ic_royal_logout, "लॉग आउट", null, danger = true) { confirmLogout() })))
+        body.addView(group(null, listOf(Row(R.drawable.ic_royal_logout, Lang.t("लॉग आउट", "Log out"), null, danger = true) { confirmLogout() })))
         body.addView(TextView(ctx).apply {
-            text = "रोज़गारवाला · वर्ज़न ${BuildConfig.VERSION_NAME}"
+            text = Lang.t("रोज़गारवाला · वर्ज़न ${BuildConfig.VERSION_NAME}", "Rojgaarwaala · version ${BuildConfig.VERSION_NAME}")
             gravity = Gravity.CENTER
             textSize = 12f
             setTextColor(color(R.color.text_secondary))
@@ -121,15 +124,27 @@ class SettingsFragment : Fragment() {
         homePageViewModel.getProfileData()
     }
 
+    private fun chooseLanguage() {
+        val langs = arrayOf(com.srijeesolution.rojgaarwaala.utils.Lang.HINDI, com.srijeesolution.rojgaarwaala.utils.Lang.ENGLISH)
+        val current = langs.indexOf(com.srijeesolution.rojgaarwaala.utils.Lang.current()).coerceAtLeast(0)
+        androidx.appcompat.app.AlertDialog.Builder(requireContext(), R.style.Theme_Rojgaarwaala_AlertDialog)
+            .setTitle("भाषा चुनें / Choose language")
+            .setSingleChoiceItems(arrayOf("हिंदी", "English"), current) { dialog, which ->
+                dialog.dismiss()
+                if (which != current) com.srijeesolution.rojgaarwaala.utils.Lang.set(langs[which])
+            }
+            .show()
+    }
+
     private fun bindUser(user: UserData) {
         val name = user.name?.trim()?.takeIf { it.isNotEmpty() }
-        nameView?.text = name ?: "मेरी प्रोफ़ाइल"
+        nameView?.text = name ?: Lang.t("मेरी प्रोफ़ाइल", "My profile")
         avatarView?.text = name?.takeIf { !it.startsWith("User_") }?.first()?.uppercase() ?: "👤"
         val place = listOfNotNull(user.colony, user.district ?: user.city).filter { it.isNotBlank() }.joinToString(", ")
         subView?.text = listOfNotNull(user.mobile?.takeIf { it.isNotBlank() }, place.ifBlank { null }).joinToString(" · ")
         val percent = profilePercent(user)
         progressView?.progress = percent
-        progressText?.text = "प्रोफ़ाइल $percent% पूरी"
+        progressText?.text = Lang.t("प्रोफ़ाइल $percent% पूरी", "Profile $percent% complete")
         resumeBadge?.visibility = if (user.resumeUrl.isNullOrBlank()) View.GONE else View.VISIBLE
     }
 
@@ -158,7 +173,7 @@ class SettingsFragment : Fragment() {
             insets
         }
         hero.addView(TextView(ctx).apply {
-            text = "सेटिंग्स"
+            text = Lang.t("सेटिंग्स", "More")
             textSize = 22f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
@@ -187,7 +202,7 @@ class SettingsFragment : Fragment() {
                 setPadding(dp(14), 0, dp(8), 0)
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                 nameView = TextView(ctx).apply {
-                    text = "मेरी प्रोफ़ाइल"
+                    text = Lang.t("मेरी प्रोफ़ाइल", "My profile")
                     textSize = 19f
                     setTypeface(typeface, Typeface.BOLD)
                     setTextColor(Color.WHITE)
@@ -213,7 +228,7 @@ class SettingsFragment : Fragment() {
                 addView(progressText)
             })
             addView(TextView(ctx).apply {
-                text = "✎ बदलें"
+                text = Lang.t("✎ बदलें", "✎ Edit")
                 textSize = 13f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(Color.WHITE)
@@ -311,7 +326,7 @@ class SettingsFragment : Fragment() {
             })
             if (row.badge) {
                 resumeBadge = TextView(ctx).apply {
-                    text = "✓ है"
+                    text = Lang.t("✓ है", "✓ Added")
                     textSize = 11f
                     setTypeface(typeface, Typeface.BOLD)
                     setTextColor(color(R.color.royal_green))
@@ -349,23 +364,23 @@ class SettingsFragment : Fragment() {
                 layoutParams = LinearLayout.LayoutParams(dp(58), dp(58))
             })
             addView(TextView(ctx).apply {
-                text = "लॉग आउट करें?"
+                text = Lang.t("लॉग आउट करें?", "Log out?")
                 textSize = 18f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(color(R.color.text_primary))
                 setPadding(0, dp(14), 0, dp(4))
             })
             addView(TextView(ctx).apply {
-                text = "दोबारा आने के लिए OTP लगेगा"
+                text = Lang.t("दोबारा आने के लिए OTP लगेगा", "You will need an OTP to come back")
                 textSize = 13f
                 setTextColor(color(R.color.text_secondary))
             })
             addView(LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 setPadding(0, dp(18), 0, 0)
-                addView(dialogButton("रहने दें", filled = false) { dialog.dismiss() })
+                addView(dialogButton(Lang.t("रहने दें", "Cancel"), filled = false) { dialog.dismiss() })
                 addView(Space(ctx, dp(10)))
-                addView(dialogButton("लॉग आउट", filled = true) { dialog.dismiss(); logout() })
+                addView(dialogButton(Lang.t("लॉग आउट", "Log out"), filled = true) { dialog.dismiss(); logout() })
             })
         }
         dialog.setContentView(FrameLayout(ctx).apply {
@@ -409,9 +424,9 @@ class SettingsFragment : Fragment() {
             Intent.createChooser(
                 Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, "रोज़गारवाला पर पास का काम देखें: $link")
+                    putExtra(Intent.EXTRA_TEXT, Lang.t("रोज़गारवाला पर पास का काम देखें: $link", "Find work near you on Rojgaarwaala: $link"))
                 },
-                "ऐप शेयर करें",
+                Lang.t("ऐप शेयर करें", "Share app"),
             ),
         )
     }
