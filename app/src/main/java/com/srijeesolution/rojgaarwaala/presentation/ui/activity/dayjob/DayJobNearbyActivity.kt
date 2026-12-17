@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
@@ -86,7 +88,7 @@ class DayJobNearbyActivity : AppCompatActivity() {
                 setOnClickListener { finish() }
             })
             addView(TextView(context).apply {
-                text = "आपके पास के काम"
+                text = Lang.t("आपके पास के काम", "Jobs near you")
                 textSize = 21f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(ContextCompat.getColor(context, R.color.text_primary))
@@ -94,7 +96,7 @@ class DayJobNearbyActivity : AppCompatActivity() {
             })
         })
         inner.addView(TextView(this).apply {
-            text = "🃏  कार्ड में देखें"
+            text = Lang.t("🃏  कार्ड में देखें", "🃏  View as cards")
             gravity = Gravity.CENTER
             textSize = 18f
             setTypeface(typeface, Typeface.BOLD)
@@ -132,7 +134,7 @@ class DayJobNearbyActivity : AppCompatActivity() {
                 is DayJobOutcome.Ok -> {
                     jobs = result.data.jobs
                     adapter.submit(jobs)
-                    empty.text = "अभी आपके पास कोई काम नहीं है।"
+                    empty.text = Lang.t("अभी आपके पास कोई काम नहीं है।", "No jobs near you right now.")
                     empty.visibility = if (jobs.isEmpty()) View.VISIBLE else View.GONE
                     // The page opens on the cards once; after that the list stays.
                     if (!cardsShown) {
@@ -156,7 +158,7 @@ class DayJobNearbyActivity : AppCompatActivity() {
             onTeamYes = { job -> job.myBooking?.let { b -> answer { repository.book(b.id) } } },
             onTeamNo = { job -> job.myBooking?.let { b -> answer { repository.cancelBooking(b.id) } } },
             onOpen = { openJob(it) },
-        ), title = "📋 पास के काम", remember = false)
+        ), title = Lang.t("📋 पास के काम", "📋 Nearby jobs"), remember = false)
     }
 
     private fun answer(block: suspend () -> DayJobOutcome<*>) {

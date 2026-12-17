@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.content.Intent
 import android.os.Bundle
 import android.widget.ArrayAdapter
@@ -59,7 +61,7 @@ class DayJobCompanyActivity : AppCompatActivity() {
     private fun fill(meta: DayJobMeta) {
         this.meta = meta
         binding.companyTerms.text = meta.terms.joinToString("\n") { "• $it" }
-        val districts = listOf("ज़िला चुनें") + meta.districts
+        val districts = listOf(Lang.t("ज़िला चुनें", "Choose district")) + meta.districts
         binding.companyDistrict.adapter = ArrayAdapter(this, R.layout.item_day_job_spinner, districts)
         val company = meta.company ?: return
         binding.companyName.setText(company.name)
@@ -73,16 +75,16 @@ class DayJobCompanyActivity : AppCompatActivity() {
         lng = company.longitude
         binding.companyDistrict.setSelection(districts.indexOf(company.district).coerceAtLeast(0))
         binding.companyAccept.isChecked = true
-        binding.companySave.text = "सेव करें"
+        binding.companySave.text = Lang.t("सेव करें", "Save")
     }
 
     private fun save() {
         val name = binding.companyName.text.toString().trim()
         val phone = binding.companyPhone.text.toString().filter { it.isDigit() }
         when {
-            name.isEmpty() -> return DayJobUi.toast(this, "कंपनी का नाम लिखें")
-            phone.length != 10 -> return DayJobUi.toast(this, "10 अंकों का मोबाइल नंबर लिखें")
-            !binding.companyAccept.isChecked -> return DayJobUi.toast(this, "आगे बढ़ने के लिए नियम मानें")
+            name.isEmpty() -> return DayJobUi.toast(this, Lang.t("कंपनी का नाम लिखें", "Write the company name"))
+            phone.length != 10 -> return DayJobUi.toast(this, Lang.t("10 अंकों का मोबाइल नंबर लिखें", "Enter a 10-digit mobile number"))
+            !binding.companyAccept.isChecked -> return DayJobUi.toast(this, Lang.t("आगे बढ़ने के लिए नियम मानें", "Accept the rules to continue"))
         }
         val district = binding.companyDistrict.selectedItemPosition.takeIf { it > 0 }
             ?.let { meta?.districts?.getOrNull(it - 1) }

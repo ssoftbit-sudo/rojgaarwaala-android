@@ -36,18 +36,18 @@ object JobMapPins {
     fun distanceLabel(km: Double?): String {
         if (km == null) return ""
         return if (km < 1.0) {
-            "आपसे ${(km * 1000).roundToInt()} मी दूर"
+            Lang.t("आपसे ${(km * 1000).roundToInt()} मी दूर", "${(km * 1000).roundToInt()} m from you")
         } else {
-            "आपसे $km किमी दूर"
+            Lang.t("आपसे $km किमी दूर", "$km km from you")
         }
     }
 
     fun distanceChipLabel(km: Double?): String {
         if (km == null) return ""
         return if (km < 1.0) {
-            "आपसे ${(km * 1000).roundToInt()} मी की दूरी"
+            Lang.t("आपसे ${(km * 1000).roundToInt()} मी की दूरी", "${(km * 1000).roundToInt()} m from you")
         } else {
-            "आपसे $km किमी की दूरी"
+            Lang.t("आपसे $km किमी की दूरी", "$km km from you")
         }
     }
 }

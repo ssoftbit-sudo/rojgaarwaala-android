@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.content.Intent
 import android.os.Bundle
 import android.text.TextUtils
@@ -66,7 +68,7 @@ class RegisterActivity : AppCompatActivity() {
                                 apiResponse.data?.dataObj?.token ?: ""
                             )
                         )
-                        Toast.makeText(this,"लॉगिन हो गया!", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this,Lang.t("लॉगिन हो गया!", "Logged in!"), Toast.LENGTH_SHORT).show()
                         sharedPrefs.setPrefsData(Pair(SharedPrefsConstant.USER_LOGGED_IN_STATUS, true))
                         ProfileGate.remember(sharedPrefs, false)
                         sharedPrefs.removeSharedPrefs(SharedPrefsConstant.USER_SKIP_STATUS)

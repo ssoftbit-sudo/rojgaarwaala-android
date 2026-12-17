@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
@@ -166,7 +168,7 @@ class ImagesListActivity : AppCompatActivity() {
             startActivity(intent)
         } else {
             // Show toast if no image available
-            android.widget.Toast.makeText(this, "फ़ोटो नहीं है", android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(this, Lang.t("फ़ोटो नहीं है", "No image available"), android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 

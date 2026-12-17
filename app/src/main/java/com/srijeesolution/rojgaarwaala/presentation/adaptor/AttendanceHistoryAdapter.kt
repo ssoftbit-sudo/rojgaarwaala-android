@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.adaptor
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -31,10 +33,10 @@ class AttendanceHistoryAdapter(
             binding.attendanceEarnedText.text = WageFormatter.format(item.earnedWage)
 
             val timing = buildString {
-                item.punchInAt?.takeIf { it.isNotBlank() }?.let { append("पंच इन $it") }
+                item.punchInAt?.takeIf { it.isNotBlank() }?.let { append(Lang.t("पंच इन $it", "Punch in $it")) }
                 item.punchOutAt?.takeIf { it.isNotBlank() }?.let {
                     if (isNotEmpty()) append("  •  ")
-                    append("पंच आउट $it")
+                    append(Lang.t("पंच आउट $it", "Punch out $it"))
                 }
             }
             binding.attendanceTimingText.text = timing

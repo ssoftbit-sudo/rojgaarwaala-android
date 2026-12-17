@@ -33,14 +33,14 @@ object PunchElapsedFormatter {
         val minutes = (totalSeconds % 3600L) / 60L
         val seconds = totalSeconds % 60L
         val duration = buildString {
-            if (hours > 0) append("$hours घंटे ")
-            if (minutes > 0 || hours > 0) append("$minutes मिनट ")
-            append("$seconds सेकंड")
+            if (hours > 0) append(Lang.t("$hours घंटे ", "$hours h "))
+            if (minutes > 0 || hours > 0) append(Lang.t("$minutes मिनट ", "$minutes min "))
+            append(Lang.t("$seconds सेकंड", "$seconds s"))
         }.trim()
         return if (running) {
-            "पंच इन लगे हुए $duration"
+            Lang.t("पंच इन लगे हुए $duration", "Punched in for $duration")
         } else {
-            "कुल समय $duration"
+            Lang.t("कुल समय $duration", "Total time $duration")
         }
     }
 

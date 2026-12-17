@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.app.DatePickerDialog
 import android.content.Context
 import android.content.Intent
@@ -104,7 +106,7 @@ class ResumeBuilderActivity : AppCompatActivity() {
         }.getOrDefault(false)
         Toast.makeText(
             this,
-            if (saved) "रिज़्यूमे डाउनलोड हो गया" else "डाउनलोड नहीं हो पाया, दोबारा कोशिश करें",
+            if (saved) Lang.t("रिज़्यूमे डाउनलोड हो गया", "Resume downloaded") else Lang.t("डाउनलोड नहीं हो पाया, दोबारा कोशिश करें", "Download failed, try again"),
             Toast.LENGTH_SHORT,
         ).show()
         finishWith(source)
@@ -146,9 +148,9 @@ class ResumeBuilderActivity : AppCompatActivity() {
             val missing = ResumeRules.missing(step, data)
             if (missing.isNotEmpty()) {
                 AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-                    .setTitle("पहले यह भरें")
+                    .setTitle(Lang.t("पहले यह भरें", "Fill this first"))
                     .setMessage(missing.joinToString("\n") { "• $it" })
-                    .setPositiveButton("ठीक है", null)
+                    .setPositiveButton(Lang.t("ठीक है", "OK"), null)
                     .show()
                 return
             }
@@ -169,10 +171,10 @@ class ResumeBuilderActivity : AppCompatActivity() {
         step = n
         listOf(binding.resumeStep1, binding.resumeStep2, binding.resumeStep3, binding.resumeStep4)
             .forEachIndexed { index, view -> view.visibility = if (index == n - 1) View.VISIBLE else View.GONE }
-        binding.resumeStepLabel.text = "कदम $n / $STEPS"
+        binding.resumeStepLabel.text = Lang.t("कदम $n / $STEPS", "Step $n / $STEPS")
         binding.resumeProgress.progress = n
-        binding.resumePrevious.text = if (n == 1) "रद्द करें" else "पीछे"
-        binding.resumeNext.text = if (n == STEPS) "रिज़्यूमे सेव करें" else "आगे"
+        binding.resumePrevious.text = if (n == 1) Lang.t("रद्द करें", "Cancel") else Lang.t("पीछे", "Back")
+        binding.resumeNext.text = if (n == STEPS) Lang.t("रिज़्यूमे सेव करें", "Save resume") else Lang.t("आगे", "Next")
         if (n == STEPS) renderPreview()
     }
 
@@ -204,7 +206,7 @@ class ResumeBuilderActivity : AppCompatActivity() {
 
     private fun showDob() {
         binding.resumeDob.text = if (data.dob.isBlank()) "" else {
-            val age = ResumeRules.ageOn(data.dob)?.let { "  (उम्र $it)" }.orEmpty()
+            val age = ResumeRules.ageOn(data.dob)?.let { Lang.t("  (उम्र $it)", "  (age $it)") }.orEmpty()
             ResumeCopy.date(data.dob, ResumeLanguage.HINDI) + age
         }
     }
@@ -236,7 +238,7 @@ class ResumeBuilderActivity : AppCompatActivity() {
                 }.getOrNull()
             }
             if (saved == null) {
-                Toast.makeText(this@ResumeBuilderActivity, "यह फोटो नहीं खुल पाई, कोई और चुनें", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@ResumeBuilderActivity, Lang.t("यह फोटो नहीं खुल पाई, कोई और चुनें", "This photo did not open, choose another"), Toast.LENGTH_SHORT).show()
                 return@launch
             }
             data = data.copy(photoPath = saved)
@@ -250,7 +252,7 @@ class ResumeBuilderActivity : AppCompatActivity() {
         val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
         selfieUri = uri
         runCatching { selfieTaker.launch(uri) }.onFailure {
-            Toast.makeText(this, "कैमरा नहीं खुल पाया, गैलरी से फोटो चुनें", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("कैमरा नहीं खुल पाया, गैलरी से फोटो चुनें", "Camera did not open, choose from gallery"), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -286,12 +288,12 @@ class ResumeBuilderActivity : AppCompatActivity() {
         val photo = loadPhoto()
         if (photo != null) {
             binding.resumePhoto.setImageBitmap(photo)
-            binding.resumePhotoButton.text = "गैलरी से बदलें"
-            binding.resumeSelfieButton.text = "नई सेल्फी लें"
+            binding.resumePhotoButton.text = Lang.t("गैलरी से बदलें", "Change from gallery")
+            binding.resumeSelfieButton.text = Lang.t("नई सेल्फी लें", "Take new selfie")
         } else {
             binding.resumePhoto.setImageResource(R.drawable.ic_nav_profile)
-            binding.resumePhotoButton.text = "गैलरी से फोटो"
-            binding.resumeSelfieButton.text = "सेल्फी लें"
+            binding.resumePhotoButton.text = Lang.t("गैलरी से फोटो", "Photo from gallery")
+            binding.resumeSelfieButton.text = Lang.t("सेल्फी लें", "Take selfie")
         }
     }
 
@@ -343,22 +345,22 @@ class ResumeBuilderActivity : AppCompatActivity() {
             })
         }
         if (data.roles.size < ResumeRules.MAX_ROLES) {
-            group.addView(actionChip("+ काम जोड़ें") { addRole() })
+            group.addView(actionChip(Lang.t("+ काम जोड़ें", "+ Add work")) { addRole() })
         }
     }
 
     private fun addRole() {
-        val input = field("जैसे: ड्राइवर, हेल्पर, अकाउंटेंट")
+        val input = field(Lang.t("जैसे: ड्राइवर, हेल्पर, अकाउंटेंट", "e.g. driver, helper, accountant"))
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-            .setTitle("कौन सा काम चाहिए")
+            .setTitle(Lang.t("कौन सा काम चाहिए", "What work do you want"))
             .setView(column(input))
-            .setPositiveButton("जोड़ें") { _, _ ->
+            .setPositiveButton(Lang.t("जोड़ें", "Add")) { _, _ ->
                 val typed = input.text.toString().split(",").map { it.trim() }.filter { it.isNotBlank() }
                 val merged = (data.roles + typed).distinctBy { it.lowercase() }.take(ResumeRules.MAX_ROLES)
                 data = data.copy(roles = merged)
                 renderRoles()
             }
-            .setNegativeButton("रद्द करें", null)
+            .setNegativeButton(Lang.t("रद्द करें", "Cancel"), null)
             .show()
     }
 
@@ -397,30 +399,30 @@ class ResumeBuilderActivity : AppCompatActivity() {
 
     private fun addExperience() {
         if (data.fresher) {
-            Toast.makeText(this, "पहले \"फ्रेशर\" का निशान हटाएँ", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("पहले \"फ्रेशर\" का निशान हटाएँ", "First untick \"fresher\""), Toast.LENGTH_SHORT).show()
             return
         }
         if (data.experiences.size >= ResumeRules.MAX_EXPERIENCES) {
-            Toast.makeText(this, "एक पेज में ${ResumeRules.MAX_EXPERIENCES} काम तक आते हैं, पुराना हटाएँ", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("एक पेज में ${ResumeRules.MAX_EXPERIENCES} काम तक आते हैं, पुराना हटाएँ", "One page fits ${ResumeRules.MAX_EXPERIENCES} jobs; remove an old one"), Toast.LENGTH_SHORT).show()
             return
         }
-        val role = field("काम (जैसे: हेल्पर, ड्राइवर)")
-        val company = field("कंपनी / दुकान का नाम")
-        val years = field("कितने साल (0 अगर 1 साल से कम)").apply { inputType = InputType.TYPE_CLASS_NUMBER }
+        val role = field(Lang.t("काम (जैसे: हेल्पर, ड्राइवर)", "Work (e.g. helper, driver)"))
+        val company = field(Lang.t("कंपनी / दुकान का नाम", "Company / shop name"))
+        val years = field(Lang.t("कितने साल (0 अगर 1 साल से कम)", "Years (0 if under 1 year)")).apply { inputType = InputType.TYPE_CLASS_NUMBER }
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-            .setTitle("अनुभव जोड़ें")
+            .setTitle(Lang.t("अनुभव जोड़ें", "Add experience"))
             .setView(column(role, company, years))
-            .setPositiveButton("जोड़ें") { _, _ ->
+            .setPositiveButton(Lang.t("जोड़ें", "Add")) { _, _ ->
                 val r = role.text.toString().trim()
                 if (r.isEmpty()) {
-                    Toast.makeText(this, "काम का नाम लिखें", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, Lang.t("काम का नाम लिखें", "Write the work name"), Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
                 val y = years.text.toString().toIntOrNull()?.coerceIn(0, 50) ?: 0
                 data = data.copy(experiences = data.experiences + Experience(r, company.text.toString().trim(), y))
                 renderExperiences()
             }
-            .setNegativeButton("रद्द करें", null)
+            .setNegativeButton(Lang.t("रद्द करें", "Cancel"), null)
             .show()
     }
 
@@ -434,7 +436,7 @@ class ResumeBuilderActivity : AppCompatActivity() {
         fillChips(binding.resumeSkills, ResumeCopy.SKILLS + customSkills, data.skills) { selected ->
             data = data.copy(skills = selected)
         }
-        binding.resumeSkills.addView(actionChip("+ अपना हुनर") { addCustomSkill() })
+        binding.resumeSkills.addView(actionChip(Lang.t("+ अपना हुनर", "+ Your own skill")) { addCustomSkill() })
         fillChips(binding.resumeLanguages, ResumeCopy.LANGUAGES, data.languages) { data = data.copy(languages = it) }
         fillChips(binding.resumeLicences, ResumeCopy.LICENCES, data.licences) { data = data.copy(licences = it) }
     }
@@ -457,21 +459,21 @@ class ResumeBuilderActivity : AppCompatActivity() {
 
     private fun addEducation() {
         if (data.education.size >= ResumeRules.MAX_EDUCATION) {
-            Toast.makeText(this, "एक पेज में ${ResumeRules.MAX_EDUCATION} पढ़ाई तक आती हैं, कोई हटाएँ", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("एक पेज में ${ResumeRules.MAX_EDUCATION} पढ़ाई तक आती हैं, कोई हटाएँ", "One page fits ${ResumeRules.MAX_EDUCATION} entries; remove one"), Toast.LENGTH_SHORT).show()
             return
         }
         val levels = ResumeCopy.EDUCATION_LEVELS
         val levelSpinner = spinner(levels.map { ResumeCopy.label(it, ResumeLanguage.HINDI) })
-        val institute = field("स्कूल / कॉलेज / बोर्ड (ज़रूरी नहीं)")
+        val institute = field(Lang.t("स्कूल / कॉलेज / बोर्ड (ज़रूरी नहीं)", "School / college / board (optional)"))
         val years = ResumeRules.passingYears()
-        val yearSpinner = spinner(listOf("पास होने का साल चुनें") + years.map { it.toString() })
+        val yearSpinner = spinner(listOf(Lang.t("पास होने का साल चुनें", "Choose passing year")) + years.map { it.toString() })
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-            .setTitle("पढ़ाई जोड़ें")
-            .setView(column(label("कक्षा / डिग्री"), levelSpinner, institute, label("पास होने का साल"), yearSpinner))
-            .setPositiveButton("जोड़ें") { _, _ ->
+            .setTitle(Lang.t("पढ़ाई जोड़ें", "Add education"))
+            .setView(column(label(Lang.t("कक्षा / डिग्री", "Class / degree")), levelSpinner, institute, label(Lang.t("पास होने का साल", "Passing year")), yearSpinner))
+            .setPositiveButton(Lang.t("जोड़ें", "Add")) { _, _ ->
                 val yearIndex = yearSpinner.selectedItemPosition
                 if (yearIndex == 0) {
-                    Toast.makeText(this, "पास होने का साल चुनें", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, Lang.t("पास होने का साल चुनें", "Choose passing year"), Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
                 val entry = Education(
@@ -482,20 +484,20 @@ class ResumeBuilderActivity : AppCompatActivity() {
                 data = data.copy(education = data.education + entry)
                 renderEducation()
             }
-            .setNegativeButton("रद्द करें", null)
+            .setNegativeButton(Lang.t("रद्द करें", "Cancel"), null)
             .show()
     }
 
     private fun addCustomSkill() {
-        val input = field("जैसे: फोर्कलिफ्ट चलाना")
+        val input = field(Lang.t("जैसे: फोर्कलिफ्ट चलाना", "e.g. forklift driving"))
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-            .setTitle("अपना हुनर जोड़ें")
+            .setTitle(Lang.t("अपना हुनर जोड़ें", "Add your skill"))
             .setView(column(input))
-            .setPositiveButton("जोड़ें") { _, _ ->
+            .setPositiveButton(Lang.t("जोड़ें", "Add")) { _, _ ->
                 val skill = input.text.toString().trim()
                 if (skill.isEmpty() || skill in data.skills) return@setPositiveButton
                 if (data.skills.size >= ResumeRules.MAX_SKILLS) {
-                    Toast.makeText(this, "${ResumeRules.MAX_SKILLS} हुनर तक चुन सकते हैं", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, Lang.t("${ResumeRules.MAX_SKILLS} हुनर तक चुन सकते हैं", "You can pick up to ${ResumeRules.MAX_SKILLS} skills"), Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
                 data = data.copy(skills = data.skills + skill)
@@ -503,7 +505,7 @@ class ResumeBuilderActivity : AppCompatActivity() {
                 group.removeAllViews()
                 bindStepThreeChipsOnly()
             }
-            .setNegativeButton("रद्द करें", null)
+            .setNegativeButton(Lang.t("रद्द करें", "Cancel"), null)
             .show()
     }
 
@@ -512,7 +514,7 @@ class ResumeBuilderActivity : AppCompatActivity() {
         fillChips(binding.resumeSkills, ResumeCopy.SKILLS + customSkills, data.skills) { selected ->
             data = data.copy(skills = selected)
         }
-        binding.resumeSkills.addView(actionChip("+ अपना हुनर") { addCustomSkill() })
+        binding.resumeSkills.addView(actionChip(Lang.t("+ अपना हुनर", "+ Your own skill")) { addCustomSkill() })
     }
 
     // ------------------------------------------------------------- step 4
@@ -555,7 +557,7 @@ class ResumeBuilderActivity : AppCompatActivity() {
                 })
             }
             if (pages.isEmpty()) {
-                Toast.makeText(this@ResumeBuilderActivity, "रिज़्यूमे नहीं बन पाया, दोबारा कोशिश करें", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@ResumeBuilderActivity, Lang.t("रिज़्यूमे नहीं बन पाया, दोबारा कोशिश करें", "Could not make resume, try again"), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -592,18 +594,18 @@ class ResumeBuilderActivity : AppCompatActivity() {
             binding.resumeNext.isEnabled = true
             binding.resumeWorking.visibility = View.GONE
             if (file == null) {
-                Toast.makeText(this@ResumeBuilderActivity, "रिज़्यूमे सेव नहीं हो पाया, दोबारा कोशिश करें", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@ResumeBuilderActivity, Lang.t("रिज़्यूमे सेव नहीं हो पाया, दोबारा कोशिश करें", "Could not save resume, try again"), Toast.LENGTH_SHORT).show()
                 return@launch
             }
             AlertDialog.Builder(this@ResumeBuilderActivity, R.style.Theme_Rojgaarwaala_AlertDialog)
-                .setTitle("रिज़्यूमे तैयार है")
-                .setMessage("फोन में डाउनलोड करके कहीं भी भेज सकते हैं, या सीधे WhatsApp पर शेयर करें।")
-                .setPositiveButton("ठीक है") { _, _ -> finishWith(file) }
-                .setNegativeButton("डाउनलोड करें") { _, _ ->
+                .setTitle(Lang.t("रिज़्यूमे तैयार है", "Resume is ready"))
+                .setMessage(Lang.t("फोन में डाउनलोड करके कहीं भी भेज सकते हैं, या सीधे WhatsApp पर शेयर करें।", "Download it to your phone and send it anywhere, or share on WhatsApp."))
+                .setPositiveButton(Lang.t("ठीक है", "OK")) { _, _ -> finishWith(file) }
+                .setNegativeButton(Lang.t("डाउनलोड करें", "Download")) { _, _ ->
                     pendingDownload = file
                     downloader.launch(file.name)
                 }
-                .setNeutralButton("शेयर करें") { _, _ ->
+                .setNeutralButton(Lang.t("शेयर करें", "Share")) { _, _ ->
                     share(file)
                     finishWith(file)
                 }
@@ -624,7 +626,7 @@ class ResumeBuilderActivity : AppCompatActivity() {
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        startActivity(Intent.createChooser(send, "रिज़्यूमे भेजें"))
+        startActivity(Intent.createChooser(send, Lang.t("रिज़्यूमे भेजें", "Send resume")))
     }
 
     // ------------------------------------------------------------- small views
@@ -645,7 +647,7 @@ class ResumeBuilderActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         })
         addView(TextView(context).apply {
-            this.text = "हटाएँ"
+            this.text = Lang.t("हटाएँ", "Remove")
             setTextColor(ContextCompat.getColor(context, R.color.brand_color_red))
             textSize = 13f
             setPadding(dp(10), dp(6), dp(10), dp(6))

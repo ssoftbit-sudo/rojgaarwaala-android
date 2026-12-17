@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.adaptor
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -23,9 +25,9 @@ class FactoryBreakdownAdapter(
         fun bind(item: FactoryBreakdownItem) {
             binding.breakdownFactoryText.text = item.factoryName ?: "-"
             binding.breakdownEarnedText.text = WageFormatter.format(item.totalEarned)
-            binding.breakdownDaysText.text = "आए ${item.presentDays ?: 0}  •  " +
-                "आधा दिन ${item.halfDays ?: 0}  •  नहीं आए ${item.absentDays ?: 0}"
-            binding.breakdownWageText.text = "रोज़ की मज़दूरी ${WageFormatter.format(item.dailyWage)}"
+            binding.breakdownDaysText.text = Lang.t("आए ${item.presentDays ?: 0}  •  ", "Present ${item.presentDays ?: 0}  •  ") +
+                Lang.t("आधा दिन ${item.halfDays ?: 0}  •  नहीं आए ${item.absentDays ?: 0}", "Half day ${item.halfDays ?: 0}  •  Absent ${item.absentDays ?: 0}")
+            binding.breakdownWageText.text = Lang.t("रोज़ की मज़दूरी ${WageFormatter.format(item.dailyWage)}", "Daily wage ${WageFormatter.format(item.dailyWage)}")
         }
     }
 

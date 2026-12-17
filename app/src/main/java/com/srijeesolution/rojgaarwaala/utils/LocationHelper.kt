@@ -374,12 +374,12 @@ class LocationHelper(private val activity: ComponentActivity) {
         const val TRACKING_INTERVAL_MS = 3_000L
         const val TRACKING_FASTEST_INTERVAL_MS = 1_500L
 
-        const val MESSAGE_PERMISSION = "लोकेशन की अनुमति चाहिए"
-        const val MESSAGE_PERMISSION_SETTINGS =
-            "लोकेशन की अनुमति चाहिए। हाज़िरी लगाने के लिए सेटिंग में चालू करें।"
-        const val MESSAGE_GPS = "GPS चालू करें"
-        const val MESSAGE_TIMEOUT =
-            "सही लोकेशन नहीं मिल रही। खुली जगह पर जाकर फिर कोशिश करें।"
-        const val MESSAGE_UNAVAILABLE = "सही लोकेशन नहीं मिल रही"
+        val MESSAGE_PERMISSION get() = Lang.t("लोकेशन की अनुमति चाहिए", "Location permission needed")
+        val MESSAGE_PERMISSION_SETTINGS get() =
+            Lang.t("लोकेशन की अनुमति चाहिए। हाज़िरी लगाने के लिए सेटिंग में चालू करें।", "Location permission needed. Turn it on in Settings to mark attendance.")
+        val MESSAGE_GPS get() = Lang.t("GPS चालू करें", "Turn on GPS")
+        val MESSAGE_TIMEOUT get() =
+            Lang.t("सही लोकेशन नहीं मिल रही। खुली जगह पर जाकर फिर कोशिश करें।", "Cannot get an accurate location. Move to an open place and try again.")
+        val MESSAGE_UNAVAILABLE get() = Lang.t("सही लोकेशन नहीं मिल रही", "Location not available")
     }
 }
