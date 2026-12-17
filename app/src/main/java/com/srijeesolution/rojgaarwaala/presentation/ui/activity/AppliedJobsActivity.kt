@@ -37,7 +37,7 @@ class AppliedJobsActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         if (!sharedPrefs.getPrefs(SharedPrefsConstant.USER_LOGGED_IN_STATUS, false)) {
-            Toast.makeText(this, "Please login to view job status", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "नौकरी का हाल देखने के लिए लॉगिन करें", Toast.LENGTH_SHORT).show()
             startActivity(Intent(this, LoginActivity::class.java))
             finish()
             return

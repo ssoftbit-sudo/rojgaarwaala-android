@@ -67,7 +67,7 @@
             android:paddingVertical="10dp"
             android:paddingHorizontal="0dp"
             android:gravity="center"
-            android:text="Edit"
+            android:text="बदलें"
             android:textColor="@color/text_primary"
             android:textStyle="bold"
             android:textSize="14sp"

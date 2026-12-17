@@ -630,7 +630,7 @@ class HomeFragment : Fragment() {
                     binding.topVideosRecyclerView.visibility = View.VISIBLE
                     binding.categoryGridRecyclerView.visibility = View.GONE
                     binding.categorySectionsContainer.visibility = View.GONE
-                    Toast.makeText(requireContext(), "Failed to load home data", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "होम लोड नहीं हुआ, फिर कोशिश करें", Toast.LENGTH_SHORT).show()
                 }
             }
         }

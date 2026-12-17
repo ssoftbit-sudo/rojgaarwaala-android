@@ -166,7 +166,7 @@ class ImagesListActivity : AppCompatActivity() {
             startActivity(intent)
         } else {
             // Show toast if no image available
-            android.widget.Toast.makeText(this, "No image available", android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(this, "फ़ोटो नहीं है", android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 

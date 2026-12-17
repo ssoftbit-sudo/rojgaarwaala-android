@@ -437,7 +437,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="मेरी हाजिरी"
+                            android:text="मेरी हाज़िरी"
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold" />
@@ -464,7 +464,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="हाजिरी सुबह 9 बजे के आसपास लगाएं। समय की सीमा नहीं है।"
+                    android:text="हाज़िरी सुबह 9 बजे के आसपास लगाएं। समय की सीमा नहीं है।"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp"
                     android:visibility="gone" />
@@ -496,7 +496,7 @@
                         android:id="@+id/homePunchInButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_punch_in_button"
+                        android:background="@drawable/bg_royal_pill_gold"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
@@ -519,7 +519,7 @@
                             android:layout_marginStart="8dp"
                             android:gravity="center"
                             android:text="क्या आप फैक्ट्री आ गए?"
-                            android:textColor="@color/text_primary"
+                            android:textColor="@color/royal_on_gold"
                             android:textSize="15sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -814,7 +814,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="No results found"
+                    android:text="कुछ नहीं मिला"
                     android:textColor="@color/text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold"
@@ -823,7 +823,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Try searching with different keywords"
+                    android:text="दूसरे शब्द से खोजें"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp"
                     android:gravity="center" />

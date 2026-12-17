@@ -102,7 +102,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:padding="24dp"
-        android:text="No job applications yet."
+        android:text="अभी कोई आवेदन नहीं।"
         android:textColor="@color/text_secondary"
         android:textSize="15sp"
         android:visibility="gone" />

@@ -265,7 +265,7 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
             startActivity(Intent(this, AppliedJobsActivity::class.java))
         } else {
             startActivity(Intent(this, LoginActivity::class.java))
-            Toast.makeText(this, "Please login to view job status", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "नौकरी का हाल देखने के लिए लॉगिन करें", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -278,7 +278,7 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
             )
         } else {
             startActivity(Intent(this, LoginActivity::class.java))
-            Toast.makeText(this, "Please login to view paid applications", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "पैसे दिए आवेदन देखने के लिए लॉगिन करें", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -287,7 +287,7 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
             selectTab(MainTabs.ADD_JOB)
         } else {
             startActivity(Intent(this, LoginActivity::class.java))
-            Toast.makeText(this, "Please login to add jobs", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "काम डालने के लिए लॉगिन करें", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -356,7 +356,7 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
             selectTab(MainTabs.PROFILE)
         } else {
             startActivity(Intent(this, LoginActivity::class.java))
-            Toast.makeText(this, "Please login to access profile", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "प्रोफ़ाइल के लिए लॉगिन करें", Toast.LENGTH_SHORT).show()
         }
     }
 

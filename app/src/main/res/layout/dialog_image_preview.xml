@@ -19,7 +19,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Image Preview"
+            android:text="फ़ोटो"
             android:textColor="@color/white"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -63,7 +63,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|center_horizontal"
             android:layout_marginBottom="32dp"
-            android:text="Pinch to zoom"
+            android:text="बड़ा करने के लिए दो उँगली से फैलाएँ"
             android:textColor="@color/white"
             android:textSize="12sp"
             android:alpha="0.7"

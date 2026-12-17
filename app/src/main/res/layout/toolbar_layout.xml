@@ -67,7 +67,7 @@
                     android:fontFamily="sans-serif"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:text="Your Job Search Partner"
+                    android:text="काम आपके पास, रोज़"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp"
                     android:textStyle="normal"

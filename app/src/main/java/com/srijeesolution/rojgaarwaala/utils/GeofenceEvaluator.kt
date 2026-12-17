@@ -156,7 +156,7 @@ object GeofenceEvaluator {
                 accuracyThresholdMetres = threshold,
                 label = "बाहर हैं",
                 message = "आप $factoryName से ${formatDistance(distance)} दूर हैं। " +
-                    "हाजिरी लगाने के लिए फैक्ट्री के $radius meters के अंदर आएं।",
+                    "हाज़िरी लगाने के लिए फैक्ट्री के $radius meters के अंदर आएं।",
             )
         }
 
@@ -184,7 +184,7 @@ object GeofenceEvaluator {
             accuracyThresholdMetres = threshold,
                 label = "अंदर हैं",
                 message = "आप $factoryName से ${formatDistance(distance)} पर हैं, " +
-                    "$radius meters के अंदर। हाजिरी लगा सकते हैं।",
+                    "$radius meters के अंदर। हाज़िरी लगा सकते हैं।",
         )
     }
 

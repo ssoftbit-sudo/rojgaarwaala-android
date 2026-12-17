@@ -20,7 +20,7 @@ class CategoryGridAdapter(
 ) : RecyclerView.Adapter<CategoryGridAdapter.CategoryGridViewHolder>() {
     private val gridItems = ArrayList<Category>(categories).apply {
         if (showViewAll) {
-            add(Category(id = -1, title = "View All", iconFile = null))
+            add(Category(id = -1, title = "सब देखें", iconFile = null))
         }
     }
 

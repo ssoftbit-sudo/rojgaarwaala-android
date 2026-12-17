@@ -376,7 +376,7 @@ class LocationHelper(private val activity: ComponentActivity) {
 
         const val MESSAGE_PERMISSION = "लोकेशन की अनुमति चाहिए"
         const val MESSAGE_PERMISSION_SETTINGS =
-            "लोकेशन की अनुमति चाहिए। हाजिरी लगाने के लिए सेटिंग में चालू करें।"
+            "लोकेशन की अनुमति चाहिए। हाज़िरी लगाने के लिए सेटिंग में चालू करें।"
         const val MESSAGE_GPS = "GPS चालू करें"
         const val MESSAGE_TIMEOUT =
             "सही लोकेशन नहीं मिल रही। खुली जगह पर जाकर फिर कोशिश करें।"

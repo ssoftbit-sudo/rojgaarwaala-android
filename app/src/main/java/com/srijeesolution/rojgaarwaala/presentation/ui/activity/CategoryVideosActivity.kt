@@ -97,7 +97,7 @@ class CategoryVideosActivity : ComponentActivity() {
         } else if (categoryId != -1) {
             viewModel.getCategoryVideos(categoryId, page)
         } else {
-            Toast.makeText(this, "Invalid category", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "कैटेगरी नहीं मिली", Toast.LENGTH_SHORT).show()
             finish()
         }
     }
