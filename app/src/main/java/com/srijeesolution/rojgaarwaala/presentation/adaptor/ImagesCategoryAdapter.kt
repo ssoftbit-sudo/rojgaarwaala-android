@@ -50,10 +50,7 @@ class ImagesCategoryAdapter(
 
                 if (viewMode == FreeJobFeed.ViewMode.LIST) {
                     imagesRecyclerView.layoutManager = LinearLayoutManager(itemView.context)
-                    val cards = FreeJobCardsAdapter(
-                        onClick = onListClick,
-                        onViewMap = onViewMap,
-                    )
+                    val cards = FreeJobCardsAdapter(onClick = onListClick)
                     cards.submit(displayImages.map { FreeJobItem(job = it, categoryTitle = category.title, categoryIcon = category.iconFile) })
                     imagesRecyclerView.adapter = cards
                 } else {

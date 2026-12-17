@@ -25,6 +25,7 @@ import com.srijeesolution.rojgaarwaala.data.remote.model.ScheduledImage
 import com.srijeesolution.rojgaarwaala.databinding.FragmentImagesBinding
 import com.srijeesolution.rojgaarwaala.network.handler.ApiResult
 import com.srijeesolution.rojgaarwaala.presentation.adaptor.ImagesCategoryAdapter
+import com.srijeesolution.rojgaarwaala.presentation.adaptor.FreeJobCardsAdapter
 import com.srijeesolution.rojgaarwaala.presentation.viewmodel.HomePageViewModel
 import com.srijeesolution.rojgaarwaala.presentation.viewmodel.MainToolbarViewModel
 import com.srijeesolution.rojgaarwaala.utils.FreeJobFeed
@@ -221,8 +222,9 @@ class ImagesFragment : Fragment() {
     private fun filteredCategories(): List<ImageSubItem> {
         val query = binding.searchBar.text?.toString()?.trim().orEmpty().lowercase()
         val locationQuery = districtQuery()
-        if (query.isEmpty() && locationQuery.isEmpty()) return allCategories
-        return allCategories.mapNotNull { category ->
+        val pool = selectedCategoryId?.let { id -> allCategories.filter { it.id == id } } ?: allCategories
+        if (query.isEmpty() && locationQuery.isEmpty()) return pool
+        return pool.mapNotNull { category ->
             val images = category.images.orEmpty().filter { image ->
                 val searchOk = query.isEmpty() ||
                     image.title?.lowercase()?.contains(query) == true ||
@@ -251,7 +253,7 @@ class ImagesFragment : Fragment() {
     private fun render() {
         val categories = displayedCategories()
         val visibleCount = categories.sumOf { it.images?.size ?: 0 }
-        val count = if (districtQuery().isEmpty()) {
+        val count = if (districtQuery().isEmpty() && selectedCategoryId == null) {
             serverTotal ?: visibleCount
         } else {
             visibleCount
@@ -261,7 +263,38 @@ class ImagesFragment : Fragment() {
             if (sort == FreeJobFeed.Sort.NEWEST) R.string.free_job_newest else R.string.free_job_oldest,
         )
         styleViewToggle()
+        renderChips()
         bindCategories(categories)
+    }
+
+    /** Royal 8l: category chips in the green hero. "सब" shows every category. */
+    private var selectedCategoryId: Int? = null
+
+    private fun renderChips() {
+        val row = binding.freeJobChips
+        row.removeAllViews()
+        val dp = resources.displayMetrics.density
+        val chips = listOf<Pair<Int?, String>>(null to "सब") +
+            allCategories.filter { it.id != null && !it.title.isNullOrBlank() }.map { it.id to it.title.orEmpty() }
+        chips.forEach { (id, title) ->
+            row.addView(android.widget.TextView(requireContext()).apply {
+                text = title
+                textSize = 13f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setBackgroundResource(R.drawable.bg_royal_chip_glass)
+                isSelected = id == selectedCategoryId
+                setTextColor(if (isSelected) 0xFF3A2600.toInt() else 0xFFFFFFFF.toInt())
+                setPadding((14 * dp).toInt(), (7 * dp).toInt(), (14 * dp).toInt(), (7 * dp).toInt())
+                layoutParams = android.widget.LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (6 * dp).toInt() }
+                setOnClickListener {
+                    if (id != selectedCategoryId) {
+                        selectedCategoryId = id
+                        render()
+                        binding.imagesRecyclerView.scrollToPosition(0)
+                    }
+                }
+            })
+        }
     }
 
     private fun bindCategories(categories: List<ImageSubItem>) {
@@ -271,6 +304,25 @@ class ImagesFragment : Fragment() {
         }
         binding.noResultsLayout.visibility = View.GONE
         binding.imagesRecyclerView.visibility = View.VISIBLE
+        if (viewMode == FreeJobFeed.ViewMode.LIST) {
+            // One flat list of cards, no "Care Taker / View All" rows (8l).
+            if (boundMode != viewMode || flatAdapter == null) {
+                binding.imagesRecyclerView.layoutManager = LinearLayoutManager(context)
+                flatAdapter = FreeJobCardsAdapter(
+                    onClick = { item -> openDetail(item) },
+                    onApply = { item -> FreeJobDetailActivity.apply(requireContext(), toScheduledImage(item.job)) },
+                    onCall = { item -> dial(item.job.phoneNumber) },
+                )
+                binding.imagesRecyclerView.adapter = flatAdapter
+                categoryAdapter = null
+                boundMode = viewMode
+            }
+            flatAdapter?.submit(categories.flatMap { c ->
+                c.images.orEmpty().map { FreeJobItem(job = it, categoryTitle = c.title, categoryIcon = c.iconFile) }
+            })
+            return
+        }
+        flatAdapter = null
         if (boundMode != viewMode || categoryAdapter == null) {
             binding.imagesRecyclerView.layoutManager = LinearLayoutManager(context)
             categoryAdapter = ImagesCategoryAdapter(
@@ -286,9 +338,21 @@ class ImagesFragment : Fragment() {
         categoryAdapter?.submit(categories)
     }
 
+    private var flatAdapter: FreeJobCardsAdapter? = null
+
+    private fun openDetail(item: FreeJobItem) {
+        FreeJobDetailActivity.open(requireContext(), toScheduledImage(item.job), item.categoryTitle)
+    }
+
+    private fun dial(phone: String?) {
+        if (phone.isNullOrBlank()) return
+        startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")))
+    }
+
     private fun showEmpty() {
         boundMode = null
         categoryAdapter = null
+        flatAdapter = null
         binding.imagesRecyclerView.adapter = null
         binding.imagesRecyclerView.visibility = View.GONE
         binding.noResultsLayout.visibility = if (hasLoaded) View.VISIBLE else View.GONE

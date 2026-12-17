@@ -39,8 +39,16 @@ object ReelText {
         return "$title\nरोज़गारवाला ऐप पर देखें: $link"
     }
 
-    private fun parse(at: String?): Long? {
+    fun parse(at: String?): Long? {
         if (at.isNullOrBlank()) return null
+        if (at.length >= 19 && at[10] == 'T') {
+            // ISO time from the API, e.g. 2026-12-17T04:30:00.000000Z (UTC).
+            return runCatching {
+                SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply {
+                    timeZone = TimeZone.getTimeZone(if (at.endsWith("Z")) "UTC" else "Asia/Kolkata")
+                }.parse(at.substring(0, 19))?.time
+            }.getOrNull()
+        }
         return runCatching {
             SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply {
                 timeZone = TimeZone.getTimeZone("Asia/Kolkata")

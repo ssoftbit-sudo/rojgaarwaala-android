@@ -202,4 +202,26 @@ object FreeJobFeed {
         if (size <= 1) return current.coerceAtLeast(0)
         return (current - 1).mod(size)
     }
+
+    /** "12 घंटे पहले" from the job's publish (or create) time. */
+    fun shortAgo(job: ImageData, now: Long = System.currentTimeMillis()): String =
+        ReelText.ago(job.createdAt?.takeIf { it.isNotBlank() } ?: job.publishDate, now)
+
+    /** Posted in the last 2 days: the card shows a red "नया". */
+    fun isFresh(job: ImageData, now: Long = System.currentTimeMillis()): Boolean {
+        val at = ReelText.parse(job.createdAt?.takeIf { it.isNotBlank() } ?: job.publishDate) ?: return false
+        return now - at in 0..(2L * 24 * 60 * 60 * 1000)
+    }
+
+    /** "4 km" or "600 मी" for the place pill; empty without a distance. */
+    fun shortDistance(km: Double?): String {
+        if (km == null || km < 0) return ""
+        return if (km < 1.0) "${(km * 1000).toInt()} मी" else "${kotlin.math.round(km).toInt()} km"
+    }
+
+    /** "भाठागांव · 4 km": place and distance in one pill. */
+    fun placeWithDistance(job: ImageData): String {
+        val place = placeLine(job).ifBlank { districtLabel(job) }
+        return listOf(place, shortDistance(job.distanceKm)).filter { it.isNotBlank() }.joinToString(" · ")
+    }
 }

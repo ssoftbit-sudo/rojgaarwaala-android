@@ -16,7 +16,8 @@ import com.srijeesolution.rojgaarwaala.utils.TimeUtils
 
 class FreeJobCardsAdapter(
     private val onClick: (FreeJobItem) -> Unit,
-    private val onViewMap: (FreeJobItem) -> Unit,
+    private val onApply: (FreeJobItem) -> Unit = onClick,
+    private val onCall: (FreeJobItem) -> Unit = {},
 ) : RecyclerView.Adapter<FreeJobCardsAdapter.Holder>() {
 
     private val items = mutableListOf<FreeJobItem>()
@@ -48,29 +49,18 @@ class FreeJobCardsAdapter(
         }
         holder.company.text = company
         holder.title.text = JobTitleCopy.display(job.title, holder.itemView.context.getString(R.string.free_job))
-        val shift = job.shiftText?.trim().orEmpty()
-        val posted = TimeUtils.formatPublishMeta(holder.itemView.context, job.publishDate, job.createdAt)
-        holder.meta.text = listOf(shift, posted).filter { it.isNotBlank() }.joinToString("  ·  ")
-        holder.meta.visibility = if (holder.meta.text.isNullOrBlank()) View.GONE else View.VISIBLE
-        holder.metaRow.visibility = holder.meta.visibility
-        // The distance belongs to the map button: it is how far that pin is.
-        val distance = JobMapPins.distanceChipLabel(job.distanceKm)
-        holder.mapDistance.text = distance
-        holder.mapDistance.visibility = if (distance.isBlank()) View.GONE else View.VISIBLE
-        // The district on the button tells a scrolling seeker where the job is at a glance.
-        val district = FreeJobFeed.districtLabel(job)
-        holder.mapDistrict.text = district
-        holder.mapDistrict.visibility = if (district.isBlank()) View.GONE else View.VISIBLE
+        holder.meta.text = FreeJobFeed.shortAgo(job)
+        holder.isNew.visibility = if (FreeJobFeed.isFresh(job)) View.VISIBLE else View.GONE
         val salary = FreeJobFeed.salaryLine(job)
         holder.salary.text = salary
         holder.salary.visibility = if (salary.isBlank()) View.GONE else View.VISIBLE
-        val place = FreeJobFeed.placeLine(job)
+        val place = FreeJobFeed.placeWithDistance(job)
         holder.place.text = place
         holder.place.visibility = if (place.isBlank()) View.GONE else View.VISIBLE
-        val canOpenMap = FreeJobFeed.mapGeoUri(job) != null
-        holder.viewMap.visibility = if (canOpenMap) View.VISIBLE else View.GONE
+        holder.call.visibility = if (job.phoneNumber.isNullOrBlank()) View.GONE else View.VISIBLE
         holder.itemView.setOnClickListener { onClick(item) }
-        holder.viewMap.setOnClickListener { onViewMap(item) }
+        holder.apply.setOnClickListener { onApply(item) }
+        holder.call.setOnClickListener { onCall(item) }
     }
 
     override fun getItemCount(): Int = items.size
@@ -78,14 +68,13 @@ class FreeJobCardsAdapter(
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
         val avatar: TextView = view.findViewById(R.id.freeJobAvatar)
         val avatarIcon: ImageView = view.findViewById(R.id.freeJobAvatarIcon)
-        val mapDistrict: TextView = view.findViewById(R.id.freeJobMapDistrict)
         val company: TextView = view.findViewById(R.id.freeJobCompany)
+        val isNew: View = view.findViewById(R.id.freeJobNew)
         val title: TextView = view.findViewById(R.id.freeJobTitle)
-        val metaRow: View = view.findViewById(R.id.freeJobMetaRow)
         val meta: TextView = view.findViewById(R.id.freeJobMeta)
         val salary: TextView = view.findViewById(R.id.freeJobSalary)
         val place: TextView = view.findViewById(R.id.freeJobPlace)
-        val viewMap: View = view.findViewById(R.id.freeJobViewMap)
-        val mapDistance: TextView = view.findViewById(R.id.freeJobMapDistance)
+        val apply: View = view.findViewById(R.id.freeJobApply)
+        val call: View = view.findViewById(R.id.freeJobCall)
     }
 }

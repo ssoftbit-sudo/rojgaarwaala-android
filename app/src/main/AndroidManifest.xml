@@ -99,6 +99,10 @@
             android:value="${mapsApiKey}" />
 
         <activity
+            android:name=".presentation.ui.activity.FreeJobDetailActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".presentation.ui.activity.SplashActivity"
             android:exported="true"
             android:theme="@style/Theme.Rojgaarwaala.Splash">
