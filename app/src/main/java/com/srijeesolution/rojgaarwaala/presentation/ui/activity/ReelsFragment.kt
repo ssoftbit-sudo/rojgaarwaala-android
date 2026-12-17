@@ -64,6 +64,14 @@ class ReelsFragment : Fragment() {
         val loading = view.findViewById<View>(R.id.reelsLoading)
         val empty = view.findViewById<View>(R.id.reelsEmpty)
         val chips = view.findViewById<LinearLayout>(R.id.reelsChips)
+        // No header on this tab, so keep the chips below the status bar.
+        val chipsScroll = view.findViewById<View>(R.id.reelsChipsScroll)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(chipsScroll) { v, insets ->
+            val top = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top
+            v.setPadding(v.paddingLeft, top + dp(10), v.paddingRight, v.paddingBottom)
+            insets
+        }
+        androidx.core.view.ViewCompat.requestApplyInsets(chipsScroll)
 
         player = ExoPlayer.Builder(requireContext()).build().apply {
             repeatMode = Player.REPEAT_MODE_ONE
@@ -112,7 +120,7 @@ class ReelsFragment : Fragment() {
         }
 
         home.categoriesLiveData.observe(viewLifecycleOwner) { result ->
-            val list = (result as? ApiResult.Success)?.data?.dataObj?.let { it.categoryList ?: it.categories }.orEmpty()
+            val list = (result as? ApiResult.Success)?.data?.dataObj?.let { d -> d.categoryList?.takeIf { it.isNotEmpty() } ?: d.categories }.orEmpty()
             categories = list.filter { it.id != null && !it.title.isNullOrBlank() }
             renderChips(chips, reels.state.value?.categoryId)
         }

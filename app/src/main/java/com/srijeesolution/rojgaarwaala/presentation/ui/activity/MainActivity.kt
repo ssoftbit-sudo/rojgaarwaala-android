@@ -387,7 +387,8 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
 
     private fun updateChromeForTab(index: Int) {
         val isHome = index == MainTabs.HOME
-        mainToolbar.visibility = View.VISIBLE
+        // Reels run edge to edge like the design; every other tab keeps the header.
+        mainToolbar.visibility = if (index == MainTabs.REELS) View.GONE else View.VISIBLE
         // Search left the home header in the Royal design.
         mainSearchRow.visibility = View.GONE
         toolbarTitle.alpha = if (isHome) 1f else 0.92f

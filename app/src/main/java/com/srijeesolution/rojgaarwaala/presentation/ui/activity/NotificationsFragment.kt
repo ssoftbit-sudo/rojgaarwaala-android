@@ -29,7 +29,8 @@ class NotificationsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         // The bar already shows where the user is; no back arrow on a tab.
         view.findViewById<View>(R.id.backButton).visibility = View.GONE
-        view.findViewById<TextView>(R.id.screenTitle).setText(R.string.nav_notifications)
+        // The main header already says "सूचनाएँ".
+        (view.findViewById<View>(R.id.screenTitle).parent as? View)?.visibility = View.GONE
 
         val items = InAppNotificationStore.list(sharedPrefs)
         InAppNotificationStore.markAllRead(sharedPrefs)
