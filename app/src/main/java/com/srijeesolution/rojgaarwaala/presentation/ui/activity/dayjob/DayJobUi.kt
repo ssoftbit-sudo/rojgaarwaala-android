@@ -129,6 +129,13 @@ internal object DayJobUi {
             else -> R.color.new_tag_red
         }
         view.setTextColor(ContextCompat.getColor(view.context, color))
+        tintPill(view)
+    }
+
+    /** Royal pill: a soft tint of the text colour behind it. */
+    fun tintPill(view: TextView) {
+        val c = view.currentTextColor
+        view.backgroundTintList = ColorStateList.valueOf(Color.argb(38, Color.red(c), Color.green(c), Color.blue(c)))
     }
 
     fun call(context: Context, phone: String?) {
@@ -286,6 +293,7 @@ internal class DayJobAdapter(
             }
             else -> DayJobUi.styleStatus(holder.badge, job.status)
         }
+        DayJobUi.tintPill(holder.badge)
         holder.seats.text = if (forCompany) DayJobFormat.comingText(job) else DayJobFormat.whenText(job.workDate, job.startTime)
         // A worker gets one bold box with just what they need; the rest is on "देखें".
         holder.facts.visibility = if (forCompany) View.GONE else View.VISIBLE

@@ -1,7 +1,15 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob
 
 import android.os.Bundle
+import android.graphics.Color
+import android.graphics.Typeface
+import android.view.Gravity
 import android.view.View
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.content.ContextCompat
+import com.srijeesolution.rojgaarwaala.R
+import com.srijeesolution.rojgaarwaala.utils.DayJobFormat
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -32,6 +40,7 @@ class DayJobMyJobsActivity : AppCompatActivity() {
         binding.myJobsBack.setOnClickListener { finish() }
         binding.myJobsList.layoutManager = LinearLayoutManager(this)
         binding.myJobsList.adapter = adapter
+        renderTabs()
         load()
     }
 
@@ -42,11 +51,45 @@ class DayJobMyJobsActivity : AppCompatActivity() {
             binding.myJobsLoading.visibility = View.GONE
             when (result) {
                 is DayJobOutcome.Ok -> {
-                    adapter.submit(result.data)
-                    binding.myJobsEmpty.visibility = if (result.data.isEmpty()) View.VISIBLE else View.GONE
+                    all = result.data
+                    show()
                 }
                 is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobMyJobsActivity, result.message)
             }
+        }
+    }
+
+    private var all: List<com.srijeesolution.rojgaarwaala.data.remote.model.DayJob> = emptyList()
+    private var tab = DayJobFormat.MyTab.LIVE
+
+    private fun show() {
+        val list = all.filter { DayJobFormat.myTab(it.status, it.myBooking?.status) == tab }
+        adapter.submit(list)
+        binding.myJobsEmpty.text = when (tab) {
+            DayJobFormat.MyTab.LIVE -> "अभी कोई चालू काम नहीं। जिन कामों पर आप हाँ कहेंगे, वे यहाँ दिखेंगे।"
+            DayJobFormat.MyTab.DONE -> "अभी कोई पूरा हुआ काम नहीं।"
+            DayJobFormat.MyTab.CANCELLED -> "कोई रद्द काम नहीं।"
+        }
+        binding.myJobsEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+        renderTabs()
+    }
+
+    private fun renderTabs() {
+        val row = binding.myJobsTabs
+        row.removeAllViews()
+        listOf(DayJobFormat.MyTab.LIVE to "चालू", DayJobFormat.MyTab.DONE to "पूरे", DayJobFormat.MyTab.CANCELLED to "रद्द").forEach { (t, label) ->
+            val count = all.count { DayJobFormat.myTab(it.status, it.myBooking?.status) == t }
+            row.addView(TextView(this).apply {
+                text = if (count > 0) "$label ($count)" else label
+                gravity = Gravity.CENTER
+                textSize = 14f
+                setTypeface(typeface, Typeface.BOLD)
+                val on = t == tab
+                if (on) setBackgroundResource(R.drawable.bg_royal_button_green)
+                setTextColor(if (on) Color.WHITE else ContextCompat.getColor(context, R.color.text_secondary))
+                layoutParams = LinearLayout.LayoutParams(0, DayJobUi.dp(context, 40), 1f)
+                setOnClickListener { if (tab != t) { tab = t; show() } }
+            })
         }
     }
 }

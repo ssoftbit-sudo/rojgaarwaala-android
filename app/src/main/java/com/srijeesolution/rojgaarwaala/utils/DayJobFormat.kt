@@ -160,4 +160,13 @@ object DayJobFormat {
         if (!hasTime) add("काम शुरू होने का समय चुनें")
         if (!hasPin) add("नक्शे पर काम की जगह लगाएँ")
     }
+
+    /** Tabs on मेरे काम (Royal 8e): चालू, पूरे, रद्द. */
+    enum class MyTab { LIVE, DONE, CANCELLED }
+
+    fun myTab(jobStatus: String, bookingStatus: String?): MyTab = when {
+        jobStatus in setOf("cancelled", "expired") || bookingStatus in setOf("cancelled", "rejected", "no_show") -> MyTab.CANCELLED
+        jobStatus == "completed" || bookingStatus == "completed" -> MyTab.DONE
+        else -> MyTab.LIVE
+    }
 }

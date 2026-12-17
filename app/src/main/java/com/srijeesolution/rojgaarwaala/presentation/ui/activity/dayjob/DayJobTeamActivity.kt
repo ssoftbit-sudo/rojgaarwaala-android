@@ -55,13 +55,14 @@ class DayJobTeamActivity : AppCompatActivity() {
             setPadding(dp(8), 0, dp(8), 0)
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(56))
             addView(ImageButton(context).apply {
+                id = R.id.teamBack
                 setImageResource(R.drawable.ic_arrow_back_royal)
                 setBackgroundResource(android.R.color.transparent)
                 contentDescription = "पीछे"
                 layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
                 setOnClickListener { finish() }
             })
-            addView(text("मेरी टीम", 19f, R.color.text_primary, bold = true).apply { setPadding(dp(4), 0, 0, 0) })
+            addView(text("मेरी टीम", 19f, R.color.text_primary, bold = true).apply { setPadding(dp(12), 0, 0, 0) })
         })
         val frame = FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
@@ -236,7 +237,7 @@ class DayJobTeamActivity : AppCompatActivity() {
 
     private fun card() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setBackgroundResource(R.drawable.bg_day_job_card)
+        setBackgroundResource(R.drawable.bg_royal_tile)
         setPadding(dp(14), dp(14), dp(14), dp(6))
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             .apply { bottomMargin = dp(14) }
