@@ -32,13 +32,12 @@ object EdgeToEdgeHelper {
         try {
             // Explicit ARGB colors avoid OEM theme ColorStateList lookups that crash
             // some MIUI devices inside PhoneWindow.installDecor / ResourcesImpl.
-            // Royal pages are cream, so their bar icons are dark. The main screen
-            // (green header) and the photo/video viewers (black) keep light icons.
-            val darkPage = activity.javaClass.simpleName in DARK_PAGES
+            // Royal: green (or black) under the status bar, so light status icons;
+            // cream behind the gesture bar, so dark ones there. Viewers stay dark.
+            val viewer = activity.javaClass.simpleName in DARK_PAGES && activity.javaClass.simpleName != "MainActivity"
             activity.enableEdgeToEdge(
-                statusBarStyle = if (darkPage) SystemBarStyle.dark(Color.TRANSPARENT)
-                else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-                navigationBarStyle = if (darkPage) SystemBarStyle.dark(Color.TRANSPARENT)
+                statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+                navigationBarStyle = if (viewer) SystemBarStyle.dark(Color.TRANSPARENT)
                 else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
             )
         } catch (t: Throwable) {
@@ -91,6 +90,7 @@ object EdgeToEdgeHelper {
         } catch (t: Throwable) {
             Log.w(TAG, "padWithSystemBars failed", t)
         }
+        RoyalChrome.apply(activity)
     }
 }
 

@@ -90,7 +90,7 @@
                         android:background="@drawable/bg_theme_secondary_button"
                         android:text="@string/whatsapp_now"
                         android:textAllCaps="false"
-                        android:textColor="@color/royal_green" />
+                        android:textColor="@color/white" />
                 </LinearLayout>
 
                 <TextView
