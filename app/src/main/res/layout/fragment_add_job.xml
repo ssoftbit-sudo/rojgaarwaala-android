@@ -14,6 +14,46 @@
         android:orientation="vertical"
         android:background="@color/app_background">
 
+        <!-- Royal 8f ⑨ header: back, काम डालें, महीने वाली नौकरी -->
+        <LinearLayout
+            android:id="@+id/addJobHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/addJobBack"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="पीछे"
+                android:src="@drawable/ic_arrow_back_royal" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/addJobHeaderTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="काम डालें"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:alpha="0.85"
+                    android:text="महीने वाली नौकरी"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -54,7 +94,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Job Title"
+                            android:text="काम का नाम"
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
@@ -64,8 +104,8 @@
                             android:id="@+id/jobTitle"
                             android:layout_width="match_parent"
                             android:layout_height="60dp"
-                            android:background="@drawable/modern_edit_text_background"
-                            android:hint="Enter job title"
+                            android:background="@drawable/bg_royal_search_light"
+                            android:hint="जैसे: ड्राइवर चाहिए"
                             android:inputType="textPersonName"
                             android:textColorHint="@color/gray_light_3"
                             android:textColor="@color/text_primary"
@@ -85,7 +125,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Job Description"
+                            android:text="काम की जानकारी"
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
@@ -95,8 +135,8 @@
                             android:id="@+id/jobDescription"
                             android:layout_width="match_parent"
                             android:layout_height="60dp"
-                            android:background="@drawable/modern_edit_text_background"
-                            android:hint="Enter job description"
+                            android:background="@drawable/bg_royal_search_light"
+                            android:hint="समय, तनख़्वाह, सुविधा…"
                             android:inputType="textCapSentences"
                             android:textColorHint="@color/gray_light_3"
                             android:textColor="@color/text_primary"
@@ -117,7 +157,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Job Category"
+                            android:text="कैटेगरी"
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
@@ -127,8 +167,8 @@
                             android:id="@+id/jobCategory"
                             android:layout_width="match_parent"
                             android:layout_height="60dp"
-                            android:background="@drawable/modern_edit_text_background"
-                            android:hint="Enter job category"
+                            android:background="@drawable/bg_royal_search_light"
+                            android:hint="चुनें"
                             android:inputType="textPersonName"
                             android:textColorHint="@color/gray_light_3"
                             android:textColor="@color/text_primary"
@@ -148,7 +188,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Job Responsibility"
+                            android:text="क्या काम करना होगा"
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
@@ -158,8 +198,8 @@
                             android:id="@+id/jobResponsibility"
                             android:layout_width="match_parent"
                             android:layout_height="60dp"
-                            android:background="@drawable/modern_edit_text_background"
-                            android:hint="Enter job responsibility"
+                            android:background="@drawable/bg_royal_search_light"
+                            android:hint="जैसे: गाड़ी चलाना, सामान पहुँचाना"
                             android:inputType="textCapSentences"
                             android:textColorHint="@color/gray_light_3"
                             android:textColor="@color/text_primary"
@@ -204,7 +244,7 @@
                                 android:id="@+id/addCompanyLocationBtn"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:background="@drawable/bg_theme_chip"
+                                android:background="@drawable/bg_royal_pill_soft"
                                 android:clickable="true"
                                 android:focusable="true"
                                 android:foreground="?attr/selectableItemBackgroundBorderless"
@@ -213,7 +253,7 @@
                                 android:paddingEnd="14dp"
                                 android:paddingBottom="8dp"
                                 android:text="@string/add_job_location"
-                                android:textColor="@color/accent"
+                                android:textColor="@color/royal_green"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
 
@@ -222,7 +262,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="8dp"
-                                android:background="@drawable/bg_theme_chip"
+                                android:background="@drawable/bg_royal_pill_soft"
                                 android:clickable="true"
                                 android:focusable="true"
                                 android:foreground="?attr/selectableItemBackgroundBorderless"
@@ -231,7 +271,7 @@
                                 android:paddingEnd="14dp"
                                 android:paddingBottom="8dp"
                                 android:text="@string/add_job_pin_on_map"
-                                android:textColor="@color/accent"
+                                android:textColor="@color/royal_green"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -241,7 +281,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="44dp"
                             android:layout_marginTop="10dp"
-                            android:background="@drawable/bg_free_job_map_button"
+                            android:background="@drawable/bg_royal_pill_soft"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center"
@@ -306,7 +346,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Upload Files (Optional)"
+                            android:text="पोस्टर / फ़ाइल लगाएँ (ज़रूरी नहीं)"
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
@@ -319,7 +359,7 @@
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
                             android:layout_marginBottom="8dp"
-                            android:background="@drawable/modern_edit_text_background"
+                            android:background="@drawable/bg_royal_search_light"
                             android:padding="16dp">
 
                             <ImageView
@@ -333,7 +373,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="PDF Document"
+                                android:text="PDF फ़ाइल"
                                 android:textColor="@color/text_primary"
                                 android:textSize="14sp"
                                 android:layout_marginEnd="12dp" />
@@ -342,7 +382,7 @@
                                 android:id="@+id/uploadPdfBtn"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:background="@drawable/bg_theme_chip"
+                                android:background="@drawable/bg_royal_pill_soft"
                                 android:clickable="true"
                                 android:focusable="true"
                                 android:foreground="?attr/selectableItemBackgroundBorderless"
@@ -353,8 +393,8 @@
                                 android:paddingTop="6dp"
                                 android:paddingEnd="12dp"
                                 android:paddingBottom="6dp"
-                                android:text="Choose"
-                                android:textColor="@color/accent"
+                                android:text="चुनें"
+                                android:textColor="@color/royal_green"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
 
@@ -363,7 +403,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="📏 Maximum size: 10MB"
+                            android:text="📏 ज़्यादा से ज़्यादा 10MB"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp"
                             android:layout_marginBottom="8dp"
@@ -378,7 +418,7 @@
                             android:textSize="12sp"
                             android:layout_marginBottom="8dp"
                             android:visibility="gone"
-                            android:background="@drawable/modern_edit_text_background"
+                            android:background="@drawable/bg_royal_search_light"
                             android:padding="12dp"
                             android:clickable="true"
                             android:focusable="true"
@@ -391,7 +431,7 @@
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
                             android:layout_marginBottom="8dp"
-                            android:background="@drawable/modern_edit_text_background"
+                            android:background="@drawable/bg_royal_search_light"
                             android:padding="16dp">
 
                             <ImageView
@@ -405,7 +445,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="Job Image"
+                                android:text="काम का पोस्टर / फ़ोटो"
                                 android:textColor="@color/text_primary"
                                 android:textSize="14sp"
                                 android:layout_marginEnd="12dp" />
@@ -414,7 +454,7 @@
                                 android:id="@+id/uploadImageBtn"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:background="@drawable/bg_theme_chip"
+                                android:background="@drawable/bg_royal_pill_soft"
                                 android:clickable="true"
                                 android:focusable="true"
                                 android:foreground="?attr/selectableItemBackgroundBorderless"
@@ -425,8 +465,8 @@
                                 android:paddingTop="6dp"
                                 android:paddingEnd="12dp"
                                 android:paddingBottom="6dp"
-                                android:text="Choose"
-                                android:textColor="@color/accent"
+                                android:text="चुनें"
+                                android:textColor="@color/royal_green"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
 
@@ -435,7 +475,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="📏 Maximum size: 2MB"
+                            android:text="📏 ज़्यादा से ज़्यादा 2MB"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp"
                             android:layout_marginBottom="8dp"
@@ -450,7 +490,7 @@
                             android:textSize="12sp"
                             android:layout_marginBottom="8dp"
                             android:visibility="gone"
-                            android:background="@drawable/modern_edit_text_background"
+                            android:background="@drawable/bg_royal_search_light"
                             android:padding="12dp"
                             android:clickable="true"
                             android:focusable="true"
@@ -463,7 +503,7 @@
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
                             android:layout_marginBottom="8dp"
-                            android:background="@drawable/modern_edit_text_background"
+                            android:background="@drawable/bg_royal_search_light"
                             android:padding="16dp">
 
                             <ImageView
@@ -477,7 +517,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="Company Logo"
+                                android:text="कंपनी का लोगो"
                                 android:textColor="@color/text_primary"
                                 android:textSize="14sp"
                                 android:layout_marginEnd="12dp" />
@@ -486,7 +526,7 @@
                                 android:id="@+id/uploadLogoBtn"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:background="@drawable/bg_theme_chip"
+                                android:background="@drawable/bg_royal_pill_soft"
                                 android:clickable="true"
                                 android:focusable="true"
                                 android:foreground="?attr/selectableItemBackgroundBorderless"
@@ -497,8 +537,8 @@
                                 android:paddingTop="6dp"
                                 android:paddingEnd="12dp"
                                 android:paddingBottom="6dp"
-                                android:text="Choose"
-                                android:textColor="@color/accent"
+                                android:text="चुनें"
+                                android:textColor="@color/royal_green"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
 
@@ -507,7 +547,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="📏 Maximum size: 2MB"
+                            android:text="📏 ज़्यादा से ज़्यादा 2MB"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp"
                             android:layout_marginBottom="8dp"
@@ -522,7 +562,7 @@
                             android:textSize="12sp"
                             android:layout_marginBottom="8dp"
                             android:visibility="gone"
-                            android:background="@drawable/modern_edit_text_background"
+                            android:background="@drawable/bg_royal_search_light"
                             android:padding="12dp"
                             android:clickable="true"
                             android:focusable="true"
@@ -535,7 +575,7 @@
                         android:id="@+id/submitBtn"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_theme_chip"
+                        android:background="@drawable/bg_royal_pill_gold"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
@@ -545,9 +585,9 @@
                         android:paddingTop="10dp"
                         android:paddingEnd="16dp"
                         android:paddingBottom="10dp"
-                        android:text="Submit Job"
+                        android:text="काम डालें"
                         android:textAllCaps="false"
-                        android:textColor="@color/accent"
+                        android:textColor="#3A2600"
                         android:textSize="16sp"
                         android:textStyle="bold"
                         android:layout_marginTop="8dp"

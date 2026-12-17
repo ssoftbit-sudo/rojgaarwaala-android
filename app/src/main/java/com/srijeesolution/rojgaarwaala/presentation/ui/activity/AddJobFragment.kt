@@ -143,6 +143,8 @@ class AddJobFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        com.srijeesolution.rojgaarwaala.utils.RoyalChrome.styleTabHeader(binding.addJobHeader, binding.addJobBack)
+        binding.addJobBack.setOnClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
         homePageViewModel = ViewModelProvider(this)[HomePageViewModel::class.java]
 
         // Check if user is logged in
@@ -150,7 +152,7 @@ class AddJobFragment : Fragment() {
             // User is not logged in, navigate to login screen
             val intent = Intent(requireContext(), LoginActivity::class.java)
             startActivity(intent)
-            Toast.makeText(requireContext(), "Please login to add jobs", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "काम डालने के लिए लॉगिन करें", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -168,18 +170,18 @@ class AddJobFragment : Fragment() {
             existingLogoUrl = args.getString("job_logo")
             
             if (updateJobId != null) {
-                binding.submitBtn.text = "Update Job"
+                binding.submitBtn.text = "काम बदलें"
                 // Update page title for edit mode
-                updatePageTitle("Update Job")
+                updatePageTitle("काम बदलें")
                 // Show existing files if available
                 showExistingFiles()
             } else {
                 // Set default title for new job
-                updatePageTitle("Add New Job")
+                updatePageTitle("काम डालें")
             }
         } ?: run {
             // Set default title for new job when no arguments
-            updatePageTitle("Add New Job")
+            updatePageTitle("काम डालें")
         }
 
         observeJobSubmitData()
@@ -249,7 +251,7 @@ class AddJobFragment : Fragment() {
 
     private fun resetSubmitButton() {
         binding.submitBtn.isEnabled = true
-        binding.submitBtn.text = if (updateJobId != null) "Update Job" else "Submit Job"
+        binding.submitBtn.text = if (updateJobId != null) "काम बदलें" else "काम डालें"
     }
 
     private fun showValidationErrors(errors: List<String>) {
@@ -277,14 +279,14 @@ class AddJobFragment : Fragment() {
                     if (apiResponse.data?.status == true) {
                         Toast.makeText(
                             requireContext(),
-                            apiResponse.data?.message ?: "Job added successfully!",
+                            apiResponse.data?.message ?: "काम डल गया!",
                             Toast.LENGTH_SHORT
                         ).show()
                         (activity as? MainActivity)?.selectTabFromFragment(MainTabs.HOME)
                     } else {
                         Toast.makeText(
                             requireContext(),
-                            apiResponse.data?.message ?: "Submit failed",
+                            apiResponse.data?.message ?: "काम नहीं डला",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -295,7 +297,7 @@ class AddJobFragment : Fragment() {
                     val serverMsg = parseApiErrorMessage(apiResponse.message)
                     Toast.makeText(
                         requireContext(),
-                        serverMsg?.takeIf { it.isNotBlank() } ?: "Failed Job Submit",
+                        serverMsg?.takeIf { it.isNotBlank() } ?: "काम नहीं डला, फिर कोशिश करें",
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -312,7 +314,7 @@ class AddJobFragment : Fragment() {
                 is ApiResult.Success -> {
                     binding.progressBar.visibility= View.GONE
                     resetSubmitButton()
-                    Toast.makeText(requireContext(),"Job updated successfully!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(),"काम बदल गया!", Toast.LENGTH_SHORT).show()
                     parentFragmentManager.beginTransaction()
                         .replace(R.id.rootLayout, ViewAllJobsFragment())
                         .commit()
@@ -320,7 +322,7 @@ class AddJobFragment : Fragment() {
                 is ApiResult.Error -> {
                     binding.progressBar.visibility= View.GONE
                     resetSubmitButton()
-                    Toast.makeText(requireContext(),"Failed to update job", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(),"काम नहीं बदला", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -356,12 +358,12 @@ class AddJobFragment : Fragment() {
                     val categories = apiResponse.data?.dataObj?.categories.orEmpty()
                     val titles = categories.mapNotNull { it.title?.trim() }.filter { it.isNotEmpty() }
                     if (titles.isEmpty()) {
-                        Toast.makeText(requireContext(), "No categories found", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), "कोई कैटेगरी नहीं मिली", Toast.LENGTH_SHORT).show()
                         return@observe
                     }
                     if (categoryDialog?.isShowing == true) return@observe
                     val builder = AlertDialog.Builder(requireContext(), R.style.Theme_Rojgaarwaala_AlertDialog)
-                    builder.setTitle("Select Category")
+                    builder.setTitle("कैटेगरी चुनें")
                     builder.setItems(titles.toTypedArray()) { _, which ->
                         binding.jobCategory.setText(titles[which])
                         binding.jobCategory.error = null
@@ -373,7 +375,7 @@ class AddJobFragment : Fragment() {
                 is ApiResult.Error -> {
                     binding.progressBar.visibility = View.GONE
                     categoryPickerRequested = false
-                    Toast.makeText(requireContext(), "Failed to load categories", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "कैटेगरी लोड नहीं हुई", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -393,27 +395,27 @@ class AddJobFragment : Fragment() {
         val errors = mutableListOf<String>()
 
         if (jobTitle.isEmpty()) {
-            binding.jobTitle.error = getString(R.string.field_is_required, "Job Title")
-            errors.add(getString(R.string.field_is_required, "Job Title"))
+            binding.jobTitle.error = getString(R.string.field_is_required, "काम का नाम")
+            errors.add(getString(R.string.field_is_required, "काम का नाम"))
         }
 
         if (jobDescription.isEmpty()) {
-            binding.jobDescription.error = getString(R.string.field_is_required, "Job Description")
-            errors.add(getString(R.string.field_is_required, "Job Description"))
+            binding.jobDescription.error = getString(R.string.field_is_required, "काम की जानकारी")
+            errors.add(getString(R.string.field_is_required, "काम की जानकारी"))
         }
 
         if (jobCategory.isEmpty()) {
-            binding.jobCategory.error = getString(R.string.field_is_required, "Job Category")
-            errors.add(getString(R.string.field_is_required, "Job Category"))
+            binding.jobCategory.error = getString(R.string.field_is_required, "कैटेगरी")
+            errors.add(getString(R.string.field_is_required, "कैटेगरी"))
         }
 
         if (jobResponsibility.isEmpty()) {
-            binding.jobResponsibility.error = getString(R.string.field_is_required, "Job Responsibility")
-            errors.add(getString(R.string.field_is_required, "Job Responsibility"))
+            binding.jobResponsibility.error = getString(R.string.field_is_required, "क्या काम करना होगा")
+            errors.add(getString(R.string.field_is_required, "क्या काम करना होगा"))
         }
 
         if (companyJobLocations.isEmpty()) {
-            errors.add(getString(R.string.field_is_required, "At least one Job Location"))
+            errors.add(getString(R.string.field_is_required, "कम से कम एक जगह"))
         }
 
         if (errors.isNotEmpty()) {
@@ -426,7 +428,7 @@ class AddJobFragment : Fragment() {
 
         binding.submitValidationErrors.visibility = View.GONE
         binding.submitBtn.isEnabled = false
-        binding.submitBtn.text = if (updateJobId != null) "Updating..." else "Submitting..."
+        binding.submitBtn.text = if (updateJobId != null) "बदल रहे हैं…" else "डाल रहे हैं…"
 
         onSuccess(jobTitle, jobDescription, jobCategory, jobResponsibility)
         return true
@@ -577,7 +579,7 @@ class AddJobFragment : Fragment() {
             binding.pdfFileName.visibility = View.VISIBLE
             binding.pdfFileName.setOnClickListener(null) // Remove existing file click listener
         } catch (e: Exception) {
-            Toast.makeText(requireContext(), "Error selecting PDF file", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "PDF नहीं चुनी जा सकी", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -598,7 +600,7 @@ class AddJobFragment : Fragment() {
             binding.imageFileName.visibility = View.VISIBLE
             binding.imageFileName.setOnClickListener(null) // Remove existing file click listener
         } catch (e: Exception) {
-            Toast.makeText(requireContext(), "Error selecting image file", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "फ़ोटो नहीं चुनी जा सकी", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -619,7 +621,7 @@ class AddJobFragment : Fragment() {
             binding.logoFileName.visibility = View.VISIBLE
             binding.logoFileName.setOnClickListener(null) // Remove existing file click listener
         } catch (e: Exception) {
-            Toast.makeText(requireContext(), "Error selecting logo file", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "लोगो नहीं चुना जा सका", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -713,7 +715,7 @@ class AddJobFragment : Fragment() {
         val errorText = dialog.findViewById<TextView>(R.id.errorText)
 
         // Set title
-        titleText.text = "PDF Document Preview"
+        titleText.text = "PDF देखें"
 
         // Setup WebView for PDF viewing
         webView.settings.apply {
@@ -744,7 +746,7 @@ class AddJobFragment : Fragment() {
                 super.onReceivedError(view, errorCode, description, failingUrl)
                 loadingIndicator.visibility = View.GONE
                 errorText.visibility = View.VISIBLE
-                errorText.text = "Failed to load PDF. Tap to open in browser."
+                errorText.text = "PDF नहीं खुली। ब्राउज़र में खोलने के लिए दबाएँ।"
                 errorText.setOnClickListener {
                     // Fallback to external browser
                     try {
@@ -775,7 +777,7 @@ class AddJobFragment : Fragment() {
                 // Method 3: Show error with fallback option
                 loadingIndicator.visibility = View.GONE
                 errorText.visibility = View.VISIBLE
-                errorText.text = "Failed to load PDF. Tap to open in browser."
+                errorText.text = "PDF नहीं खुली। ब्राउज़र में खोलने के लिए दबाएँ।"
                 errorText.setOnClickListener {
                     try {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(pdfUrl))
@@ -821,9 +823,9 @@ class AddJobFragment : Fragment() {
 
         // Set title
         titleText.text = when (fileType.lowercase()) {
-            "image" -> "Job Image Preview"
-            "logo" -> "Company Logo Preview"
-            else -> "Image Preview"
+            "image" -> "काम का पोस्टर"
+            "logo" -> "कंपनी का लोगो"
+            else -> "फ़ोटो देखें"
         }
 
         // Setup zoom functionality
@@ -919,6 +921,7 @@ class AddJobFragment : Fragment() {
 
     private fun updatePageTitle(title: String) {
         activity?.title = title
+        _binding?.addJobHeaderTitle?.text = title
     }
 
     private fun parseApiErrorMessage(error: ApiError?): String {
@@ -931,7 +934,7 @@ class AddJobFragment : Fragment() {
                 // fall through
             }
         }
-        return error?.errorMsg?.takeIf { it.isNotBlank() } ?: "Failed Job Submit"
+        return error?.errorMsg?.takeIf { it.isNotBlank() } ?: "काम नहीं डला, फिर कोशिश करें"
     }
 
     private fun mimeTypeForUpload(file: File): String {

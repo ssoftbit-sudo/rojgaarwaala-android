@@ -23,7 +23,7 @@
     <string name="apply_now">Apply</string>
     <string name="profile">Profile</string>
     <string name="home">Home</string>
-    <string name="add_job">Add Job</string>
+    <string name="add_job">काम डालें</string>
     <string name="categories">Categories</string>
     <string name="images">Images</string>
     <string name="free_job">Free Job</string>
@@ -83,12 +83,12 @@
     <string name="location_picker_title">Select District</string>
     <string name="location_picker_multi_title">Select Job Locations</string>
     <string name="done_selecting_locations">Done</string>
-    <string name="job_locations_label">Job Locations</string>
-    <string name="add_job_location">+ Add Location</string>
-    <string name="job_locations_hint">Select one or more districts, pin a map location, or publish across All Chhattisgarh.</string>
-    <string name="add_job_pin_on_map">Pin on map</string>
-    <string name="add_job_all_chhattisgarh">All Chhattisgarh में पब्लिश</string>
-    <string name="add_job_radius_label">Radius: %1$d km</string>
+    <string name="job_locations_label">कहाँ दिखाएँ</string>
+    <string name="add_job_location">+ ज़िला</string>
+    <string name="job_locations_hint">एक या ज़्यादा ज़िले चुनें, मैप पर जगह लगाएँ, या पूरे छत्तीसगढ़ में डालें।</string>
+    <string name="add_job_pin_on_map">📍 मैप पर</string>
+    <string name="add_job_all_chhattisgarh">पूरा छत्तीसगढ़</string>
+    <string name="add_job_radius_label">दूरी: %1$d km</string>
     <string name="add_job_pinned_at">पिन: %1$s</string>
     <string name="job_preferences_section_title">नौकरी की पसंद</string>
     <string name="job_preferences_section_hint">2 या 3 पसंदीदा काम चुनें और पता सेट करें। नियोक्ता इसी प्रोफ़ाइल से आपको ढूँढ सकते हैं।</string>
@@ -146,7 +146,7 @@
     <string name="map_pin_marker_title">आपका पता</string>
     <string name="map_pin_coords">%1$.7f, %2$.7f</string>
     <string name="job_preferences_hint">Update your preferred job category, location and resume in My Profile.</string>
-    <string name="field_is_required">%1$s is required</string>
+    <string name="field_is_required">%1$s ज़रूरी है</string>
     <string name="notifications">Notifications</string>
     <string name="close_search">Close search</string>
     <string name="more_options">More options</string>
