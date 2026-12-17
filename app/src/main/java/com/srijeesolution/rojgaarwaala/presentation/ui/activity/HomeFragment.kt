@@ -104,7 +104,14 @@ class HomeFragment : Fragment() {
         attendanceViewModel = ViewModelProvider(this)[EmployeeAttendanceViewModel::class.java]
         mainToolbarViewModel = ViewModelProvider(requireActivity())[MainToolbarViewModel::class.java]
 
-        topVideosAdapter = TopVideosAdapter(onViewMoreClick = { openTopVideosList() })
+        topVideosAdapter = TopVideosAdapter(
+            onViewMoreClick = { openTopVideosList() },
+            onVideoClick = { video ->
+                // Reels opens at this video; the old player stays for other screens.
+                com.srijeesolution.rojgaarwaala.utils.ReelsPin.startId = video.id
+                (activity as? MainActivity)?.selectTabFromFragment(com.srijeesolution.rojgaarwaala.utils.MainTabs.REELS)
+            },
+        )
         observeMainToolbarFilters()
         
         // Set up View All click listeners
@@ -396,6 +403,8 @@ class HomeFragment : Fragment() {
             topVideosAdapter.submitList(
                 VideoListUtils.withViewMoreTile(orderedTopVideos, showTopViewMore)
             )
+            com.srijeesolution.rojgaarwaala.utils.ReelsPin.topVideos =
+                orderedTopVideos.filter { it.id != null && !it.videoUrl.isNullOrBlank() }.map(com.srijeesolution.rojgaarwaala.utils.ReelsPin::fromTop)
         } else {
             binding.topVideosLabel.visibility = View.GONE
             binding.topVideosRecyclerView.visibility = View.GONE

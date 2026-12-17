@@ -19,6 +19,7 @@ import com.srijeesolution.rojgaarwaala.utils.sp.SharedPrefs
 
 class TopVideosAdapter(
     private val onViewMoreClick: (() -> Unit)? = null,
+    private val onVideoClick: ((TopVideo) -> Unit)? = null,
 ) : ListAdapter<TopVideo, RecyclerView.ViewHolder>(DIFF_CALLBACK) {
 
     class TopVideoViewHolder(val binding: ItemTopVideoBinding) : RecyclerView.ViewHolder(binding.root)
@@ -59,6 +60,7 @@ class TopVideosAdapter(
             VideoNewTagUtils.bindNewTagBadge(videoNewTag, video, sharedPrefs)
 
             root.setOnClickListener {
+                onVideoClick?.let { it(video); return@setOnClickListener }
                 val intent = Intent(root.context, VideoPlayerActivity::class.java)
                 intent.putExtra("video_url", video.videoUrl)
                 intent.putExtra("video_id", video.id)

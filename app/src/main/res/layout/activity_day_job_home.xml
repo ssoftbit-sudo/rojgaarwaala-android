@@ -26,6 +26,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
             android:layout_weight="1"
+            android:id="@+id/dayJobTitle"
             android:text="1 दिन का काम"
             android:textColor="@color/text_primary"
             android:textSize="19sp"
@@ -44,8 +45,10 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Find Work / Hire Workers -->
+    <!-- Find Work / Hire Workers: hidden, each home tile opens its own side. -->
     <LinearLayout
+        android:id="@+id/dayJobModeToggle"
+        android:visibility="gone"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginHorizontal="16dp"

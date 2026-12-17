@@ -168,6 +168,8 @@ class DayJobHomeActivity : AppCompatActivity() {
         val work = mode == MODE_WORK
         styleToggle(binding.dayJobModeWork, work)
         styleToggle(binding.dayJobModeHire, !work)
+        // Separate screens: काम ढूँढें shows only the worker side, मज़दूर चाहिए only the company side.
+        binding.dayJobTitle.text = if (work) "1 दिन का काम ढूँढें" else "मज़दूर चाहिए"
         binding.dayJobWorkerPanel.visibility = if (work) View.VISIBLE else View.GONE
         binding.dayJobCompanyPanel.visibility = if (work) View.GONE else View.VISIBLE
         if (meta == null) loadMeta() else render()

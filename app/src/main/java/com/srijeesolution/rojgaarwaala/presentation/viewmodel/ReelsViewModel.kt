@@ -54,7 +54,9 @@ class ReelsViewModel @Inject constructor(
                     is ApiResult.Success -> {
                         val data = result.data?.data
                         feed.accept(page, data?.items.orEmpty(), data?.pagination?.hasMore == true)
-                        _state.postValue(State(items = feed.items, categoryId = categoryId))
+                        // सब: home's टॉप वीडियो lead, same order as on home.
+                        val top = if (categoryId == null) com.srijeesolution.rojgaarwaala.utils.ReelsPin.topVideos else emptyList()
+                        _state.postValue(State(items = com.srijeesolution.rojgaarwaala.utils.ReelsPin.merge(top, feed.items), categoryId = categoryId))
                     }
                     is ApiResult.Error -> _state.postValue(_state.value?.copy(loading = false, error = true))
                     is ApiResult.Loading -> Unit

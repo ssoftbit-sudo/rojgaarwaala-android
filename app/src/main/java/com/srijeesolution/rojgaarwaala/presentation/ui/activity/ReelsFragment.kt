@@ -56,6 +56,7 @@ class ReelsFragment : Fragment() {
     lateinit var sharedPrefs: SharedPrefs
 
     private lateinit var reels: ReelsViewModel
+    private var pendingStartId: Int? = null
     private lateinit var home: HomePageViewModel
     private var player: ExoPlayer? = null
     private var playerView: PlayerView? = null
@@ -145,7 +146,13 @@ class ReelsFragment : Fragment() {
             empty.visibility = if (!s.loading && s.items.isEmpty()) View.VISIBLE else View.GONE
             view.findViewById<TextView>(R.id.reelsEmptyText).text =
                 if (s.error) "इंटरनेट नहीं है या रील्स नहीं आईं" else "इस कैटेगरी में अभी कोई रील नहीं"
-            if (firstLoad && s.items.isNotEmpty()) {
+            val jump = pendingStartId?.let { id -> s.items.indexOfFirst { !it.isStory && it.id == id } }?.takeIf { it >= 0 }
+            if (jump != null) {
+                pendingStartId = null
+                current = -1
+                pager?.setCurrentItem(jump, false)
+                pager?.post { play(pager?.currentItem ?: jump) }
+            } else if (firstLoad && s.items.isNotEmpty()) {
                 current = -1
                 pager?.setCurrentItem(0, false)
                 pager?.post { play(pager?.currentItem ?: 0) }
@@ -160,6 +167,8 @@ class ReelsFragment : Fragment() {
         home.getCategoriesData()
         renderChips(chips, null)
 
+        pendingStartId = com.srijeesolution.rojgaarwaala.utils.ReelsPin.startId
+        com.srijeesolution.rojgaarwaala.utils.ReelsPin.startId = null
         val startCategory = arguments?.getInt(ARG_CATEGORY_ID)?.takeIf { it > 0 }
         if (reels.state.value?.items.isNullOrEmpty()) reels.refresh(startCategory)
     }
