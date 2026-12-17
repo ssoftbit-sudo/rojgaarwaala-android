@@ -10,6 +10,8 @@ import com.srijeesolution.rojgaarwaala.data.remote.model.TopVideo
 object ReelsPin {
     @Volatile var topVideos: List<ReelItem> = emptyList()
     @Volatile var startId: Int? = null
+    /** A home category tile opens Reels already filtered to it. */
+    @Volatile var startCategoryId: Int? = null
 
     fun fromTop(v: TopVideo) = ReelItem(
         type = ReelItem.TYPE_CATEGORY,

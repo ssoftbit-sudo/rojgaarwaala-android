@@ -169,7 +169,10 @@ class ReelsFragment : Fragment() {
 
         pendingStartId = com.srijeesolution.rojgaarwaala.utils.ReelsPin.startId
         com.srijeesolution.rojgaarwaala.utils.ReelsPin.startId = null
-        val startCategory = arguments?.getInt(ARG_CATEGORY_ID)?.takeIf { it > 0 }
+        val startCategory = com.srijeesolution.rojgaarwaala.utils.ReelsPin.startCategoryId
+            ?: arguments?.getInt(ARG_CATEGORY_ID)?.takeIf { it > 0 }
+        com.srijeesolution.rojgaarwaala.utils.ReelsPin.startCategoryId = null
+        if (startCategory != null) renderChips(chips, startCategory)
         if (reels.state.value?.items.isNullOrEmpty()) reels.refresh(startCategory)
     }
 
@@ -177,6 +180,23 @@ class ReelsFragment : Fragment() {
 
     private fun renderChips(container: LinearLayout, selected: Int?) {
         container.removeAllViews()
+        // First chip opens the full category list.
+        container.addView(TextView(requireContext()).apply {
+            text = "☰ सब कैटेगरी"
+            textSize = 13f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setBackgroundResource(R.drawable.bg_reel_chip)
+            isSelected = true
+            setTextColor(0xFF3A2600.toInt())
+            setPadding(dp(14), dp(7), dp(14), dp(7))
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(6) }
+            setOnClickListener {
+                com.srijeesolution.rojgaarwaala.utils.CategoryPicker.show(requireContext(), categories) { cat ->
+                    renderChips(container, cat.id)
+                    reels.refresh(cat.id)
+                }
+            }
+        })
         val all = listOf<Pair<Int?, String>>(null to "सब") + categories.map { it.id to it.title.orEmpty() }
         all.forEach { (id, title) ->
             container.addView(TextView(requireContext()).apply {
@@ -199,6 +219,12 @@ class ReelsFragment : Fragment() {
                     }
                 }
             })
+        }
+        // Keep the chosen chip in view (e.g. Driver opened from home).
+        container.post {
+            val idx = if (selected == null) 1 else 2 + categories.indexOfFirst { it.id == selected }
+            val chip = container.getChildAt(idx) ?: return@post
+            (container.parent as? android.widget.HorizontalScrollView)?.smoothScrollTo(maxOf(0, chip.left - dp(24)), 0)
         }
     }
 

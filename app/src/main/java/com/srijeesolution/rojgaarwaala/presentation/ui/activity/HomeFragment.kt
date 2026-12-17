@@ -260,6 +260,15 @@ class HomeFragment : Fragment() {
         startActivity(intent)
     }
 
+    private fun openCategoryPicker(all: List<com.srijeesolution.rojgaarwaala.data.remote.model.Category>) {
+        com.srijeesolution.rojgaarwaala.utils.CategoryPicker.show(requireContext(), all) { openCategoryReels(it) }
+    }
+
+    private fun openCategoryReels(cat: com.srijeesolution.rojgaarwaala.data.remote.model.Category) {
+        com.srijeesolution.rojgaarwaala.utils.ReelsPin.startCategoryId = cat.id
+        (activity as? MainActivity)?.selectTabFromFragment(com.srijeesolution.rojgaarwaala.utils.MainTabs.REELS)
+    }
+
     private fun openCategoryVideosList(category: CategoryVideo) {
         val intent = Intent(requireContext(), CategoryVideosActivity::class.java)
         intent.putExtra("category_id", category.id ?: -1)
@@ -363,26 +372,19 @@ class HomeFragment : Fragment() {
         }
         
         // Update category grid
+        // Royal 8i: 7 categories + सब देखें; a tap opens Reels filtered to it.
         val displayCategories = if (categories.size > 7) categories.take(7) else categories
         val showViewAll = categories.size > 7
-        binding.categoryGridRecyclerView.visibility = View.GONE
+        val showGrid = categories.isNotEmpty() && !hasActiveTextSearch()
+        binding.categoryGridRecyclerView.visibility = if (showGrid) View.VISIBLE else View.GONE
+        binding.homeCategoryHeader.visibility = if (showGrid) View.VISIBLE else View.GONE
+        binding.homeCategorySeeAll.setOnClickListener { openCategoryPicker(categories) }
         binding.categoryGridRecyclerView.layoutManager = GridLayoutManager(requireContext(), 4)
+        binding.categoryGridRecyclerView.isNestedScrollingEnabled = false
         binding.categoryGridRecyclerView.adapter = CategoryGridAdapter(
             displayCategories,
             onItemClick = fun(cat) {
-                if (cat.id == -1) {
-                    parentFragmentManager.beginTransaction()
-                        .replace(R.id.fragment_container, CategoriesFragment())
-                        .addToBackStack(null)
-                        .commit()
-                    return
-                }
-                // Open CategoryVideosActivity for real categories
-                val intent = android.content.Intent(requireContext(), CategoryVideosActivity::class.java)
-                intent.putExtra("category_id", cat.id)
-                intent.putExtra("category_title", cat.title)
-                intent.putExtra("category_icon", cat.iconFile)
-                startActivity(intent)
+                if (cat.id == -1) openCategoryPicker(categories) else openCategoryReels(cat)
             },
             showViewAll = showViewAll
         )
@@ -602,7 +604,6 @@ class HomeFragment : Fragment() {
                     binding.homeProgressBar.visibility = View.GONE
                     binding.topVideosLabel.visibility = View.VISIBLE
                     binding.topVideosRecyclerView.visibility = View.VISIBLE
-                    binding.categoryGridRecyclerView.visibility = View.GONE
                     binding.categorySectionsContainer.visibility = View.GONE
                     
                     val data = apiResponse.data?.dataObj
@@ -637,7 +638,6 @@ class HomeFragment : Fragment() {
                     binding.homeProgressBar.visibility = View.GONE
                     binding.topVideosLabel.visibility = View.VISIBLE
                     binding.topVideosRecyclerView.visibility = View.VISIBLE
-                    binding.categoryGridRecyclerView.visibility = View.GONE
                     binding.categorySectionsContainer.visibility = View.GONE
                     Toast.makeText(requireContext(), "होम लोड नहीं हुआ, फिर कोशिश करें", Toast.LENGTH_SHORT).show()
                 }
