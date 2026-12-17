@@ -36,7 +36,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
-                android:text="Apply for Job"
+                android:text="आवेदन करें"
                 android:textColor="@color/text_primary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -60,20 +60,20 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_theme_panel"
+                    android:background="@drawable/bg_royal_tile"
                     android:orientation="vertical"
                     android:padding="20dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_theme_chip"
+                        android:background="@drawable/bg_royal_pill_soft"
                         android:paddingStart="12dp"
                         android:paddingTop="6dp"
                         android:paddingEnd="12dp"
                         android:paddingBottom="6dp"
-                        android:text="APPLY"
-                        android:textColor="@color/accent"
+                        android:text="आवेदन"
+                        android:textColor="@color/royal_green"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -82,7 +82,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="Job Title"
+                        android:text="काम"
                         android:textColor="@color/text_primary"
                         android:textSize="20sp"
                         android:textStyle="bold" />
@@ -107,7 +107,7 @@
                             android:id="@+id/alreadyAppliedTitle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="You have already applied for this job."
+                            android:text="आपने इस काम पर आवेदन कर दिया है।"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -117,7 +117,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:textColor="@color/accent"
+                            android:textColor="@color/royal_green"
                             android:textSize="14sp" />
 
                         <TextView
@@ -125,15 +125,15 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="18dp"
-                            android:background="@drawable/bg_theme_chip"
+                            android:background="@drawable/bg_royal_pill_soft"
                             android:clickable="true"
                             android:focusable="true"
                             android:foreground="?attr/selectableItemBackgroundBorderless"
                             android:gravity="center"
                             android:minHeight="48dp"
                             android:padding="12dp"
-                            android:text="View status"
-                            android:textColor="@color/accent"
+                            android:text="हाल देखें"
+                            android:textColor="@color/royal_green"
                             android:textSize="15sp"
                             android:textStyle="bold" />
 
@@ -142,15 +142,15 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
-                            android:background="@drawable/bg_theme_chip"
+                            android:background="@drawable/bg_royal_pill_soft"
                             android:clickable="true"
                             android:focusable="true"
                             android:foreground="?attr/selectableItemBackgroundBorderless"
                             android:gravity="center"
                             android:minHeight="48dp"
                             android:padding="12dp"
-                            android:text="Pay now"
-                            android:textColor="@color/accent"
+                            android:text="अभी पैसे दें"
+                            android:textColor="@color/royal_green"
                             android:textSize="15sp"
                             android:textStyle="bold"
                             android:visibility="gone" />
@@ -166,7 +166,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="18dp"
-                        android:text="Full Name"
+                        android:text="नाम"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -176,8 +176,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
                         android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_theme_field"
-                        android:hint="Enter your full name"
+                        android:background="@drawable/bg_royal_search_light"
+                        android:hint="जैसे: रमेश कुमार"
                         android:inputType="textPersonName"
                         android:paddingStart="18dp"
                         android:paddingEnd="18dp"
@@ -189,7 +189,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:text="Phone Number"
+                        android:text="मोबाइल"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -199,8 +199,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
                         android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_theme_field"
-                        android:hint="Enter mobile number"
+                        android:background="@drawable/bg_royal_search_light"
+                        android:hint="10 अंकों का नंबर"
                         android:inputType="phone"
                         android:maxLength="10"
                         android:paddingStart="18dp"
@@ -213,7 +213,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:text="Email Address"
+                        android:text="ईमेल"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -223,8 +223,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
                         android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_theme_field"
-                        android:hint="Enter email address"
+                        android:background="@drawable/bg_royal_search_light"
+                        android:hint="जैसे: naam@gmail.com"
                         android:inputType="textEmailAddress"
                         android:paddingStart="18dp"
                         android:paddingEnd="18dp"
@@ -236,7 +236,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="18dp"
-                        android:text="Resume / CV"
+                        android:text="रिज़्यूमे"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -246,7 +246,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:background="@drawable/bg_theme_chip"
+                        android:background="@drawable/bg_royal_pill_soft"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
@@ -256,8 +256,8 @@
                         android:paddingTop="10dp"
                         android:paddingEnd="16dp"
                         android:paddingBottom="10dp"
-                        android:text="Choose Resume (Photo / PDF)"
-                        android:textColor="@color/accent"
+                        android:text="📎 रिज़्यूमे लगाएँ (फ़ोटो / PDF)"
+                        android:textColor="@color/royal_green"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -266,7 +266,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="No file selected"
+                        android:text="अभी कोई फ़ाइल नहीं"
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp" />
 
@@ -275,13 +275,13 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:background="@drawable/bg_brand_button"
+                        android:background="@drawable/bg_royal_button_green"
                         android:gravity="center"
                         android:minHeight="44dp"
                         android:paddingStart="16dp"
                         android:paddingEnd="16dp"
                         android:text="रिज्यूमे नहीं है? यहाँ बनाएँ"
-                        android:textColor="@color/on_brand"
+                        android:textColor="#FFFFFF"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -290,7 +290,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="22dp"
-                        android:background="@drawable/bg_theme_chip"
+                        android:background="@drawable/bg_royal_pill_gold"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
@@ -300,9 +300,9 @@
                         android:paddingTop="10dp"
                         android:paddingEnd="16dp"
                         android:paddingBottom="10dp"
-                        android:text="Submit Application"
+                        android:text="आवेदन भेजें"
                         android:textAllCaps="false"
-                        android:textColor="@color/accent"
+                        android:textColor="#3A2600"
                         android:textSize="16sp"
                         android:textStyle="bold" />
                     </LinearLayout>

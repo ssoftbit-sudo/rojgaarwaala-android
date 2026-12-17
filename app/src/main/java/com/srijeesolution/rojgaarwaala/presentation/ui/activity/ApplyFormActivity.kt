@@ -42,7 +42,7 @@ class ApplyFormActivity : AppCompatActivity() {
   private val resumePicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
     uri?.let {
       selectedResumeUri = it
-      binding.resumeFileName.text = getFileNameFromUri(it) ?: "Selected file"
+      binding.resumeFileName.text = getFileNameFromUri(it) ?: "फ़ाइल चुनी गई"
     }
   }
 
@@ -103,22 +103,22 @@ class ApplyFormActivity : AppCompatActivity() {
     val email = binding.emailInput.text.toString().trim()
 
     if (name.isEmpty() || phone.isEmpty() || email.isEmpty()) {
-      Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show()
+      Toast.makeText(this, "सब जानकारी भरें", Toast.LENGTH_SHORT).show()
       return
     }
 
     if (selectedResumeUri == null) {
-      Toast.makeText(this, "Please select your resume", Toast.LENGTH_SHORT).show()
+      Toast.makeText(this, "रिज़्यूमे लगाएँ", Toast.LENGTH_SHORT).show()
       return
     }
 
     if (videoId <= 0 && scheduledImageId <= 0) {
-      Toast.makeText(this, "Job details are missing", Toast.LENGTH_SHORT).show()
+      Toast.makeText(this, "काम की जानकारी नहीं मिली", Toast.LENGTH_SHORT).show()
       return
     }
 
     binding.submitButton.isEnabled = false
-    binding.submitButton.text = "Submitting..."
+    binding.submitButton.text = "भेज रहे हैं…"
 
     viewModel.submitApplication(
       videoId = videoId.takeIf { it > 0 },
@@ -144,7 +144,7 @@ class ApplyFormActivity : AppCompatActivity() {
 
     viewModel.submitResult.observe(this) { success ->
       binding.submitButton.isEnabled = true
-      binding.submitButton.text = "Submit Application"
+      binding.submitButton.text = "आवेदन भेजें"
 
       if (success) {
         sharedPrefs.setPrefsData(Pair(SharedPrefsConstant.JOB_STATUS_UPDATE_PENDING, true))
@@ -159,7 +159,7 @@ class ApplyFormActivity : AppCompatActivity() {
       } else {
         Toast.makeText(
           this,
-          viewModel.errorMessage.value ?: "Failed to submit application",
+          viewModel.errorMessage.value ?: "आवेदन नहीं गया, फिर कोशिश करें",
           Toast.LENGTH_LONG,
         ).show()
       }
@@ -167,7 +167,7 @@ class ApplyFormActivity : AppCompatActivity() {
 
     viewModel.isLoading.observe(this) { loading ->
       binding.submitButton.isEnabled = !loading
-      binding.submitButton.text = if (loading) "Submitting..." else "Submit Application"
+      binding.submitButton.text = if (loading) "भेज रहे हैं…" else "आवेदन भेजें"
     }
   }
 
