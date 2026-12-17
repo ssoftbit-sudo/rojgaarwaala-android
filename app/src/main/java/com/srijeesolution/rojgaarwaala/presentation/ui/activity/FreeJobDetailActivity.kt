@@ -120,12 +120,12 @@ class FreeJobDetailActivity : AppCompatActivity(), ManualEdgeToEdge {
         const val EXTRA_JOB = "free_job"
         const val EXTRA_CATEGORY = "free_job_category"
 
-        fun geoUri(job: ScheduledImage): String? {
-            val lat = job.latitude ?: return null
-            val lng = job.longitude ?: return null
-            if (lat == 0.0 && lng == 0.0) return null
-            return "geo:$lat,$lng?q=$lat,$lng"
-        }
+        /** Same rule as the old free job card: a pin, or else the place name. */
+        fun geoUri(job: ScheduledImage): String? = FreeJobFeed.mapGeoUri(
+            job.areaName?.takeIf { it.isNotBlank() } ?: job.location,
+            job.latitude,
+            job.longitude,
+        )
 
         /** Same apply form as the poster viewer. */
         fun apply(context: Context, job: ScheduledImage) {

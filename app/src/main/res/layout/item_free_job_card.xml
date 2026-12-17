@@ -114,7 +114,7 @@
             android:layout_marginEnd="6dp"
             android:background="@drawable/bg_royal_pill_salary"
             android:drawablePadding="4dp"
-            android:drawableStart="@drawable/ic_free_job_money"
+            android:drawableStart="@drawable/ic_rupee_small"
             android:gravity="center_vertical"
             android:maxLines="1"
             android:ellipsize="end"

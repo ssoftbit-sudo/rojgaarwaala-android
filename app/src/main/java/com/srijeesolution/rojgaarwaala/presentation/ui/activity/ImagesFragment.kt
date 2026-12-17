@@ -26,6 +26,7 @@ import com.srijeesolution.rojgaarwaala.databinding.FragmentImagesBinding
 import com.srijeesolution.rojgaarwaala.network.handler.ApiResult
 import com.srijeesolution.rojgaarwaala.presentation.adaptor.ImagesCategoryAdapter
 import com.srijeesolution.rojgaarwaala.presentation.adaptor.FreeJobCardsAdapter
+import com.srijeesolution.rojgaarwaala.presentation.adaptor.FreeJobGridAdapter
 import com.srijeesolution.rojgaarwaala.presentation.viewmodel.HomePageViewModel
 import com.srijeesolution.rojgaarwaala.presentation.viewmodel.MainToolbarViewModel
 import com.srijeesolution.rojgaarwaala.utils.FreeJobFeed
@@ -317,12 +318,31 @@ class ImagesFragment : Fragment() {
                 categoryAdapter = null
                 boundMode = viewMode
             }
+            gridAdapter = null
             flatAdapter?.submit(categories.flatMap { c ->
                 c.images.orEmpty().map { FreeJobItem(job = it, categoryTitle = c.title, categoryIcon = c.iconFile) }
             })
             return
         }
         flatAdapter = null
+        // Royal 8l tile view: one grid, two jobs per row, same detail page on tap.
+        if (boundMode != viewMode || gridAdapter == null) {
+            binding.imagesRecyclerView.layoutManager = androidx.recyclerview.widget.GridLayoutManager(context, 2)
+            gridAdapter = FreeJobGridAdapter(onClick = { item -> openDetail(item) })
+            binding.imagesRecyclerView.adapter = gridAdapter
+            categoryAdapter = null
+            boundMode = viewMode
+        }
+        gridAdapter?.submit(categories.flatMap { c ->
+            c.images.orEmpty().map { FreeJobItem(job = it, categoryTitle = c.title, categoryIcon = c.iconFile) }
+        })
+        return
+    }
+
+    private var gridAdapter: FreeJobGridAdapter? = null
+
+    @Suppress("unused")
+    private fun bindCategoryRows(categories: List<ImageSubItem>) {
         if (boundMode != viewMode || categoryAdapter == null) {
             binding.imagesRecyclerView.layoutManager = LinearLayoutManager(context)
             categoryAdapter = ImagesCategoryAdapter(
@@ -353,6 +373,7 @@ class ImagesFragment : Fragment() {
         boundMode = null
         categoryAdapter = null
         flatAdapter = null
+        gridAdapter = null
         binding.imagesRecyclerView.adapter = null
         binding.imagesRecyclerView.visibility = View.GONE
         binding.noResultsLayout.visibility = if (hasLoaded) View.VISIBLE else View.GONE
