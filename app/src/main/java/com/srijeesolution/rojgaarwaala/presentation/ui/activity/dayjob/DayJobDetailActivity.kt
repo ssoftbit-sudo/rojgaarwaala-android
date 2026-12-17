@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.app.DatePickerDialog
 import android.content.Context
 import android.content.Intent
@@ -69,7 +71,7 @@ class DayJobDetailActivity : AppCompatActivity() {
         val share = pendingShare ?: return@registerForActivityResult
         pendingShare = null
         if (granted[android.Manifest.permission.ACCESS_FINE_LOCATION] == true) startSharing(share.first, share.second)
-        else DayJobUi.toast(this, "लोकेशन की इजाज़त नहीं मिली, इसलिए कंपनी आपको नक्शे पर नहीं देख पाएगी।")
+        else DayJobUi.toast(this, Lang.t("लोकेशन की इजाज़त नहीं मिली, इसलिए कंपनी आपको नक्शे पर नहीं देख पाएगी।", "Location permission was denied, so the company cannot see you on the map."))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -156,10 +158,10 @@ class DayJobDetailActivity : AppCompatActivity() {
         binding.detailCompany.text = listOfNotNull(
             job.company.name,
             DayJobUi.ratingText(job.company.ratingAvg, job.company.ratingCount).ifBlank { null },
-            job.company.paidRate?.let { "$it% मज़दूरों को समय पर पैसा मिला" },
+            job.company.paidRate?.let { Lang.t("$it% मज़दूरों को समय पर पैसा मिला", "$it% of workers were paid on time") },
         ).joinToString(" · ")
         binding.detailWage.text = DayJobFormat.wageText(job)
-        binding.detailWhen.text = "${DayJobFormat.whenText(job.workDate, job.startTime)} · ${job.hours} घंटे"
+        binding.detailWhen.text = Lang.t("${DayJobFormat.whenText(job.workDate, job.startTime)} · ${job.hours} घंटे", "${DayJobFormat.whenText(job.workDate, job.startTime)} · ${job.hours} hours")
         binding.detailPlace.text = listOfNotNull(job.place.ifBlank { null }, job.district).joinToString(" · ")
         binding.detailDistance.text = if (isOwner) "" else DayJobFormat.distanceText(job.distanceKm)
         binding.detailCloses.text = if (job.isAccepting) DayJobFormat.closesInText(job.acceptClosesAt) else DayJobFormat.statusText(job.status)
@@ -209,7 +211,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 })
                 addView(TextView(context).apply {
-                    text = if (slot.left == 0) "${slot.needed} · ✓ Booked" else "${slot.filled}/${slot.needed} · ${slot.left} खाली"
+                    text = if (slot.left == 0) "${slot.needed} · ✓ Booked" else Lang.t("${slot.filled}/${slot.needed} · ${slot.left} खाली", "${slot.filled}/${slot.needed} · ${slot.left} open")
                     setTextColor(ContextCompat.getColor(context, if (slot.left == 0) R.color.day_job_green else R.color.search_hint))
                     textSize = 14f
                 })
@@ -292,36 +294,36 @@ class DayJobDetailActivity : AppCompatActivity() {
             return
         }
         job.canTakeFrom?.let { from ->
-            actions.addView(note("यह काम ${DayJobFormat.dayText(from)} ${DayJobFormat.clockText(from)} से ले सकेंगे। 20 rating के बाद 3 दिन आगे तक का काम ले सकते हैं।", R.color.brand_color_yellow))
-            if (!job.rejectedByMe) actions.addView(button("✗  नहीं, यह काम नहीं", 1) { act { repository.reject(job.id) } })
-            actions.addView(button("🧭  रास्ता देखें", 1) { DayJobUi.directions(this, job) })
+            actions.addView(note(Lang.t("यह काम ${DayJobFormat.dayText(from)} ${DayJobFormat.clockText(from)} से ले सकेंगे। 20 rating के बाद 3 दिन आगे तक का काम ले सकते हैं।", "You can take this job from ${DayJobFormat.dayText(from)} ${DayJobFormat.clockText(from)}. After 20 ratings you can take work up to 3 days ahead."), R.color.brand_color_yellow))
+            if (!job.rejectedByMe) actions.addView(button(Lang.t("✗  नहीं, यह काम नहीं", "✗  No, not this job"), 1) { act { repository.reject(job.id) } })
+            actions.addView(button(Lang.t("🧭  रास्ता देखें", "🧭  Directions"), 1) { DayJobUi.directions(this, job) })
             return
         }
         if (job.reservedForMe) {
-            actions.addView(note("${job.company.name} ने आपको फिर बुलाया है। यह काम ${DayJobFormat.clockText(job.reservedUntil)} तक सिर्फ़ आपके लिए है।", R.color.day_job_green))
+            actions.addView(note(Lang.t("${job.company.name} ने आपको फिर बुलाया है। यह काम ${DayJobFormat.clockText(job.reservedUntil)} तक सिर्फ़ आपके लिए है।", "${job.company.name} called you again. This job is only for you until ${DayJobFormat.clockText(job.reservedUntil)}."), R.color.day_job_green))
         } else if (job.rejectedByMe && job.isAccepting) {
-            actions.addView(note("आपने इस काम को मना किया था। जगह खाली है तो अब भी ले सकते हैं।"))
+            actions.addView(note(Lang.t("आपने इस काम को मना किया था। जगह खाली है तो अब भी ले सकते हैं।", "You declined this job. If a place is open you can still take it.")))
         }
         if (!job.isAccepting) {
-            actions.addView(note("इस काम के लिए अब मज़दूर नहीं लिए जा रहे।"))
+            actions.addView(note(Lang.t("इस काम के लिए अब मज़दूर नहीं लिए जा रहे।", "This job is no longer taking workers.")))
         } else {
             job.slots.filter { it.left > 0 }.forEach { slot ->
                 if (slot.trade in myTrades) {
                     actions.addView(button("", 0) { confirmAccept(job, slot.trade, slot.label) }.apply {
                         // The trade stands out, so with 2-3 kinds of work on one job nobody picks the wrong one.
                         val label = " ${slot.label} "
-                        text = android.text.SpannableStringBuilder("✓  हाँ, ").apply {
+                        text = android.text.SpannableStringBuilder(Lang.t("✓  हाँ, ", "✓  Yes, ")).apply {
                             val from = length
                             append(label)
                             setSpan(android.text.style.BackgroundColorSpan(0xFF1E1E1E.toInt()), from, length, 0)
                             setSpan(android.text.style.ForegroundColorSpan(android.graphics.Color.WHITE), from, length, 0)
                             setSpan(android.text.style.RelativeSizeSpan(1.2f), from, length, 0)
-                            append(" बनकर आऊँगा")
+                            append(Lang.t(" बनकर आऊँगा", " — I will come"))
                             if (job.slots.mapNotNull { it.wagePerDay }.distinct().size > 1) slot.wagePerDay?.let { append(" · ₹$it") }
                         }
                     })
                 } else {
-                    actions.addView(note("${slot.label}: यह जगह लेने के लिए 'काम ढूँढें' में 'बदलें' से इसे अपने काम में जोड़ें।"))
+                    actions.addView(note(Lang.t("${slot.label}: यह जगह लेने के लिए 'काम ढूँढें' में 'बदलें' से इसे अपने काम में जोड़ें।", "${slot.label}: to take this place, add it to your work via 'Change' in 'Find work'.")))
                 }
             }
             if (intent.getBooleanExtra(EXTRA_ACCEPT, false)) {
@@ -330,15 +332,15 @@ class DayJobDetailActivity : AppCompatActivity() {
                     when {
                         open.size == 1 -> confirmAccept(job, open[0].trade, open[0].label)
                         leadsTeam && open.isNotEmpty() -> Unit
-                        open.size > 1 -> DayJobUi.toast(this, "आप किस काम के लिए आएँगे? नीचे चुनें।")
+                        open.size > 1 -> DayJobUi.toast(this, Lang.t("आप किस काम के लिए आएँगे? नीचे चुनें।", "Which work will you come for? Choose below."))
                     }
                 }
             }
-            if (job.slots.none { it.left > 0 }) actions.addView(note("सारी जगह भर गई हैं।"))
-            else if (leadsTeam) actions.addView(button("👥  टीम के साथ हाँ करें", 2) { pickTeam(job) })
-            if (!job.rejectedByMe) actions.addView(button("✗  नहीं, यह काम नहीं", 1) { act { repository.reject(job.id) } })
+            if (job.slots.none { it.left > 0 }) actions.addView(note(Lang.t("सारी जगह भर गई हैं।", "All places are filled.")))
+            else if (leadsTeam) actions.addView(button(Lang.t("👥  टीम के साथ हाँ करें", "👥  Say yes with team"), 2) { pickTeam(job) })
+            if (!job.rejectedByMe) actions.addView(button(Lang.t("✗  नहीं, यह काम नहीं", "✗  No, not this job"), 1) { act { repository.reject(job.id) } })
         }
-        actions.addView(button("🧭  रास्ता देखें", 1) { DayJobUi.directions(this, job) })
+        actions.addView(button(Lang.t("🧭  रास्ता देखें", "🧭  Directions"), 1) { DayJobUi.directions(this, job) })
     }
 
     private fun renderBooked(job: DayJob) {
@@ -352,42 +354,42 @@ class DayJobDetailActivity : AppCompatActivity() {
         holdTimer = null
         when (booking.otStatus) {
             "asked" -> {
-                actions.addView(note("कंपनी पूछ रही है: ${otHoursText(booking.otHours)} और रुक सकते हैं? ₹${booking.otAmount ?: 0} extra मिलेंगे।", R.color.brand_color_yellow))
-                actions.addView(button("✓  हाँ, रुकूँगा", 2) { act { repository.answerOvertime(booking.id, true) } })
-                actions.addView(button("✗  नहीं रुक सकता", 1) { act { repository.answerOvertime(booking.id, false) } })
+                actions.addView(note(Lang.t("कंपनी पूछ रही है: ${otHoursText(booking.otHours)} और रुक सकते हैं? ₹${booking.otAmount ?: 0} extra मिलेंगे।", "The company asks: can you stay ${otHoursText(booking.otHours)} more? You get ₹${booking.otAmount ?: 0} extra."), R.color.brand_color_yellow))
+                actions.addView(button(Lang.t("✓  हाँ, रुकूँगा", "✓  Yes, I will stay"), 2) { act { repository.answerOvertime(booking.id, true) } })
+                actions.addView(button(Lang.t("✗  नहीं रुक सकता", "✗  Cannot stay"), 1) { act { repository.answerOvertime(booking.id, false) } })
             }
             "accepted" -> actions.addView(note("✓ OT: ${otHoursText(booking.otHours)} · ₹${booking.otAmount ?: 0} extra", R.color.day_job_green))
-            "requested" -> actions.addView(note("आपने ${otHoursText(booking.otHours)} OT (₹${booking.otAmount ?: 0}) के लिए पूछा है। कंपनी के जवाब का इंतज़ार।", R.color.brand_color_yellow))
-            "declined" -> actions.addView(note("कंपनी को अभी OT नहीं चाहिए।"))
+            "requested" -> actions.addView(note(Lang.t("आपने ${otHoursText(booking.otHours)} OT (₹${booking.otAmount ?: 0}) के लिए पूछा है। कंपनी के जवाब का इंतज़ार।", "You asked for ${otHoursText(booking.otHours)} OT (₹${booking.otAmount ?: 0}). Waiting for the company."), R.color.brand_color_yellow))
+            "declined" -> actions.addView(note(Lang.t("कंपनी को अभी OT नहीं चाहिए।", "The company does not need OT now.")))
         }
         if (booking.canRequestOvertime) {
-            actions.addView(button("⏱  काम बाक़ी है? OT के लिए पूछें", 1) {
+            actions.addView(button(Lang.t("⏱  काम बाक़ी है? OT के लिए पूछें", "⏱  Work left? Ask for OT"), 1) {
                 val choices = listOf(1.0, 1.5, 2.0, 3.0, 4.0)
-                DayJobUi.pickOne(this, "कितने घंटे और रुक सकते हैं?", choices.map { "${otHoursText(it)} · ₹${(booking.hourlyRate * it).toInt()} extra" }) { i ->
+                DayJobUi.pickOne(this, Lang.t("कितने घंटे और रुक सकते हैं?", "How many more hours can you stay?"), choices.map { "${otHoursText(it)} · ₹${(booking.hourlyRate * it).toInt()} extra" }) { i ->
                     act { repository.requestOvertime(booking.id, choices[i]) }
                 }
             })
         }
         when {
             booking.doneByMe -> actions.addView(note(
-                (if (booking.paidAnswer == "no") "आपने बताया कि पूरा पैसा नहीं मिला। हमारी टीम कंपनी से बात करेगी।"
-                else "✓ Job Done" + (booking.myRating?.let { " · आपने कंपनी को $it ★ दिए" } ?: "")) +
-                    (booking.companyRating?.let { "\nकंपनी ने आपको $it ★ दिए।" } ?: ""),
+                (if (booking.paidAnswer == "no") Lang.t("आपने बताया कि पूरा पैसा नहीं मिला। हमारी टीम कंपनी से बात करेगी।", "You said you were not paid in full. Our team will talk to the company.")
+                else "✓ Job Done" + (booking.myRating?.let { Lang.t(" · आपने कंपनी को $it ★ दिए", " · you gave the company $it ★") } ?: "")) +
+                    (booking.companyRating?.let { Lang.t("\nकंपनी ने आपको $it ★ दिए।", "\nThe company gave you $it ★.") } ?: ""),
                 R.color.day_job_green,
             ))
             booking.canMarkDone -> {
-                actions.addView(note("काम पूरा हुआ? पूरा पैसा मिलने पर Job Done दबाएँ। तभी अगला काम ले पाएँगे।", R.color.text_primary))
-                actions.addView(button("✅  पैसा मिल गया, Job Done", 2) {
-                    DayJobUi.askStars(this, "Job Done", "${job.company.name} को कितने स्टार देंगे?") { stars ->
+                actions.addView(note(Lang.t("काम पूरा हुआ? पूरा पैसा मिलने पर Job Done दबाएँ। तभी अगला काम ले पाएँगे।", "Work finished? Tap Job Done once you are paid in full. Then you can take the next job."), R.color.text_primary))
+                actions.addView(button(Lang.t("✅  पैसा मिल गया, Job Done", "✅  Paid, Job Done"), 2) {
+                    DayJobUi.askStars(this, "Job Done", Lang.t("${job.company.name} को कितने स्टार देंगे?", "How many stars for ${job.company.name}?")) { stars ->
                         act { repository.workerDone(booking.id, true, stars) }
                     }
                 })
-                actions.addView(button("⚠️  पूरा पैसा नहीं मिला", 1) {
+                actions.addView(button(Lang.t("⚠️  पूरा पैसा नहीं मिला", "⚠️  Not paid in full"), 1) {
                     AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-                        .setTitle("पूरा पैसा नहीं मिला?")
-                        .setMessage("हमारी टीम कंपनी से बात करेगी। आप नया काम ले सकेंगे।")
-                        .setPositiveButton("हाँ, नहीं मिला") { _, _ -> act { repository.workerDone(booking.id, false, null) } }
-                        .setNegativeButton("रहने दें", null)
+                        .setTitle(Lang.t("पूरा पैसा नहीं मिला?", "Not paid in full?"))
+                        .setMessage(Lang.t("हमारी टीम कंपनी से बात करेगी। आप नया काम ले सकेंगे।", "Our team will talk to the company. You can take new work."))
+                        .setPositiveButton(Lang.t("हाँ, नहीं मिला", "Yes, not paid")) { _, _ -> act { repository.workerDone(booking.id, false, null) } }
+                        .setNegativeButton(Lang.t("रहने दें", "Cancel"), null)
                         .show()
                 })
             }
@@ -396,31 +398,31 @@ class DayJobDetailActivity : AppCompatActivity() {
                 R.color.day_job_green,
             ))
             booking.confirmAsked && !booking.confirmed && job.isAccepting -> {
-                actions.addView(note("क्या आप इस काम पर आ रहे हैं?", R.color.text_primary))
-                actions.addView(button("हाँ, मैं आ रहा हूँ", 2) { act { repository.confirm(booking.id, true) } })
-                actions.addView(button("नहीं आ पाऊँगा, कंपनी को बताएँ", 1) { act { repository.confirm(booking.id, false) } })
+                actions.addView(note(Lang.t("क्या आप इस काम पर आ रहे हैं?", "Are you coming to this job?"), R.color.text_primary))
+                actions.addView(button(Lang.t("हाँ, मैं आ रहा हूँ", "Yes, I am coming"), 2) { act { repository.confirm(booking.id, true) } })
+                actions.addView(button(Lang.t("नहीं आ पाऊँगा, कंपनी को बताएँ", "Cannot come, tell the company"), 1) { act { repository.confirm(booking.id, false) } })
             }
             booking.started -> Unit
             else -> actions.addView(note(
-                (if (booking.confirmed) "✓ आपने पक्का किया। " else "") +
-                    "आप $trade बनकर जा रहे हैं। समय पर पहुँचें, कुछ बदले तो कंपनी को Call करें।",
+                (if (booking.confirmed) Lang.t("✓ आपने पक्का किया। ", "✓ You confirmed. ") else "") +
+                    Lang.t("आप $trade बनकर जा रहे हैं। समय पर पहुँचें, कुछ बदले तो कंपनी को Call करें।", "You are going as $trade. Be on time; call the company if anything changes."),
                 R.color.day_job_green,
             ))
         }
         // On site: the worker tells this code to the supervisor, who types it to start the work.
         if (booking.started) {
-            actions.addView(note("✅ काम शुरू हो गया। आपकी हाज़िरी लग गई।", R.color.day_job_green).apply { textSize = 18f })
+            actions.addView(note(Lang.t("✅ काम शुरू हो गया। आपकी हाज़िरी लग गई।", "✅ Work started. Your attendance is marked."), R.color.day_job_green).apply { textSize = 18f })
             if (!booking.doneByCompany) actions.addView(workTimeline(booking.startedAt, booking.workEndsAt))
             booking.doneCode?.let { code ->
-                actions.addView(codeBox("काम पूरा कोड", code, "यह कोड सुपरवाइज़र को बताएँ। वह डालेगा तो काम पूरा होगा।"))
-                actions.addView(button("🔊  कोड सुनें", 1) {
+                actions.addView(codeBox(Lang.t("काम पूरा कोड", "Work done code"), code, Lang.t("यह कोड सुपरवाइज़र को बताएँ। वह डालेगा तो काम पूरा होगा।", "Tell this code to the supervisor. Work is complete when they enter it.")))
+                actions.addView(button(Lang.t("🔊  कोड सुनें", "🔊  Hear code"), 1) {
                     com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.speak(this,
                         "आपका काम पूरा कोड है: ${code.toCharArray().joinToString(", ")}। यह कोड सुपरवाइज़र को बताएँ।", always = true)
                 })
             }
         } else booking.startCode?.let { code ->
-            actions.addView(codeBox("काम शुरू कोड", code, "आप साइट पर पहुँच गए। यह कोड सुपरवाइज़र को बताएँ। वह डालेगा तो हाज़िरी लगेगी।"))
-            actions.addView(button("🔊  कोड सुनें", 1) {
+            actions.addView(codeBox(Lang.t("काम शुरू कोड", "Work start code"), code, Lang.t("आप साइट पर पहुँच गए। यह कोड सुपरवाइज़र को बताएँ। वह डालेगा तो हाज़िरी लगेगी।", "You reached the site. Tell this code to the supervisor; attendance is marked when they enter it.")))
+            actions.addView(button(Lang.t("🔊  कोड सुनें", "🔊  Hear code"), 1) {
                 com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.speak(this,
                     "आपका काम शुरू कोड है: ${code.toCharArray().joinToString(", ")}। यह कोड सुपरवाइज़र को बताएँ।", always = true)
             })
@@ -428,13 +430,13 @@ class DayJobDetailActivity : AppCompatActivity() {
         // On the way: nothing is shared until the worker taps this.
         val sharingHere = com.srijeesolution.rojgaarwaala.utils.DayJobTrackingService.activeBooking(this) == booking.id
         when {
-            booking.arrived -> actions.addView(note("✓ आप काम की जगह पहुँच गए।", R.color.day_job_green))
+            booking.arrived -> actions.addView(note(Lang.t("✓ आप काम की जगह पहुँच गए।", "✓ You reached the work place."), R.color.day_job_green))
             // Once on the way the company keeps seeing them until they arrive; no stop button.
-            sharingHere -> actions.addView(note("● कंपनी आपको नक्शे पर देख रही है। पहुँचते ही अपने-आप बंद हो जाएगा।", R.color.day_job_green))
-            booking.canShareLocation -> actions.addView(button("🛵  घर से निकल पड़ा", 0) { askToShare(booking.id, job.id) })
+            sharingHere -> actions.addView(note(Lang.t("● कंपनी आपको नक्शे पर देख रही है। पहुँचते ही अपने-आप बंद हो जाएगा।", "● The company can see you on the map. It stops on its own when you arrive."), R.color.day_job_green))
+            booking.canShareLocation -> actions.addView(button(Lang.t("🛵  घर से निकल पड़ा", "🛵  Left home"), 0) { askToShare(booking.id, job.id) })
         }
-        actions.addView(button("📞  कंपनी को Call करें", 2) { DayJobUi.call(this, job.company.phone) })
-        actions.addView(button("🧭  रास्ता देखें", 1) { DayJobUi.directions(this, job) })
+        actions.addView(button(Lang.t("📞  कंपनी को Call करें", "📞  Call company"), 2) { DayJobUi.call(this, job.company.phone) })
+        actions.addView(button(Lang.t("🧭  रास्ता देखें", "🧭  Directions"), 1) { DayJobUi.directions(this, job) })
     }
 
     private fun codeBox(title: String, code: String, hint: String) = LinearLayout(this).apply {
@@ -479,7 +481,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                 start()
             }
         })
-        addView(note(if (running) "काम चल रहा है" else "काम का समय पूरा हुआ", R.color.text_primary).apply { gravity = Gravity.CENTER; textSize = 16f })
+        addView(note(if (running) Lang.t("काम चल रहा है", "Work in progress") else Lang.t("काम का समय पूरा हुआ", "Work time is over"), R.color.text_primary).apply { gravity = Gravity.CENTER; textSize = 16f })
         addView(android.widget.ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
             if (start != null && end != null) {
@@ -494,26 +496,26 @@ class DayJobDetailActivity : AppCompatActivity() {
     private fun renderOwner(job: DayJob) {
         val actions = binding.detailActions
         if (job.status == "in_review") {
-            actions.addView(note("कंपनी की जाँच पूरी होते ही यह काम सबको दिखेगा।"))
+            actions.addView(note(Lang.t("कंपनी की जाँच पूरी होते ही यह काम सबको दिखेगा।", "Everyone will see this job once the company check is done.")))
         } else if (job.teamsTurnNow) {
-            actions.addView(note("अभी पास की टीमों से एक-एक करके पूछ रहे हैं। बची जगह के लिए फिर सबको ख़बर जाएगी।", R.color.brand_color_yellow))
+            actions.addView(note(Lang.t("अभी पास की टीमों से एक-एक करके पूछ रहे हैं। बची जगह के लिए फिर सबको ख़बर जाएगी।", "Asking nearby teams one by one. Everyone will be alerted for the places left."), R.color.brand_color_yellow))
         } else if (job.reservedUntil != null) {
-            actions.addView(note("यह काम ${DayJobFormat.clockText(job.reservedUntil)} तक सिर्फ़ उसी मज़दूर के लिए रखा है जिसे आपने फिर बुलाया। उसके बाद सबको ख़बर जाएगी।", R.color.day_job_green))
+            actions.addView(note(Lang.t("यह काम ${DayJobFormat.clockText(job.reservedUntil)} तक सिर्फ़ उसी मज़दूर के लिए रखा है जिसे आपने फिर बुलाया। उसके बाद सबको ख़बर जाएगी।", "Until ${DayJobFormat.clockText(job.reservedUntil)} this job is held for the worker you called again. Then everyone is alerted."), R.color.day_job_green))
         } else if (job.notifiedCount > 0) {
             actions.addView(note("${job.radiusKm} km के ${job.notifiedCount} ${if (job.notifiedCount == 1) "मज़दूर" else "मज़दूरों"} को ख़बर भेजी गई।"))
         }
         if (job.canTrack && job.filledTotal > 0) {
-            actions.addView(button("🗺  नक्शे पर देखें, कौन कहाँ है", 2) { startActivity(DayJobTrackActivity.intent(this, job.id)) })
+            actions.addView(button(Lang.t("🗺  नक्शे पर देखें, कौन कहाँ है", "🗺  See who is where on the map"), 2) { startActivity(DayJobTrackActivity.intent(this, job.id)) })
         }
         if (job.canAskOvertime && job.bookings.orEmpty().any { it.started && !it.companyDone }) {
-            actions.addView(button("⏱  OT माँगें (ज़्यादा देर रुकें)", 0) { askOvertime(job) })
+            actions.addView(button(Lang.t("⏱  OT माँगें (ज़्यादा देर रुकें)", "⏱  Ask for OT (stay longer)"), 0) { askOvertime(job) })
         }
         val waitingDone = job.bookings.orEmpty().filter { it.canPlainDone }
         if (waitingDone.isNotEmpty()) {
-            actions.addView(note("काम पूरा हुआ? मज़दूरों को स्टार देकर Job Done दबाएँ। तभी नया काम डाल पाएँगे।", R.color.text_primary))
-            if (waitingDone.size > 1) actions.addView(button("✅  सबका Job Done (${waitingDone.size})", 2) {
-                DayJobUi.askStars(this, "सबका Job Done", "सभी ${waitingDone.size} मज़दूरों को कितने स्टार देंगे? किसी को अलग देना हो तो नीचे उसके नाम पर Job Done दबाएँ।") { stars ->
-                    act(then = { afterDone("सबका") }) { repository.companyDoneAll(job.id, stars) }
+            actions.addView(note(Lang.t("काम पूरा हुआ? मज़दूरों को स्टार देकर Job Done दबाएँ। तभी नया काम डाल पाएँगे।", "Work finished? Rate workers and tap Job Done. Then you can post new work."), R.color.text_primary))
+            if (waitingDone.size > 1) actions.addView(button(Lang.t("✅  सबका Job Done (${waitingDone.size})", "✅  Job Done for all (${waitingDone.size})"), 2) {
+                DayJobUi.askStars(this, Lang.t("सबका Job Done", "Job Done for all"), Lang.t("सभी ${waitingDone.size} मज़दूरों को कितने स्टार देंगे? किसी को अलग देना हो तो नीचे उसके नाम पर Job Done दबाएँ।", "How many stars for all ${waitingDone.size} workers? To rate someone differently, tap Job Done on their name below.")) { stars ->
+                    act(then = { afterDone(Lang.t("सबका", "All")) }) { repository.companyDoneAll(job.id, stars) }
                 }
             })
         }
@@ -521,16 +523,16 @@ class DayJobDetailActivity : AppCompatActivity() {
         val stillComing = job.bookings.orEmpty().any { it.status == "accepted" && !it.companyDone }
         if (!stillComing && job.reservedUntil == null) {
             val callBack = job.bookings.orEmpty().filter { it.canRebook }
-            if (callBack.isNotEmpty()) actions.addView(button("🔁  कल वाले लेबर बुलाएँ (${callBack.size})", 2) { askRebookAll(callBack) })
-            actions.addView(button(if (callBack.isEmpty()) "🔁  दोबारा बुक करें" else "➕  नए लेबर बुलाएँ", 0) { askRepost(job) })
+            if (callBack.isNotEmpty()) actions.addView(button(Lang.t("🔁  कल वाले लेबर बुलाएँ (${callBack.size})", "🔁  Call yesterday's workers (${callBack.size})"), 2) { askRebookAll(callBack) })
+            actions.addView(button(if (callBack.isEmpty()) Lang.t("🔁  दोबारा बुक करें", "🔁  Book again") else Lang.t("➕  नए लेबर बुलाएँ", "➕  Call new workers"), 0) { askRepost(job) })
         }
         if (job.canCancel ?: (job.status in listOf("in_review", "open", "full", "closed"))) {
-            actions.addView(button("🚫  काम रद्द करें", 1) {
+            actions.addView(button(Lang.t("🚫  काम रद्द करें", "🚫  Cancel job"), 1) {
                 AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-                    .setTitle("यह काम रद्द करें?")
-                    .setMessage("जिसने भी हाँ कहा है, सबको ख़बर जाएगी।")
-                    .setPositiveButton("काम रद्द करें") { _, _ -> act { repository.cancelJob(job.id) } }
-                    .setNegativeButton("नहीं", null)
+                    .setTitle(Lang.t("यह काम रद्द करें?", "Cancel this job?"))
+                    .setMessage(Lang.t("जिसने भी हाँ कहा है, सबको ख़बर जाएगी।", "Everyone who said yes will be told."))
+                    .setPositiveButton(Lang.t("काम रद्द करें", "Cancel job")) { _, _ -> act { repository.cancelJob(job.id) } }
+                    .setNegativeButton(Lang.t("नहीं", "No"), null)
                     .show()
             })
         }
@@ -539,8 +541,8 @@ class DayJobDetailActivity : AppCompatActivity() {
         list.removeAllViews()
         val coming = job.bookings.orEmpty().filter { it.status == "accepted" || it.status == "no_show" }
         binding.detailWorkersTitle.visibility = View.VISIBLE
-        binding.detailWorkersTitle.text = "कौन आ रहा है (${job.filledTotal}/${job.neededTotal})"
-        if (coming.isEmpty()) list.addView(note("अभी कोई नहीं। कोई हाँ करेगा तो आपको ख़बर आएगी।"))
+        binding.detailWorkersTitle.text = Lang.t("कौन आ रहा है (${job.filledTotal}/${job.neededTotal})", "Who is coming (${job.filledTotal}/${job.neededTotal})")
+        if (coming.isEmpty()) list.addView(note(Lang.t("अभी कोई नहीं। कोई हाँ करेगा तो आपको ख़बर आएगी।", "No one yet. You will be told when someone says yes.")))
         // A team shows as one block with a single Call, to its leader.
         val teams = coming.filter { it.teamName != null }.groupBy { it.teamName!! }
         teams.forEach { (name, people) ->
@@ -554,7 +556,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                 addView(TextView(context).apply {
                     val lines = people.joinToString("\n") { b ->
                         "• ${b.name ?: "मज़दूर"} · ${b.tradeLabel.orEmpty()}" + when {
-                            b.status == "no_show" -> " · नहीं आया"
+                            b.status == "no_show" -> Lang.t(" · नहीं आया", " · did not come")
                             b.companyDone -> " · Job Done ${b.companyRating ?: ""}★"
                             b.confirmed -> " · ✓"
                             else -> ""
@@ -571,7 +573,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                     setTextColor(ContextCompat.getColor(context, R.color.day_job_on_green))
                     setBackgroundResource(R.drawable.bg_day_job_green_button)
                     setPadding(DayJobUi.dp(context, 16), DayJobUi.dp(context, 8), DayJobUi.dp(context, 16), DayJobUi.dp(context, 8))
-                    contentDescription = "लीडर को Call करें"
+                    contentDescription = Lang.t("लीडर को Call करें", "Call leader")
                     setOnClickListener { DayJobUi.call(context, people.first().callMobile) }
                 })
             })
@@ -589,7 +591,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 })
                 addView(TextView(context).apply {
-                    text = "बुलाएँ"
+                    text = Lang.t("बुलाएँ", "Call")
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                     setTextColor(ContextCompat.getColor(context, R.color.brand_color_yellow))
                     setPadding(DayJobUi.dp(context, 12), DayJobUi.dp(context, 6), DayJobUi.dp(context, 12), DayJobUi.dp(context, 6))
@@ -607,24 +609,24 @@ class DayJobDetailActivity : AppCompatActivity() {
                     .apply { bottomMargin = DayJobUi.dp(context, 8) }
                 addView(TextView(context).apply {
                     val state = when {
-                        b.status == "no_show" -> " · नहीं आया"
-                        b.onHold -> " · बुक कर रहा है (4 मिनट)"
+                        b.status == "no_show" -> Lang.t(" · नहीं आया", " · did not come")
+                        b.onHold -> Lang.t(" · बुक कर रहा है (4 मिनट)", " · booking (4 min)")
                         b.companyDone -> " · Job Done, आपने ${b.companyRating ?: ""}★ दिए"
                         b.otStatus == "requested" -> " · OT माँगा: ${otHoursText(b.otHours)}, ₹${b.otAmount ?: 0}"
-                        b.otStatus == "asked" -> " · OT पूछा, जवाब बाक़ी"
+                        b.otStatus == "asked" -> Lang.t(" · OT पूछा, जवाब बाक़ी", " · OT asked, awaiting reply")
                         b.otStatus == "accepted" -> " · OT हाँ: ${otHoursText(b.otHours)}, ₹${b.otAmount ?: 0}"
-                        b.otStatus == "declined" -> " · OT नहीं"
-                        b.confirmed -> " · ✓ पक्का आएगा"
+                        b.otStatus == "declined" -> Lang.t(" · OT नहीं", " · no OT")
+                        b.confirmed -> Lang.t(" · ✓ पक्का आएगा", " · ✓ confirmed")
                         else -> ""
                     }
                     val rating = DayJobUi.ratingText(b.workerRatingAvg, b.workerRatingCount)
                     val who = "${b.name ?: "मज़दूर"} · ${b.tradeLabel.orEmpty()}"
-                    val arrival = if (b.arrived && !b.started) " · ✓ पहुँच गया" else ""
-                    val facts = listOfNotNull(b.workerAge?.let { "$it साल" }, b.workerExperienceYears?.let { "$it साल का अनुभव" })
+                    val arrival = if (b.arrived && !b.started) Lang.t(" · ✓ पहुँच गया", " · ✓ arrived") else ""
+                    val facts = listOfNotNull(b.workerAge?.let { Lang.t("$it साल", "$it yrs") }, b.workerExperienceYears?.let { Lang.t("$it साल का अनुभव", "$it years experience") })
                         .joinToString(" · ").let { if (it.isEmpty()) "" else " · $it" }
                     val detail = (facts + state + arrival).removePrefix(" · ")
                     text = android.text.SpannableString("$who${if (rating.isBlank()) "" else "  $rating"}" + (if (detail.isEmpty()) "" else "\n$detail") +
-                        if (b.notPaid) "\nमज़दूर ने कहा: पूरा पैसा नहीं मिला" else "").apply {
+                        if (b.notPaid) Lang.t("\nमज़दूर ने कहा: पूरा पैसा नहीं मिला", "\nWorker says: not paid in full") else "").apply {
                         setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, who.length, 0)
                         setSpan(android.text.style.RelativeSizeSpan(1.2f), 0, who.length, 0)
                         setSpan(android.text.style.ForegroundColorSpan(ContextCompat.getColor(context, R.color.brand_color_yellow)), 0, who.length, 0)
@@ -663,7 +665,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                     if (b.status == "accepted" && b.workerId > 0) addView(TextView(context).apply {
                         text = if (b.favourite) "★" else "☆"
                         textSize = 22f
-                        contentDescription = if (b.favourite) "पसंदीदा से हटाएँ" else "पसंदीदा में जोड़ें"
+                        contentDescription = if (b.favourite) Lang.t("पसंदीदा से हटाएँ", "Remove from favourites") else Lang.t("पसंदीदा में जोड़ें", "Add to favourites")
                         setTextColor(ContextCompat.getColor(context, R.color.brand_color_yellow))
                         setPadding(DayJobUi.dp(context, 8), 0, DayJobUi.dp(context, 8), 0)
                         setOnClickListener { act { repository.toggleFavourite(b.workerId) } }
@@ -677,31 +679,31 @@ class DayJobDetailActivity : AppCompatActivity() {
                 }
                 addView(extraRow, childCount - 1)
                 if (b.otStatus == "requested") extraRow.addView(TextView(context).apply {
-                    text = "OT हाँ/ना"
+                    text = Lang.t("OT हाँ/ना", "OT yes/no")
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                     setTextColor(ContextCompat.getColor(context, R.color.brand_color_yellow))
                     setPadding(DayJobUi.dp(context, 10), DayJobUi.dp(context, 8), DayJobUi.dp(context, 10), DayJobUi.dp(context, 8))
                     setOnClickListener { decideOvertime(b) }
                 })
                 if (b.canRebook && b.companyDone) extraRow.addView(TextView(context).apply {
-                    text = if (b.companyDone) "फिर बुलाएँ" else "कल फिर बुलाएँ"
+                    text = if (b.companyDone) Lang.t("फिर बुलाएँ", "Call again") else Lang.t("कल फिर बुलाएँ", "Call again tomorrow")
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                     setTextColor(ContextCompat.getColor(context, R.color.day_job_green))
                     setPadding(DayJobUi.dp(context, 10), DayJobUi.dp(context, 8), DayJobUi.dp(context, 10), DayJobUi.dp(context, 8))
-                    setOnClickListener { askRebook(b.id, b.name ?: "मज़दूर") }
+                    setOnClickListener { askRebook(b.id, b.name ?: Lang.t("मज़दूर", "Worker")) }
                 })
                 if (b.started) extraRow.addView(TextView(context).apply {
-                    text = "✅ काम शुरू"
+                    text = Lang.t("✅ काम शुरू", "✅ Work started")
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                     setTextColor(ContextCompat.getColor(context, R.color.day_job_green))
                     setPadding(DayJobUi.dp(context, 10), DayJobUi.dp(context, 8), DayJobUi.dp(context, 10), DayJobUi.dp(context, 8))
                 }) else if (b.canStart) extraRow.addView(TextView(context).apply {
-                    text = "▶ काम शुरू (कोड डालें)"
+                    text = Lang.t("▶ काम शुरू (कोड डालें)", "▶ Start work (enter code)")
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                     setTextColor(ContextCompat.getColor(context, R.color.day_job_on_green))
                     setBackgroundResource(R.drawable.bg_day_job_green_button)
                     setPadding(DayJobUi.dp(context, 14), DayJobUi.dp(context, 8), DayJobUi.dp(context, 14), DayJobUi.dp(context, 8))
-                    setOnClickListener { askStartCode(b.id, b.name ?: "मज़दूर") }
+                    setOnClickListener { askStartCode(b.id, b.name ?: Lang.t("मज़दूर", "Worker")) }
                 })
                 if (b.canPlainDone) actionsRow.addView(TextView(context).apply {
                     text = "Job Done"
@@ -710,20 +712,20 @@ class DayJobDetailActivity : AppCompatActivity() {
                     setPadding(DayJobUi.dp(context, 10), DayJobUi.dp(context, 8), DayJobUi.dp(context, 10), DayJobUi.dp(context, 8))
                     setOnClickListener {
                         DayJobUi.askStars(this@DayJobDetailActivity, "Job Done", "${b.name ?: "मज़दूर"} को कितने स्टार देंगे?") { stars ->
-                            act(then = { afterDone(b.name ?: "मज़दूर") }) { repository.companyDone(b.id, stars) }
+                            act(then = { afterDone(b.name ?: Lang.t("मज़दूर", "Worker")) }) { repository.companyDone(b.id, stars) }
                         }
                     }
                 })
                 if (b.canMarkNoShow) actionsRow.addView(TextView(context).apply {
-                    text = "नहीं आया"
+                    text = Lang.t("नहीं आया", "Did not come")
                     setTextColor(ContextCompat.getColor(context, R.color.new_tag_red))
                     setPadding(DayJobUi.dp(context, 10), DayJobUi.dp(context, 8), DayJobUi.dp(context, 10), DayJobUi.dp(context, 8))
                     setOnClickListener {
                         AlertDialog.Builder(this@DayJobDetailActivity, R.style.Theme_Rojgaarwaala_AlertDialog)
                             .setTitle("${b.name ?: "मज़दूर"} नहीं आया?")
-                            .setMessage("तभी दबाएँ जब वह बिल्कुल नहीं आया। काम छोड़ने वालों को कम काम की ख़बर जाती है।")
-                            .setPositiveButton("हाँ, नहीं आया") { _, _ -> act { repository.markNoShow(b.id) } }
-                            .setNegativeButton("रहने दें", null)
+                            .setMessage(Lang.t("तभी दबाएँ जब वह बिल्कुल नहीं आया। काम छोड़ने वालों को कम काम की ख़बर जाती है।", "Tap only if they did not come at all. No-shows get fewer job alerts."))
+                            .setPositiveButton(Lang.t("हाँ, नहीं आया", "Yes, did not come")) { _, _ -> act { repository.markNoShow(b.id) } }
+                            .setNegativeButton(Lang.t("रहने दें", "Cancel"), null)
                             .show()
                     }
                 })
@@ -736,17 +738,17 @@ class DayJobDetailActivity : AppCompatActivity() {
                     }
                     addView(finishRow, childCount - 1)
                     finishRow.addView(TextView(context).apply {
-                        text = if (sent) "✅ कोड डालें" else "✅ काम पूरा (कोड बनाएँ)"
+                        text = if (sent) Lang.t("✅ कोड डालें", "✅ Enter code") else Lang.t("✅ काम पूरा (कोड बनाएँ)", "✅ Work done (make code)")
                         setTypeface(typeface, android.graphics.Typeface.BOLD)
                         setTextColor(ContextCompat.getColor(context, R.color.day_job_on_green))
                         setBackgroundResource(R.drawable.bg_day_job_green_button)
                         setPadding(DayJobUi.dp(context, 14), DayJobUi.dp(context, 8), DayJobUi.dp(context, 14), DayJobUi.dp(context, 8))
                         setOnClickListener {
-                            if (sent) askDoneCode(b.id, b.name ?: "मज़दूर") else act(failAsDialog = true) { repository.askDoneCode(b.id) }
+                            if (sent) askDoneCode(b.id, b.name ?: Lang.t("मज़दूर", "Worker")) else act(failAsDialog = true) { repository.askDoneCode(b.id) }
                         }
                     })
                     if (b.otStatus != "accepted") finishRow.addView(TextView(context).apply {
-                        text = "⏱ ओवरटाइम"
+                        text = Lang.t("⏱ ओवरटाइम", "⏱ Overtime")
                         setTypeface(typeface, android.graphics.Typeface.BOLD)
                         setTextColor(ContextCompat.getColor(context, R.color.brand_color_yellow))
                         setPadding(DayJobUi.dp(context, 10), DayJobUi.dp(context, 8), DayJobUi.dp(context, 10), DayJobUi.dp(context, 8))
@@ -754,7 +756,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                     })
                 }
                 if (b.canCancel) actionsRow.addView(TextView(context).apply {
-                    text = "❌ रद्द"
+                    text = Lang.t("❌ रद्द", "❌ Cancel")
                     setTextColor(ContextCompat.getColor(context, R.color.new_tag_red))
                     setPadding(DayJobUi.dp(context, 10), DayJobUi.dp(context, 8), DayJobUi.dp(context, 10), DayJobUi.dp(context, 8))
                     setOnClickListener {
@@ -766,16 +768,16 @@ class DayJobDetailActivity : AppCompatActivity() {
                             }
                             // The company's own reason: say first that its rating drops.
                             AlertDialog.Builder(this@DayJobDetailActivity, R.style.Theme_Rojgaarwaala_AlertDialog)
-                                .setTitle("आपकी रेटिंग घटेगी")
-                                .setMessage("\"$reason\" आपकी तरफ़ का कारण है। इससे रद्द करने पर आपकी कंपनी को 1★ मिलेगा और रेटिंग घटेगी। फिर भी रद्द करें?")
-                                .setPositiveButton("हाँ, रद्द करें") { _, _ -> act(failAsDialog = true) { repository.companyCancel(b.id, reason) } }
-                                .setNegativeButton("नहीं", null)
+                                .setTitle(Lang.t("आपकी रेटिंग घटेगी", "Your rating will drop"))
+                                .setMessage(Lang.t("\"$reason\" आपकी तरफ़ का कारण है। इससे रद्द करने पर आपकी कंपनी को 1★ मिलेगा और रेटिंग घटेगी। फिर भी रद्द करें?", "\"$reason\" is a reason on your side. Cancelling gives your company 1★ and lowers the rating. Cancel anyway?"))
+                                .setPositiveButton(Lang.t("हाँ, रद्द करें", "Yes, cancel")) { _, _ -> act(failAsDialog = true) { repository.companyCancel(b.id, reason) } }
+                                .setNegativeButton(Lang.t("नहीं", "No"), null)
                                 .show()
                         }
                     }
                 })
                 if (job.canTrack && b.status == "accepted" && !b.arrived) actionsRow.addView(TextView(context).apply {
-                    text = "📍 लोकेशन"
+                    text = Lang.t("📍 लोकेशन", "📍 Location")
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                     setTextColor(ContextCompat.getColor(context, R.color.brand_color_yellow))
                     setPadding(DayJobUi.dp(context, 10), DayJobUi.dp(context, 8), DayJobUi.dp(context, 10), DayJobUi.dp(context, 8))
@@ -808,31 +810,31 @@ class DayJobDetailActivity : AppCompatActivity() {
             DayJobUi.readable(this)
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             filters = arrayOf(android.text.InputFilter.LengthFilter(4))
-            hint = "4 अंक का कोड"
+            hint = Lang.t("4 अंक का कोड", "4-digit code")
             textSize = 28f
             gravity = Gravity.CENTER
             letterSpacing = 0.3f
         }
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-            .setTitle("$name का काम शुरू करें")
-            .setMessage("$name से उनके फ़ोन पर दिख रहा कोड पूछें और यहाँ डालें।")
+            .setTitle(Lang.t("$name का काम शुरू करें", "Start work for $name"))
+            .setMessage(Lang.t("$name से उनके फ़ोन पर दिख रहा कोड पूछें और यहाँ डालें।", "Ask $name for the code on their phone and enter it here."))
             .setView(android.widget.FrameLayout(this).apply {
                 setPadding(DayJobUi.dp(context, 24), 0, DayJobUi.dp(context, 24), 0)
                 addView(input)
             })
-            .setPositiveButton("काम शुरू ✓") { _, _ -> act(failAsDialog = true) { repository.startWork(bookingId, input.text.toString().trim()) } }
-            .setNegativeButton("रहने दें", null)
+            .setPositiveButton(Lang.t("काम शुरू ✓", "Start work ✓")) { _, _ -> act(failAsDialog = true) { repository.startWork(bookingId, input.text.toString().trim()) } }
+            .setNegativeButton(Lang.t("रहने दें", "Cancel"), null)
             .show()
     }
 
     /** Job Done given: only two ways on — more work (ask OT) or the worker goes home. */
     private fun afterDone(name: String) {
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-            .setTitle("✓ $name का Job Done")
-            .setMessage("अब क्या करना है?")
+            .setTitle(Lang.t("✓ $name का Job Done", "✓ Job Done for $name"))
+            .setMessage(Lang.t("अब क्या करना है?", "What next?"))
             .setCancelable(false)
-            .setPositiveButton("⏱  काम बाकी है? OT पूछें") { _, _ -> job?.let { askOvertime(it) } }
-            .setNegativeButton("🏠  घर जाना है") { _, _ -> }
+            .setPositiveButton(Lang.t("⏱  काम बाकी है? OT पूछें", "⏱  Work left? Ask OT")) { _, _ -> job?.let { askOvertime(it) } }
+            .setNegativeButton(Lang.t("🏠  घर जाना है", "🏠  Going home")) { _, _ -> }
             .show()
     }
 
@@ -842,24 +844,24 @@ class DayJobDetailActivity : AppCompatActivity() {
             DayJobUi.readable(this)
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             filters = arrayOf(android.text.InputFilter.LengthFilter(4))
-            hint = "4 अंक का कोड"
+            hint = Lang.t("4 अंक का कोड", "4-digit code")
             textSize = 28f
             gravity = Gravity.CENTER
         }
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-            .setTitle("$name का काम पूरा करें")
-            .setMessage("$name से उनके फ़ोन पर दिख रहा कोड पूछें और यहाँ डालें।")
+            .setTitle(Lang.t("$name का काम पूरा करें", "Finish work for $name"))
+            .setMessage(Lang.t("$name से उनके फ़ोन पर दिख रहा कोड पूछें और यहाँ डालें।", "Ask $name for the code on their phone and enter it here."))
             .setView(android.widget.FrameLayout(this).apply {
                 setPadding(DayJobUi.dp(context, 24), 0, DayJobUi.dp(context, 24), 0)
                 addView(input)
             })
-            .setPositiveButton("आगे") { _, _ ->
+            .setPositiveButton(Lang.t("आगे", "Next")) { _, _ ->
                 val code = input.text.toString().trim()
-                DayJobUi.askStars(this, "Job Done", "$name को कितने स्टार देंगे?") { stars ->
+                DayJobUi.askStars(this, "Job Done", Lang.t("$name को कितने स्टार देंगे?", "How many stars for $name?")) { stars ->
                     act(failAsDialog = true, then = { afterDone(name) }) { repository.finishWork(bookingId, code, stars) }
                 }
             }
-            .setNegativeButton("रहने दें", null)
+            .setNegativeButton(Lang.t("रहने दें", "Cancel"), null)
             .show()
     }
 
@@ -872,22 +874,22 @@ class DayJobDetailActivity : AppCompatActivity() {
         val actions = binding.detailActions
         val seats = job.neededTotal - job.filledTotal
         if (turn.status == "yes") {
-            actions.addView(note("आपकी टीम की बारी है। $seats लोग चाहिए। लोग चुनकर पक्का करें।", R.color.day_job_green))
-            val left = note("", R.color.brand_color_yellow).apply { textSize = 18f; tag = turn.pickBy to " में लोग चुनें, नहीं तो काम अगली टीम को जाएगा।" }
+            actions.addView(note(Lang.t("आपकी टीम की बारी है। $seats लोग चाहिए। लोग चुनकर पक्का करें।", "Your team's turn. $seats people needed. Pick people and confirm."), R.color.day_job_green))
+            val left = note("", R.color.brand_color_yellow).apply { textSize = 18f; tag = turn.pickBy to Lang.t(" में लोग चुनें, नहीं तो काम अगली टीम को जाएगा।", " to pick people, or the job goes to the next team.") }
             holdTimer = left
             updateHoldTimer()
             actions.addView(left)
-            actions.addView(button("✓  टीम के लोग चुनें", 2) { pickTeam(job) })
+            actions.addView(button(Lang.t("✓  टीम के लोग चुनें", "✓  Pick team members"), 2) { pickTeam(job) })
         } else {
-            actions.addView(note("आपकी टीम के लिए काम आया है: $seats लोग चाहिए। सबसे पहले आपको पूछा जा रहा है।", R.color.text_primary))
-            val left = note("", R.color.brand_color_yellow).apply { textSize = 18f; tag = turn.respondBy to " में हाँ करें, नहीं तो अगली टीम को जाएगा।" }
+            actions.addView(note(Lang.t("आपकी टीम के लिए काम आया है: $seats लोग चाहिए। सबसे पहले आपको पूछा जा रहा है।", "Work for your team: $seats people needed. You are asked first."), R.color.text_primary))
+            val left = note("", R.color.brand_color_yellow).apply { textSize = 18f; tag = turn.respondBy to Lang.t(" में हाँ करें, नहीं तो अगली टीम को जाएगा।", " to say yes, or it goes to the next team.") }
             holdTimer = left
             updateHoldTimer()
             actions.addView(left)
-            actions.addView(button("✓  हाँ, टीम भेजूँगा", 2) { act { repository.answerTeamTurn(job.id, true) } })
-            actions.addView(button("✗  नहीं", 1) { act { repository.answerTeamTurn(job.id, false) } })
+            actions.addView(button(Lang.t("✓  हाँ, टीम भेजूँगा", "✓  Yes, I will send the team"), 2) { act { repository.answerTeamTurn(job.id, true) } })
+            actions.addView(button(Lang.t("✗  नहीं", "✗  No"), 1) { act { repository.answerTeamTurn(job.id, false) } })
         }
-        actions.addView(button("🧭  रास्ता देखें", 1) { DayJobUi.directions(this, job) })
+        actions.addView(button(Lang.t("🧭  रास्ता देखें", "🧭  Directions"), 1) { DayJobUi.directions(this, job) })
     }
 
     /** Booking Summary for a held seat, with the minutes left and a big Book button. */
@@ -895,11 +897,11 @@ class DayJobDetailActivity : AppCompatActivity() {
     private fun renderTeamAsk(job: DayJob, booking: com.srijeesolution.rojgaarwaala.data.remote.model.DayJobBooking) {
         val actions = binding.detailActions
         actions.addView(note("${booking.leaderName ?: "आपके लीडर"} ने आपको यह काम के लिए चुना है। क्या आप जाएँगे?", R.color.brand_color_yellow).apply { textSize = 18f })
-        val left = note("", R.color.brand_color_yellow).apply { tag = booking.heldUntil to " में बताएँ, नहीं तो जगह छूट जाएगी।" }
+        val left = note("", R.color.brand_color_yellow).apply { tag = booking.heldUntil to Lang.t(" में बताएँ, नहीं तो जगह छूट जाएगी।", " to answer, or the place will be lost.") }
         holdTimer = left
         updateHoldTimer()
         actions.addView(left)
-        actions.addView(button("✅  जाऊँगा", 2) {
+        actions.addView(button(Lang.t("✅  जाऊँगा", "✅  I will go"), 2) {
             binding.detailLoading.visibility = View.VISIBLE
             lifecycleScope.launch {
                 val result = repository.book(booking.id)
@@ -908,15 +910,15 @@ class DayJobDetailActivity : AppCompatActivity() {
                     is DayJobOutcome.Ok -> {
                         DayJobUi.toast(this@DayJobDetailActivity, result.message)
                         com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.speak(this@DayJobDetailActivity,
-                            "बधाई हो! काम बुक हो गया है। घर से निकलते समय, घर से निकल पड़ा दबाइए।")
+                            Lang.t("बधाई हो! काम बुक हो गया है। घर से निकलते समय, घर से निकल पड़ा दबाइए।", "Congratulations! The job is booked. Tap Left home when you leave."))
                     }
                     is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobDetailActivity, result.message)
                 }
                 load()
             }
         })
-        actions.addView(button("❌  नहीं जाऊँगा", 1) { act { repository.cancelBooking(booking.id) } })
-        actions.addView(button("🧭  रास्ता देखें", 1) { DayJobUi.directions(this, job) })
+        actions.addView(button(Lang.t("❌  नहीं जाऊँगा", "❌  Not going"), 1) { act { repository.cancelBooking(booking.id) } })
+        actions.addView(button(Lang.t("🧭  रास्ता देखें", "🧭  Directions"), 1) { DayJobUi.directions(this, job) })
     }
 
     private fun renderHold(job: DayJob, booking: com.srijeesolution.rojgaarwaala.data.remote.model.DayJobBooking) {
@@ -928,11 +930,11 @@ class DayJobDetailActivity : AppCompatActivity() {
         val trade = job.slots.firstOrNull { it.trade == booking.trade }?.label.orEmpty()
         actions.addView(TextView(this).apply {
             text = "Booking Summary\n\n" +
-                "काम: ${job.title} · $trade\n" +
-                "मज़दूरी: ${DayJobFormat.wageText(job)}\n" +
-                "कब: ${DayJobFormat.whenText(job.workDate, job.startTime)} · ${job.hours} घंटे\n" +
-                (job.place.ifBlank { job.district.orEmpty() }.takeIf { it.isNotBlank() }?.let { "कहाँ: $it\n" } ?: "") +
-                "कंपनी: ${job.company.name}"
+                Lang.t("काम: ${job.title} · $trade\n", "Work: ${job.title} · $trade\n") +
+                Lang.t("मज़दूरी: ${DayJobFormat.wageText(job)}\n", "Wage: ${DayJobFormat.wageText(job)}\n") +
+                Lang.t("कब: ${DayJobFormat.whenText(job.workDate, job.startTime)} · ${job.hours} घंटे\n", "When: ${DayJobFormat.whenText(job.workDate, job.startTime)} · ${job.hours} hours\n") +
+                (job.place.ifBlank { job.district.orEmpty() }.takeIf { it.isNotBlank() }?.let { Lang.t("कहाँ: $it\n", "Where: $it\n") } ?: "") +
+                Lang.t("कंपनी: ${job.company.name}", "Company: ${job.company.name}")
             setTextColor(ContextCompat.getColor(context, R.color.text_primary))
             textSize = 16f
             setBackgroundResource(R.drawable.bg_day_job_card)
@@ -940,11 +942,11 @@ class DayJobDetailActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
                 .apply { bottomMargin = DayJobUi.dp(context, 12) }
         })
-        val left = note("", R.color.brand_color_yellow).apply { textSize = 18f; tag = booking.heldUntil to " में Book करें, नहीं तो जगह छूट जाएगी।" }
+        val left = note("", R.color.brand_color_yellow).apply { textSize = 18f; tag = booking.heldUntil to Lang.t(" में Book करें, नहीं तो जगह छूट जाएगी।", " to book, or the place will be lost.") }
         holdTimer = left
         updateHoldTimer()
         actions.addView(left)
-        actions.addView(button("✅  अभी Book करें", 2) {
+        actions.addView(button(Lang.t("✅  अभी Book करें", "✅  Book now"), 2) {
             binding.detailLoading.visibility = View.VISIBLE
             lifecycleScope.launch {
                 val result = repository.book(booking.id)
@@ -953,15 +955,15 @@ class DayJobDetailActivity : AppCompatActivity() {
                     is DayJobOutcome.Ok -> {
                         DayJobUi.toast(this@DayJobDetailActivity, result.message)
                         com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.speak(this@DayJobDetailActivity,
-                            "बधाई हो! काम बुक हो गया है। घर से निकलते समय, घर से निकल पड़ा दबाइए।")
+                            Lang.t("बधाई हो! काम बुक हो गया है। घर से निकलते समय, घर से निकल पड़ा दबाइए।", "Congratulations! The job is booked. Tap Left home when you leave."))
                     }
                     is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobDetailActivity, result.message)
                 }
                 load()
             }
         })
-        actions.addView(button("📞  कंपनी को Call करें", 1) { DayJobUi.call(this, job.company.phone) })
-        actions.addView(button("नहीं चाहिए, छोड़ दें", 1) { act { repository.cancelBooking(booking.id) } })
+        actions.addView(button(Lang.t("📞  कंपनी को Call करें", "📞  Call company"), 1) { DayJobUi.call(this, job.company.phone) })
+        actions.addView(button(Lang.t("नहीं चाहिए, छोड़ दें", "Not needed, skip"), 1) { act { repository.cancelBooking(booking.id) } })
     }
 
     private var holdTimer: TextView? = null
@@ -974,7 +976,7 @@ class DayJobDetailActivity : AppCompatActivity() {
         val seconds = java.time.Duration.between(java.time.Instant.now(), until).seconds
         if (seconds <= 0) {
             holdTimer = null
-            view.text = "समय ख़त्म।"
+            view.text = Lang.t("समय ख़त्म।", "Time is up.")
             load()
             return
         }
@@ -996,7 +998,7 @@ class DayJobDetailActivity : AppCompatActivity() {
             }
             val ready = options.people.filter { it.available }.sortedByDescending { it.isMe }
             if (ready.isEmpty()) {
-                DayJobUi.toast(this@DayJobDetailActivity, "टीम में अभी कोई इस काम के लिए खाली नहीं है।")
+                DayJobUi.toast(this@DayJobDetailActivity, Lang.t("टीम में अभी कोई इस काम के लिए खाली नहीं है।", "No one in the team is free for this job."))
                 return@launch
             }
             // One row per person and work they can do, e.g. "Ramesh · हेल्पर".
@@ -1011,7 +1013,7 @@ class DayJobDetailActivity : AppCompatActivity() {
             }
             fun count() = rows.filterIndexed { i, _ -> checked[i] }.distinctBy { it.first }.size
             val dialog = AlertDialog.Builder(this@DayJobDetailActivity, R.style.Theme_Rojgaarwaala_AlertDialog)
-                .setTitle("कौन जाएगा? (${options.seatsLeft.values.sum()} जगह खाली)")
+                .setTitle(Lang.t("कौन जाएगा? (${options.seatsLeft.values.sum()} जगह खाली)", "Who will go? (${options.seatsLeft.values.sum()} places open)"))
                 .setMultiChoiceItems(rows.map { it.third }.toTypedArray(), checked) { d, i, on ->
                     checked[i] = on
                     // One person goes for one work only.
@@ -1021,22 +1023,22 @@ class DayJobDetailActivity : AppCompatActivity() {
                             (d as AlertDialog).listView.setItemChecked(j, false)
                         }
                     }
-                    (d as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE)?.text = "${count()} लोगों को भेजें"
+                    (d as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE)?.text = Lang.t("${count()} लोगों को भेजें", "Send ${count()} people")
                 }
-                .setPositiveButton("${count()} लोगों को भेजें") { _, _ ->
+                .setPositiveButton(Lang.t("${count()} लोगों को भेजें", "Send ${count()} people")) { _, _ ->
                     val picks = rows.filterIndexed { i, _ -> checked[i] }.distinctBy { it.first }
                         .map { com.srijeesolution.rojgaarwaala.data.remote.model.DayJobTeamPick(it.first, it.second) }
                     if (picks.isEmpty()) {
-                        DayJobUi.toast(this@DayJobDetailActivity, "कम से कम एक व्यक्ति चुनें।")
+                        DayJobUi.toast(this@DayJobDetailActivity, Lang.t("कम से कम एक व्यक्ति चुनें।", "Pick at least one person."))
                     } else {
                         // The leader agrees to the rules for everyone they send.
-                        val rules = workerTerms.ifEmpty { listOf("समय पर पहुँचें और पूरा पैसा मिलने पर ही Job Done दबाएँ।") }
-                        DayJobUi.askTerms(this@DayJobDetailActivity, "टीम के ${picks.size} लोगों के लिए नियम", rules + "ये नियम टीम के हर व्यक्ति को बता दें।") {
+                        val rules = workerTerms.ifEmpty { listOf(Lang.t("समय पर पहुँचें और पूरा पैसा मिलने पर ही Job Done दबाएँ।", "Be on time and tap Job Done only after full payment.")) }
+                        DayJobUi.askTerms(this@DayJobDetailActivity, Lang.t("टीम के ${picks.size} लोगों के लिए नियम", "Rules for ${picks.size} team members"), rules + Lang.t("ये नियम टीम के हर व्यक्ति को बता दें।", "Tell these rules to every team member.")) {
                             act { repository.acceptForTeam(job.id, picks) }
                         }
                     }
                 }
-                .setNegativeButton("रहने दें", null)
+                .setNegativeButton(Lang.t("रहने दें", "Cancel"), null)
                 .create()
             dialog.show()
         }
@@ -1044,9 +1046,9 @@ class DayJobDetailActivity : AppCompatActivity() {
 
     private fun askToShare(bookingId: Int, jobId: Int) {
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-            .setTitle("काम पर निकल रहे हैं?")
-            .setMessage("रास्ते में कंपनी आपको नक्शे पर देख सकेगी। काम की जगह पहुँचते ही लोकेशन भेजना अपने-आप बंद हो जाएगा।")
-            .setPositiveButton("हाँ, निकल पड़ा") { _, _ ->
+            .setTitle(Lang.t("काम पर निकल रहे हैं?", "Leaving for work?"))
+            .setMessage(Lang.t("रास्ते में कंपनी आपको नक्शे पर देख सकेगी। काम की जगह पहुँचते ही लोकेशन भेजना अपने-आप बंद हो जाएगा।", "The company can see you on the map on the way. Location sharing stops when you reach the site."))
+            .setPositiveButton(Lang.t("हाँ, निकल पड़ा", "Yes, leaving")) { _, _ ->
                 val fine = android.Manifest.permission.ACCESS_FINE_LOCATION
                 if (androidx.core.content.ContextCompat.checkSelfPermission(this, fine) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
                     startSharing(bookingId, jobId)
@@ -1057,26 +1059,26 @@ class DayJobDetailActivity : AppCompatActivity() {
                     askLocation.launch(perms.toTypedArray())
                 }
             }
-            .setNegativeButton("नहीं", null)
+            .setNegativeButton(Lang.t("नहीं", "No"), null)
             .show()
     }
 
     private fun startSharing(bookingId: Int, jobId: Int) {
         com.srijeesolution.rojgaarwaala.utils.DayJobTrackingService.start(this, bookingId, jobId)
-        DayJobUi.toast(this, "ठीक है, कंपनी को ख़बर भेज दी। सुरक्षित पहुँचें।")
+        DayJobUi.toast(this, Lang.t("ठीक है, कंपनी को ख़बर भेज दी। सुरक्षित पहुँचें।", "OK, the company has been told. Travel safe."))
         binding.root.postDelayed({ load() }, 800)
     }
 
     private fun otHoursText(hours: Double?): String {
         val h = hours ?: 0.0
         val whole = h.toInt()
-        return (if (whole > 0) "$whole" else "") + (if (h - whole >= 0.5) "½" else "") + " घंटे"
+        return (if (whole > 0) "$whole" else "") + (if (h - whole >= 0.5) "½" else "") + Lang.t(" घंटे", " hours")
     }
 
     /** Hours on a picker; the app works out the money (day's wage ÷ hours × extra), the company can change it. */
     private fun askOvertime(job: DayJob) {
         val choices = listOf(1.0, 1.5, 2.0, 3.0, 4.0)
-        DayJobUi.pickOne(this, "कितने घंटे और रुकना है?", choices.map { "${otHoursText(it)} · ₹${(job.hourlyRate * it).toInt()} हर मज़दूर" }) { i ->
+        DayJobUi.pickOne(this, Lang.t("कितने घंटे और रुकना है?", "How many more hours?"), choices.map { Lang.t("${otHoursText(it)} · ₹${(job.hourlyRate * it).toInt()} हर मज़दूर", "${otHoursText(it)} · ₹${(job.hourlyRate * it).toInt()} per worker") }) { i ->
             val hours = choices[i]
             val suggested = (job.hourlyRate * hours).toInt()
             val input = android.widget.EditText(this).apply {
@@ -1087,15 +1089,15 @@ class DayJobDetailActivity : AppCompatActivity() {
                 selectAll()
             }
             AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-                .setTitle("हर मज़दूर को कितने रुपये?")
-                .setMessage("मज़दूरी ₹${job.wagePerDay} ÷ ${job.hours} घंटे × ${otHoursText(hours)} = ₹$suggested। चाहें तो बदलें।")
+                .setTitle(Lang.t("हर मज़दूर को कितने रुपये?", "How much per worker?"))
+                .setMessage(Lang.t("मज़दूरी ₹${job.wagePerDay} ÷ ${job.hours} घंटे × ${otHoursText(hours)} = ₹$suggested। चाहें तो बदलें।", "Wage ₹${job.wagePerDay} ÷ ${job.hours} h × ${otHoursText(hours)} = ₹$suggested. Change if you like."))
                 .setView(input)
-                .setPositiveButton("OT माँगें") { _, _ ->
+                .setPositiveButton(Lang.t("OT माँगें", "Ask for OT")) { _, _ ->
                     val amount = input.text.toString().toIntOrNull()
-                    if (amount == null || amount > 5000) DayJobUi.toast(this, "OT के रुपये ₹0 से ₹5000 तक लिखें।")
+                    if (amount == null || amount > 5000) DayJobUi.toast(this, Lang.t("OT के रुपये ₹0 से ₹5000 तक लिखें।", "Enter OT amount from ₹0 to ₹5000."))
                     else act { repository.askOvertime(job.id, hours, amount) }
                 }
-                .setNegativeButton("रहने दें", null)
+                .setNegativeButton(Lang.t("रहने दें", "Cancel"), null)
                 .show()
         }
     }
@@ -1112,14 +1114,14 @@ class DayJobDetailActivity : AppCompatActivity() {
         }
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
             .setTitle("${b.name ?: "मज़दूर"}: ${otHoursText(b.otHours)} OT")
-            .setMessage("कितने रुपये देंगे? चाहें तो बदलें।")
+            .setMessage(Lang.t("कितने रुपये देंगे? चाहें तो बदलें।", "How much will you pay? Change if you like."))
             .setView(input)
-            .setPositiveButton("हाँ, OT करें") { _, _ ->
+            .setPositiveButton(Lang.t("हाँ, OT करें", "Yes, do OT")) { _, _ ->
                 val amount = input.text.toString().toIntOrNull()
-                if (amount == null || amount > 5000) DayJobUi.toast(this, "OT के रुपये ₹0 से ₹5000 तक लिखें।")
+                if (amount == null || amount > 5000) DayJobUi.toast(this, Lang.t("OT के रुपये ₹0 से ₹5000 तक लिखें।", "Enter OT amount from ₹0 to ₹5000."))
                 else act { repository.decideOvertime(b.id, true, amount) }
             }
-            .setNegativeButton("नहीं") { _, _ -> act { repository.decideOvertime(b.id, false, null) } }
+            .setNegativeButton(Lang.t("नहीं", "No")) { _, _ -> act { repository.decideOvertime(b.id, false, null) } }
             .show()
     }
 
@@ -1159,17 +1161,17 @@ class DayJobDetailActivity : AppCompatActivity() {
                     // Refused for an unfilled profile: the button takes them straight there.
                     val needsProfile = result.message.contains("प्रोफ़ाइल पूरी करें")
                     AlertDialog.Builder(this@DayJobDetailActivity, R.style.Theme_Rojgaarwaala_AlertDialog)
-                        .setTitle("यह नहीं हो सका")
+                        .setTitle(Lang.t("यह नहीं हो सका", "This could not be done"))
                         .setMessage(result.message)
                         .apply {
                             if (needsProfile) {
-                                setPositiveButton("प्रोफ़ाइल पूरी करें") { _, _ ->
+                                setPositiveButton(Lang.t("प्रोफ़ाइल पूरी करें", "Complete profile")) { _, _ ->
                                     startActivity(Intent(this@DayJobDetailActivity, com.srijeesolution.rojgaarwaala.presentation.ui.activity.ProfileActivity::class.java)
                                         .putExtra(com.srijeesolution.rojgaarwaala.presentation.ui.activity.ProfileFragment.EXTRA_SHOW_WORK_DETAILS, true))
                                 }
-                                setNegativeButton("बाद में", null)
+                                setNegativeButton(Lang.t("बाद में", "Later"), null)
                             } else {
-                                setPositiveButton("ठीक है", null)
+                                setPositiveButton(Lang.t("ठीक है", "OK"), null)
                             }
                         }
                         .show()

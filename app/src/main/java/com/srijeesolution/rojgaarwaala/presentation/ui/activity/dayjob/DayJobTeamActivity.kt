@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.InputType
@@ -58,11 +60,11 @@ class DayJobTeamActivity : AppCompatActivity() {
                 id = R.id.teamBack
                 setImageResource(R.drawable.ic_arrow_back_royal)
                 setBackgroundResource(android.R.color.transparent)
-                contentDescription = "पीछे"
+                contentDescription = Lang.t("पीछे", "Back")
                 layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
                 setOnClickListener { finish() }
             })
-            addView(text("मेरी टीम", 19f, R.color.text_primary, bold = true).apply { setPadding(dp(12), 0, 0, 0) })
+            addView(text(Lang.t("मेरी टीम", "My team"), 19f, R.color.text_primary, bold = true).apply { setPadding(dp(12), 0, 0, 0) })
         })
         val frame = FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
@@ -98,9 +100,9 @@ class DayJobTeamActivity : AppCompatActivity() {
         data.invites.forEach { invite ->
             content.addView(card().apply {
                 addView(text("${invite.leaderName ?: "एक लीडर"} आपको अपनी टीम \"${invite.teamName.orEmpty()}\" में बुला रहे हैं।", 15f, R.color.text_primary))
-                addView(text("टीम में रहने पर लीडर आपके लिए काम पक्का कर सकते हैं। न जा सकें तो आप मना कर सकते हैं।", 13f, R.color.search_hint).apply { setPadding(0, dp(6), 0, dp(10)) })
-                addView(button("हाँ, टीम में जुड़ें", 2) { act { repository.respondInvite(invite.id, true) } })
-                addView(button("नहीं", 1) { act { repository.respondInvite(invite.id, false) } })
+                addView(text(Lang.t("टीम में रहने पर लीडर आपके लिए काम पक्का कर सकते हैं। न जा सकें तो आप मना कर सकते हैं।", "In a team, the leader can confirm work for you. You can say no if you cannot go."), 13f, R.color.search_hint).apply { setPadding(0, dp(6), 0, dp(10)) })
+                addView(button(Lang.t("हाँ, टीम में जुड़ें", "Yes, join team"), 2) { act { repository.respondInvite(invite.id, true) } })
+                addView(button(Lang.t("नहीं", "No"), 1) { act { repository.respondInvite(invite.id, false) } })
             })
         }
 
@@ -109,19 +111,19 @@ class DayJobTeamActivity : AppCompatActivity() {
             "leader" -> renderLeader(data)
             "member" -> {
                 content.addView(text(team!!.name, 20f, R.color.text_primary, bold = true))
-                content.addView(text("लीडर: ${team.leader.name.orEmpty()} · ${team.people} लोग", 14f, R.color.search_hint).apply { setPadding(0, dp(4), 0, dp(12)) })
-                content.addView(note("लीडर आपके लिए काम पक्का करेंगे तो आपको ख़बर आएगी। न जा सकें तो उस काम में 'नहीं जा सकता' दबाएँ।"))
-                content.addView(button("लीडर को Call करें", 2) { DayJobUi.call(this, team.leader.mobile) })
+                content.addView(text(Lang.t("लीडर: ${team.leader.name.orEmpty()} · ${team.people} लोग", "Leader: ${team.leader.name.orEmpty()} · ${team.people} people"), 14f, R.color.search_hint).apply { setPadding(0, dp(4), 0, dp(12)) })
+                content.addView(note(Lang.t("लीडर आपके लिए काम पक्का करेंगे तो आपको ख़बर आएगी। न जा सकें तो उस काम में 'नहीं जा सकता' दबाएँ।", "You will be told when the leader confirms work for you. If you cannot go, tap 'Cannot go' on that job.")))
+                content.addView(button(Lang.t("लीडर को Call करें", "Call leader"), 2) { DayJobUi.call(this, team.leader.mobile) })
                 team.members.filter { it.status == "active" }.forEach { content.addView(memberRow(it, forLeader = false)) }
-                content.addView(button("टीम छोड़ें", 1) {
-                    ask("टीम छोड़ें?", "लीडर को ख़बर जाएगी।", "हाँ, छोड़ें") { act { repository.leaveTeam() } }
+                content.addView(button(Lang.t("टीम छोड़ें", "Leave team"), 1) {
+                    ask(Lang.t("टीम छोड़ें?", "Leave team?"), Lang.t("लीडर को ख़बर जाएगी।", "The leader will be told."), Lang.t("हाँ, छोड़ें", "Yes, leave")) { act { repository.leaveTeam() } }
                 })
             }
             else -> {
-                content.addView(text("टीम बनाएँ", 20f, R.color.text_primary, bold = true).apply { setPadding(0, dp(8), 0, dp(6)) })
-                content.addView(note("आप ठेकेदार या मुखिया हैं? अपने लोगों की टीम बनाइए (आप समेत ${data.maxPeople} लोग तक)। फिर एक बार में सबके लिए काम पक्का कर सकेंगे, और कंपनी सिर्फ़ आपको Call करेगी।"))
-                content.addView(button("नई टीम बनाएँ", 0) {
-                    askText("टीम का नाम", "जैसे: रमेश की टीम", InputType.TYPE_CLASS_TEXT) { act { repository.createTeam(it) } }
+                content.addView(text(Lang.t("टीम बनाएँ", "Make a team"), 20f, R.color.text_primary, bold = true).apply { setPadding(0, dp(8), 0, dp(6)) })
+                content.addView(note(Lang.t("आप ठेकेदार या मुखिया हैं? अपने लोगों की टीम बनाइए (आप समेत ${data.maxPeople} लोग तक)। फिर एक बार में सबके लिए काम पक्का कर सकेंगे, और कंपनी सिर्फ़ आपको Call करेगी।", "Are you a contractor or leader? Make a team of your people (up to ${data.maxPeople} including you). Then you can confirm work for everyone at once, and the company calls only you.")))
+                content.addView(button(Lang.t("नई टीम बनाएँ", "Create new team"), 0) {
+                    askText(Lang.t("टीम का नाम", "Team name"), Lang.t("जैसे: रमेश की टीम", "e.g. Ramesh's team"), InputType.TYPE_CLASS_TEXT) { act { repository.createTeam(it) } }
                 })
             }
         }
@@ -135,27 +137,27 @@ class DayJobTeamActivity : AppCompatActivity() {
             addView(text(team.name, 20f, R.color.text_primary, bold = true).apply {
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             })
-            addView(text("नाम बदलें", 14f, R.color.brand_color_yellow, bold = true).apply {
+            addView(text(Lang.t("नाम बदलें", "Rename"), 14f, R.color.brand_color_yellow, bold = true).apply {
                 setPadding(dp(8), dp(8), 0, dp(8))
                 setOnClickListener {
-                    askText("टीम का नया नाम", team.name, InputType.TYPE_CLASS_TEXT) { act { repository.renameTeam(it) } }
+                    askText(Lang.t("टीम का नया नाम", "New team name"), team.name, InputType.TYPE_CLASS_TEXT) { act { repository.renameTeam(it) } }
                 }
             })
         })
         val free = team.members.count { it.free }
-        content.addView(text("${team.people}/${data.maxPeople} लोग · आज $free खाली", 14f, R.color.search_hint).apply { setPadding(0, dp(2), 0, dp(12)) })
+        content.addView(text(Lang.t("${team.people}/${data.maxPeople} लोग · आज $free खाली", "${team.people}/${data.maxPeople} people · $free free today"), 14f, R.color.search_hint).apply { setPadding(0, dp(2), 0, dp(12)) })
         if (team.people + team.members.count { it.status == "invited" } < data.maxPeople) {
-            content.addView(button("+ आदमी जोड़ें (मोबाइल नंबर से)", 0) {
-                askText("मोबाइल नंबर", "10 अंकों का नंबर", InputType.TYPE_CLASS_PHONE) { act { repository.invite(it) } }
+            content.addView(button(Lang.t("+ आदमी जोड़ें (मोबाइल नंबर से)", "+ Add person (by mobile number)"), 0) {
+                askText(Lang.t("मोबाइल नंबर", "Mobile number"), Lang.t("10 अंकों का नंबर", "10-digit number"), InputType.TYPE_CLASS_PHONE) { act { repository.invite(it) } }
             })
-            content.addView(note("जिसे जोड़ना है उसके फ़ोन में यह app होना चाहिए। उसके हाँ करते ही वह टीम में आ जाएगा।"))
+            content.addView(note(Lang.t("जिसे जोड़ना है उसके फ़ोन में यह app होना चाहिए। उसके हाँ करते ही वह टीम में आ जाएगा।", "The person must have this app. They join as soon as they say yes.")))
         } else {
-            content.addView(note("टीम में ${data.maxPeople} लोग हो गए, और नहीं जुड़ सकते।"))
+            content.addView(note(Lang.t("टीम में ${data.maxPeople} लोग हो गए, और नहीं जुड़ सकते।", "The team has ${data.maxPeople} people; no more can join.")))
         }
-        if (team.members.isEmpty()) content.addView(note("अभी टीम में कोई नहीं।"))
+        if (team.members.isEmpty()) content.addView(note(Lang.t("अभी टीम में कोई नहीं।", "No one in the team yet.")))
         team.members.sortedWith(compareBy({ it.status != "active" }, { !it.free })).forEach { content.addView(memberRow(it, forLeader = true)) }
-        content.addView(button("टीम बंद करें", 1) {
-            ask("टीम बंद करें?", "सबको ख़बर जाएगी। पहले से पक्के काम वैसे ही रहेंगे।", "हाँ, बंद करें") { act { repository.disbandTeam() } }
+        content.addView(button(Lang.t("टीम बंद करें", "Close team"), 1) {
+            ask(Lang.t("टीम बंद करें?", "Close team?"), Lang.t("सबको ख़बर जाएगी। पहले से पक्के काम वैसे ही रहेंगे।", "Everyone will be told. Already confirmed jobs stay as they are."), Lang.t("हाँ, बंद करें", "Yes, close")) { act { repository.disbandTeam() } }
         })
     }
 
@@ -174,19 +176,19 @@ class DayJobTeamActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(dp(10), dp(10)).apply { marginEnd = dp(10) }
         })
         val state = when {
-            m.status == "invited" -> "हाँ का इंतज़ार"
-            m.bookedToday -> "आज काम पर"
-            m.free -> "आज खाली"
-            else -> "आज काम नहीं"
+            m.status == "invited" -> Lang.t("हाँ का इंतज़ार", "Waiting for yes")
+            m.bookedToday -> Lang.t("आज काम पर", "At work today")
+            m.free -> Lang.t("आज खाली", "Free today")
+            else -> Lang.t("आज काम नहीं", "No work today")
         }
         addView(text("${m.name ?: "मज़दूर"}\n${(m.trades.joinToString(", ").ifBlank { "—" })} · $state", 14f, R.color.text_primary).apply {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         })
         if (forLeader) {
-            addView(text("हटाएँ", 14f, R.color.new_tag_red).apply {
+            addView(text(Lang.t("हटाएँ", "Remove"), 14f, R.color.new_tag_red).apply {
                 setPadding(dp(10), dp(8), dp(10), dp(8))
                 setOnClickListener {
-                    ask("${m.name ?: "इन्हें"} टीम से हटाएँ?", "उन्हें ख़बर जाएगी।", "हाँ, हटाएँ") { act { repository.removeMember(m.id) } }
+                    ask("${m.name ?: "इन्हें"} टीम से हटाएँ?", Lang.t("उन्हें ख़बर जाएगी।", "They will be told."), Lang.t("हाँ, हटाएँ", "Yes, remove")) { act { repository.removeMember(m.id) } }
                 }
             })
             if (m.status == "active") addView(text("Call", 14f, R.color.day_job_on_green, bold = true).apply {
@@ -215,7 +217,7 @@ class DayJobTeamActivity : AppCompatActivity() {
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
             .setTitle(title).setMessage(message)
             .setPositiveButton(yes) { _, _ -> onYes() }
-            .setNegativeButton("नहीं", null)
+            .setNegativeButton(Lang.t("नहीं", "No"), null)
             .show()
     }
 
@@ -231,7 +233,7 @@ class DayJobTeamActivity : AppCompatActivity() {
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
             .setTitle(title).setView(box)
             .setPositiveButton("OK") { _, _ -> input.text.toString().trim().takeIf { it.isNotEmpty() }?.let(onOk) }
-            .setNegativeButton("रहने दें", null)
+            .setNegativeButton(Lang.t("रहने दें", "Cancel"), null)
             .show()
     }
 
