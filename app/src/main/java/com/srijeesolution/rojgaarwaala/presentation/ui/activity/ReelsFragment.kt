@@ -15,7 +15,17 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.cache.CacheDataSource
+import androidx.media3.datasource.cache.CacheWriter
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.srijeesolution.rojgaarwaala.utils.VideoCacheManager
+import com.srijeesolution.rojgaarwaala.utils.sp.SharedPrefsConstant
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import androidx.recyclerview.widget.RecyclerView
@@ -50,7 +60,18 @@ class ReelsFragment : Fragment() {
     private var player: ExoPlayer? = null
     private var playerView: PlayerView? = null
     private var pager: ViewPager2? = null
-    private val adapter = ReelsAdapter(::onApply, ::onCall, ::onShare, ::onStoryLink)
+    private val adapter = ReelsAdapter(
+        ::onApply, ::onCall, ::onShare, ::onStoryLink,
+        onLike = { pos -> react(pos, like = true) },
+        onDislike = { pos -> react(pos, like = false) },
+        reaction = { item -> reactionOf(item) },
+    )
+    private var cache: CacheDataSource.Factory? = null
+    private val preloaded = mutableSetOf<String>()
+    private val preloadJobs = mutableListOf<kotlinx.coroutines.Job>()
+
+    /** Local like/dislike counts after the user taps, keyed by video id. */
+    private val counts = mutableMapOf<Int, Pair<Int, Int>>()
     private var current = -1
     private val counted = mutableSetOf<Int>()
 
@@ -73,7 +94,16 @@ class ReelsFragment : Fragment() {
         }
         androidx.core.view.ViewCompat.requestApplyInsets(chipsScroll)
 
-        player = ExoPlayer.Builder(requireContext()).build().apply {
+        player = ExoPlayer.Builder(requireContext())
+            .setMediaSourceFactory(DefaultMediaSourceFactory(cacheFactory()))
+            // Start after a short buffer like the old player, without a long wait.
+            .setLoadControl(
+                DefaultLoadControl.Builder()
+                    .setBufferDurationsMs(1_500, 15_000, 250, 500)
+                    .setPrioritizeTimeOverSizeThresholds(true)
+                    .build(),
+            )
+            .build().apply {
             repeatMode = Player.REPEAT_MODE_ONE
             addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) {
@@ -84,6 +114,8 @@ class ReelsFragment : Fragment() {
         playerView = PlayerView(requireContext()).apply {
             useController = false
             resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+            // Keep the poster visible until the first frame instead of a black box.
+            setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
             player = this@ReelsFragment.player
         }
 
@@ -93,6 +125,7 @@ class ReelsFragment : Fragment() {
             registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) {
                     play(position)
+                    preloadAfter(position)
                     reels.loadMoreIfNeeded(position)
                 }
             })
@@ -177,6 +210,72 @@ class ReelsFragment : Fragment() {
         p.playWhenReady = true
     }
 
+    /** The app's shared video cache (same as the old player) in front of plain HTTP. */
+    private fun cacheFactory(): CacheDataSource.Factory = cache ?: CacheDataSource.Factory()
+        .setCache(VideoCacheManager.getCache(requireContext()))
+        .setUpstreamDataSourceFactory(
+            DefaultHttpDataSource.Factory()
+                .setConnectTimeoutMs(6_000)
+                .setReadTimeoutMs(10_000)
+                .setAllowCrossProtocolRedirects(true),
+        )
+        .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+        .also { cache = it }
+
+    /** Put the first ~1.5 MB of the next two reels in the cache so they start at once. */
+    private fun preloadAfter(position: Int) {
+        val factory = cacheFactory()
+        (position + 1..position + 2).mapNotNull { adapter.items.getOrNull(it)?.playableUrl }
+            .filter { preloaded.add(it) }
+            .forEach { url ->
+                preloadJobs += viewLifecycleOwner.lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    runCatching {
+                        val spec = DataSpec.Builder().setUri(url).setLength(PRELOAD_BYTES).build()
+                        CacheWriter(factory.createDataSourceForDownloading(), spec, null, null).cache()
+                    }
+                }
+            }
+    }
+
+    private fun reactionOf(item: ReelItem): ReelsAdapter.Reaction {
+        val id = item.id ?: 0
+        val (likes, dislikes) = counts[id] ?: ((item.likes ?: 0) to (item.unlikes ?: 0))
+        return ReelsAdapter.Reaction(sharedPrefs.isVideoLiked(id), sharedPrefs.isVideoDisliked(id), likes, dislikes)
+    }
+
+    /** Same rules as the video player: one of like / dislike, tap again to undo. */
+    private fun react(position: Int, like: Boolean) {
+        val item = adapter.items.getOrNull(position) ?: return
+        val id = item.id ?: return
+        if (item.isStory) return
+        if (!sharedPrefs.getPrefs(SharedPrefsConstant.USER_LOGGED_IN_STATUS, false)) {
+            startActivity(Intent(requireContext(), LoginActivity::class.java))
+            return
+        }
+        val now = reactionOf(item)
+        var likes = now.likes
+        var dislikes = now.dislikes
+        if (like) {
+            if (now.liked) {
+                likes = maxOf(0, likes - 1); sharedPrefs.setVideoLiked(id, false); home.removeVideoReaction(id)
+            } else {
+                likes += 1; sharedPrefs.setVideoLiked(id, true)
+                if (now.disliked) { dislikes = maxOf(0, dislikes - 1); sharedPrefs.setVideoDisliked(id, false) }
+                home.likeVideo(id)
+            }
+        } else {
+            if (now.disliked) {
+                dislikes = maxOf(0, dislikes - 1); sharedPrefs.setVideoDisliked(id, false); home.removeVideoReaction(id)
+            } else {
+                dislikes += 1; sharedPrefs.setVideoDisliked(id, true)
+                if (now.liked) { likes = maxOf(0, likes - 1); sharedPrefs.setVideoLiked(id, false) }
+                home.unlikeVideo(id)
+            }
+        }
+        counts[id] = likes to dislikes
+        adapter.notifyItemChanged(position, ReelsAdapter.PAYLOAD_REACTION)
+    }
+
     private fun countView() {
         val item = adapter.items.getOrNull(current) ?: return
         val id = item.id ?: return
@@ -229,6 +328,8 @@ class ReelsFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        preloadJobs.forEach { it.cancel() }
+        preloadJobs.clear()
         player?.release()
         player = null
         playerView = null
@@ -241,6 +342,7 @@ class ReelsFragment : Fragment() {
 
     companion object {
         private const val ARG_CATEGORY_ID = "category_id"
+        private const val PRELOAD_BYTES = 1_500_000L
 
         fun forCategory(categoryId: Int?) = ReelsFragment().apply {
             arguments = bundleOf(ARG_CATEGORY_ID to (categoryId ?: 0))
@@ -253,7 +355,34 @@ private class ReelsAdapter(
     private val onCall: (ReelItem) -> Unit,
     private val onShare: (ReelItem) -> Unit,
     private val onStoryLink: (ReelItem) -> Unit,
+    private val onLike: (Int) -> Unit,
+    private val onDislike: (Int) -> Unit,
+    private val reaction: (ReelItem) -> Reaction,
 ) : RecyclerView.Adapter<ReelsAdapter.Holder>() {
+
+    data class Reaction(val liked: Boolean, val disliked: Boolean, val likes: Int, val dislikes: Int)
+
+    companion object {
+        const val PAYLOAD_REACTION = "reaction"
+    }
+
+    override fun onBindViewHolder(holder: Holder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.contains(PAYLOAD_REACTION)) bindReaction(holder, items[position]) else onBindViewHolder(holder, position)
+    }
+
+    private fun bindReaction(holder: Holder, item: ReelItem) {
+        // Stories have no like / dislike on reels.
+        holder.like.visibility = if (item.isStory) View.GONE else View.VISIBLE
+        holder.dislike.visibility = holder.like.visibility
+        if (item.isStory) return
+        val r = reaction(item)
+        holder.likeIcon.setImageResource(if (r.liked) R.drawable.ic_thumb_up_filled else R.drawable.ic_thumb_up_outline)
+        holder.dislikeIcon.setImageResource(if (r.disliked) R.drawable.ic_thumb_down_filled else R.drawable.ic_thumb_down_outline)
+        holder.likeIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (r.liked) 0xFFF6D27A.toInt() else 0xFFFFFFFF.toInt())
+        holder.dislikeIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (r.disliked) 0xFFF6D27A.toInt() else 0xFFFFFFFF.toInt())
+        holder.likeCount.text = if (r.likes > 0) r.likes.toString() else "पसंद"
+        holder.dislikeCount.text = if (r.dislikes > 0) r.dislikes.toString() else "नापसंद"
+    }
 
     var items: List<ReelItem> = emptyList()
         private set
@@ -302,6 +431,9 @@ private class ReelsAdapter(
             holder.call.setOnClickListener { onCall(item) }
         }
         holder.share.setOnClickListener { onShare(item) }
+        holder.like.setOnClickListener { holder.bindingAdapterPosition.takeIf { it >= 0 }?.let(onLike) }
+        holder.dislike.setOnClickListener { holder.bindingAdapterPosition.takeIf { it >= 0 }?.let(onDislike) }
+        bindReaction(holder, item)
     }
 
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
@@ -316,5 +448,11 @@ private class ReelsAdapter(
         val apply: TextView = view.findViewById(R.id.reelApply)
         val call: View = view.findViewById(R.id.reelCall)
         val share: View = view.findViewById(R.id.reelShare)
+        val like: View = view.findViewById(R.id.reelLike)
+        val dislike: View = view.findViewById(R.id.reelDislike)
+        val likeIcon: ImageView = view.findViewById(R.id.reelLikeIcon)
+        val dislikeIcon: ImageView = view.findViewById(R.id.reelDislikeIcon)
+        val likeCount: TextView = view.findViewById(R.id.reelLikeCount)
+        val dislikeCount: TextView = view.findViewById(R.id.reelDislikeCount)
     }
 }

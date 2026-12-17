@@ -53,10 +53,11 @@ class ReelsFeedTest {
     }
 
     @Test
-    fun `stories never play an image and job reels prefer the stream`() {
+    fun `stories never play an image and job reels prefer the direct file`() {
         assertNull(ReelItem(type = "story", id = 1, mediaType = "image", videoUrl = "v").playableUrl)
         assertEquals("v", ReelItem(type = "story", id = 1, mediaType = "video", videoUrl = "v").playableUrl)
-        assertEquals("s", ReelItem(type = "new", id = 1, streamUrl = "s", videoUrl = "v").playableUrl)
+        assertEquals("v", ReelItem(type = "new", id = 1, streamUrl = "s", videoUrl = "v").playableUrl)
+        assertEquals("s", ReelItem(type = "new", id = 1, streamUrl = "s", videoUrl = "").playableUrl)
     }
 
     @Test

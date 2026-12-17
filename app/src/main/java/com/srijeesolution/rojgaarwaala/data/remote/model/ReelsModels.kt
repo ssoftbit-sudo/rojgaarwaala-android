@@ -36,13 +36,19 @@ data class ReelItem(
     @SerializedName("publish_date") val publishDate: String? = null,
     @SerializedName("can_apply") val canApply: Boolean? = null,
     @SerializedName("show_new") val showNew: Boolean? = null,
+    @SerializedName("likes") val likes: Int? = null,
+    @SerializedName("unlikes") val unlikes: Int? = null,
+    @SerializedName("views") val views: Int? = null,
 ) {
     val isStory get() = type == TYPE_STORY
     val isNew get() = type == TYPE_NEW
 
-    /** Story videos and job videos both play; image stories only show a picture. */
+    /**
+     * Story videos and job videos both play; image stories only show a picture.
+     * The direct file is used first: stream_url goes through PHP and starts slowly.
+     */
     val playableUrl: String?
-        get() = if (isStory) videoUrl?.takeIf { mediaType == "video" } else (streamUrl ?: videoUrl)
+        get() = if (isStory) videoUrl?.takeIf { mediaType == "video" } else (videoUrl?.takeIf { it.isNotBlank() } ?: streamUrl)
 
     val coverUrl: String? get() = imageUrl ?: thumbnailUrl ?: thumbnail
 
