@@ -61,7 +61,7 @@ class BulkAttendanceActivity : AppCompatActivity() {
                 is ApiResult.Loading -> {
                     binding.submitButton.isEnabled = false
                     binding.statusText.visibility = View.VISIBLE
-                    binding.statusText.text = "हाजिरी लग रही है..."
+                    binding.statusText.text = "हाज़िरी लग रही है..."
                 }
                 is ApiResult.Success -> {
                     binding.submitButton.isEnabled = true
@@ -185,7 +185,7 @@ class BulkAttendanceActivity : AppCompatActivity() {
                     member.absentReason,
                 )
                 text = "${member.employeeCode} — ${member.name} ($status)"
-                setTextColor(0xFFFFFFFF.toInt())
+                setTextColor(0xFF0E1F19.toInt())
                 isEnabled = member.attendanceMarked != true
                 isChecked = member.attendanceMarked != true
                 tag = member.id
@@ -197,7 +197,7 @@ class BulkAttendanceActivity : AppCompatActivity() {
             binding.teamListContainer.addView(
                 CheckBox(this).apply {
                     text = "आज आपकी फैक्ट्री में कोई वर्कर नहीं है।"
-                    setTextColor(0xFFCCCCCC.toInt())
+                    setTextColor(0xFF5A6762.toInt())
                     isEnabled = false
                     isClickable = false
                 },

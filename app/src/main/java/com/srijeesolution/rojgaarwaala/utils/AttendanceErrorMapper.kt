@@ -36,8 +36,8 @@ object AttendanceErrorMapper {
             EMPLOYEE_INACTIVE -> fallback ?: "आपका अकाउंट बंद है।"
             NO_ACTIVE_ASSIGNMENT -> "आज आप किसी फैक्ट्री में नहीं लगे हैं"
             TERMS_NOT_ACCEPTED ->
-                "हाजिरी लगाने से पहले फैक्ट्री के नियम पढ़कर मान लें।"
-            ALREADY_PUNCHED_IN -> "आज हाजिरी पहले ही लग चुकी है"
+                "हाज़िरी लगाने से पहले फैक्ट्री के नियम पढ़कर मान लें।"
+            ALREADY_PUNCHED_IN -> "आज हाज़िरी पहले ही लग चुकी है"
             NOT_PUNCHED_IN -> fallback ?: "आज अभी पंच इन नहीं लगा है।"
             ALREADY_PUNCHED_OUT -> fallback ?: "आज पंच आउट पहले ही लग चुका है।"
             OUTSIDE_GEOFENCE -> fallback ?: "आप फैक्ट्री की सीमा से बाहर हैं"
@@ -46,10 +46,10 @@ object AttendanceErrorMapper {
             FACTORY_LOCATION_MISSING ->
                 fallback ?: "फैक्ट्री की लोकेशन सेट नहीं है। सुपरवाइज़र से बात करें।"
             STAFF_DOES_NOT_PUNCH ->
-                "आप हाजिरी नहीं लगाते। वर्कर की हाजिरी और OT अप्रूव करें।"
+                "आप हाज़िरी नहीं लगाते। वर्कर की हाज़िरी और OT अप्रूव करें।"
             MOCK_LOCATION ->
                 "फोन में नकली GPS (Fake GPS) ऐप चालू है। उसे बंद करें और फिर कोशिश करें।"
-            ABSENT_NOT_ALLOWED -> "आज की हाजिरी पहले ही लग चुकी है, इसलिए गैरहाजिर नहीं लगा सकते।"
+            ABSENT_NOT_ALLOWED -> "आज की हाज़िरी पहले ही लग चुकी है, इसलिए नहीं आए नहीं लगा सकते।"
             else -> fallback ?: GENERIC_MESSAGE
         }
     }

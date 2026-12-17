@@ -35,7 +35,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
-                android:text="हाजिरी इतिहास"
+                android:text="हाज़िरी इतिहास"
                 android:textColor="@color/text_primary"
                 android:textSize="21sp"
                 android:textStyle="bold" />
@@ -46,7 +46,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
-            android:background="@drawable/bg_theme_panel"
+            android:background="@drawable/bg_royal_tile"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:padding="8dp">
@@ -100,7 +100,7 @@
                     android:layout_marginStart="16dp"
                     android:layout_marginTop="12dp"
                     android:layout_marginEnd="16dp"
-                    android:background="@drawable/bg_theme_panel"
+                    android:background="@drawable/bg_royal_tile"
                     android:orientation="vertical"
                     android:padding="16dp">
 
@@ -127,7 +127,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="हाजिर"
+                                android:text="आए"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -150,7 +150,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="गैरहाजिर"
+                                android:text="नहीं आए"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -216,7 +216,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:padding="32dp"
-                    android:text="इस महीने की कोई हाजिरी नहीं है।"
+                    android:text="इस महीने की कोई हाज़िरी नहीं है।"
                     android:textColor="@color/text_secondary"
                     android:textSize="15sp"
                     android:visibility="gone" />
@@ -251,7 +251,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="हाजिरी लोड हो रही है..."
+                    android:text="हाज़िरी लोड हो रही है..."
                     android:textColor="@color/text_primary"
                     android:textSize="16sp" />
             </LinearLayout>
@@ -271,7 +271,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:text="हाजिरी लोड नहीं हो सकी।"
+                    android:text="हाज़िरी लोड नहीं हो सकी।"
                     android:textColor="@color/text_secondary"
                     android:textSize="15sp" />
 

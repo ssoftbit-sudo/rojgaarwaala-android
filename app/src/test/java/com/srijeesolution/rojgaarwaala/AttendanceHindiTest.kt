@@ -16,10 +16,10 @@ class AttendanceHindiTest {
 
     @Test
     fun `maps attendance status chips`() {
-        assertEquals("हाजिर", AttendanceHindi.status("Present"))
-        assertEquals("गैरहाजिर", AttendanceHindi.status("absent"))
+        assertEquals("आए", AttendanceHindi.status("Present"))
+        assertEquals("नहीं आए", AttendanceHindi.status("absent"))
         assertEquals("आधा दिन", AttendanceHindi.status("half_day"))
-        assertEquals("हाजिरी नहीं लगी", AttendanceHindi.status("Not Marked"))
+        assertEquals("हाज़िरी नहीं लगी", AttendanceHindi.status("Not Marked"))
         assertEquals("0 घंटे", AttendanceHindi.status("0 Hours"))
         assertEquals("लग गई", AttendanceHindi.status("Marked"))
         assertEquals("पेंडिंग", AttendanceHindi.status("pending"))

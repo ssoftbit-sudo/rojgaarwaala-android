@@ -246,13 +246,13 @@ class AttendanceDashboardActivity : AppCompatActivity() {
     }
 
     private fun setupNavigationRows() {
-        binding.historyRow.navRowTitle.text = "हाजिरी इतिहास"
-        binding.historyRow.navRowSubtitle.text = "किसी भी महीने की रोज़ की हाजिरी"
+        binding.historyRow.navRowTitle.text = "हाज़िरी इतिहास"
+        binding.historyRow.navRowSubtitle.text = "किसी भी महीने की रोज़ की हाज़िरी"
         binding.historyRow.root.setOnClickListener {
             startActivity(Intent(this, AttendanceHistoryActivity::class.java))
         }
 
-        binding.wageRow.navRowTitle.text = "महीने की मजदूरी"
+        binding.wageRow.navRowTitle.text = "महीने की मज़दूरी"
         binding.wageRow.navRowSubtitle.text = "कमाई, एडवांस और बैलेंस"
         binding.wageRow.root.setOnClickListener {
             startActivity(Intent(this, MonthlyWageActivity::class.java))
@@ -288,8 +288,8 @@ class AttendanceDashboardActivity : AppCompatActivity() {
             )
         }
 
-        binding.bulkAttendanceRow.navRowTitle.text = "कई लोगों की हाजिरी"
-        binding.bulkAttendanceRow.navRowSubtitle.text = "हाजिरी लगाएं और मिस्ड पंच अप्रूव करें"
+        binding.bulkAttendanceRow.navRowTitle.text = "कई लोगों की हाज़िरी"
+        binding.bulkAttendanceRow.navRowSubtitle.text = "हाज़िरी लगाएं और मिस्ड पंच अप्रूव करें"
         binding.bulkAttendanceRow.root.setOnClickListener {
             startActivity(Intent(this, BulkAttendanceActivity::class.java))
         }
@@ -354,7 +354,7 @@ class AttendanceDashboardActivity : AppCompatActivity() {
         binding.factoryNameText.text = today?.factory?.name ?: "आज कोई फैक्ट्री नहीं मिली"
         val dailyWage = today?.dailyWage
         binding.dailyWageText.text =
-            if (dailyWage == null) "" else "रोज़ की मजदूरी ${WageFormatter.format(dailyWage)}"
+            if (dailyWage == null) "" else "रोज़ की मज़दूरी ${WageFormatter.format(dailyWage)}"
         binding.dailyWageText.visibility = if (dailyWage == null) View.GONE else View.VISIBLE
 
         PunchReminderSync.apply(this, sharedPrefs, data)
@@ -400,7 +400,7 @@ class AttendanceDashboardActivity : AppCompatActivity() {
         if (employeeInactive) {
             showPunchMessage("आपका अकाउंट बंद है।")
         } else if (authorised) {
-            showPunchMessage("आप हाजिरी नहीं लगाते। अपनी फैक्ट्री के वर्कर की हाजिरी और OT अप्रूव करें।")
+            showPunchMessage("आप हाज़िरी नहीं लगाते। अपनी फैक्ट्री के वर्कर की हाज़िरी और OT अप्रूव करें।")
         } else if (today?.hasActiveAssignment == false) {
             showPunchMessage(AttendanceErrorMapper.message(AttendanceErrorMapper.NO_ACTIVE_ASSIGNMENT))
         } else {
@@ -559,9 +559,9 @@ class AttendanceDashboardActivity : AppCompatActivity() {
         if (!enabled) {
             button.setBackgroundResource(R.drawable.bg_punch_disabled_button)
         } else if (button.id == R.id.punchInButton) {
-            button.setBackgroundResource(R.drawable.bg_punch_in_button)
+            button.setBackgroundResource(R.drawable.bg_royal_pill_gold)
         } else {
-            button.setBackgroundResource(R.drawable.bg_punch_out_button)
+            button.setBackgroundResource(R.drawable.bg_royal_button_green)
         }
     }
 
@@ -625,13 +625,13 @@ class AttendanceDashboardActivity : AppCompatActivity() {
         val confirm: String
         when (outcome) {
             PunchOutOutcome.Kind.HALF_DAY -> {
-                title = "आधा दिन की हाजिरी"
+                title = "आधा दिन की हाज़िरी"
                 message = "शाम 6 बजे से पहले पंच आउट करने पर आधा दिन लगेगा। पक्का करें?"
                 confirm = "हाँ, आधा दिन"
             }
             PunchOutOutcome.Kind.ZERO_HOURS -> {
-                title = "0 घंटे की हाजिरी"
-                message = "अभी 4 घंटे पूरे नहीं हुए। शाम 6 बजे से पहले पंच आउट करने पर आधा दिन भी नहीं लगेगा, हाजिरी 0 घंटे रहेगी। पक्का करें?"
+                title = "0 घंटे की हाज़िरी"
+                message = "अभी 4 घंटे पूरे नहीं हुए। शाम 6 बजे से पहले पंच आउट करने पर आधा दिन भी नहीं लगेगा, हाज़िरी 0 घंटे रहेगी। पक्का करें?"
                 confirm = "हाँ, पंच आउट"
             }
             PunchOutOutcome.Kind.FULL_DAY -> {
@@ -662,7 +662,7 @@ class AttendanceDashboardActivity : AppCompatActivity() {
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
             .setTitle("आज नहीं आएंगे? कारण चुनें")
             .setSingleChoiceItems(reasons.toTypedArray(), selected) { _, which -> selected = which }
-            .setPositiveButton("हाँ, आज गैरहाजिर") { dialog, _ ->
+            .setPositiveButton("हाँ, आज नहीं आए") { dialog, _ ->
                 dialog.dismiss()
                 if (punchInProgress) return@setPositiveButton
                 punchInProgress = true
@@ -670,7 +670,7 @@ class AttendanceDashboardActivity : AppCompatActivity() {
                 binding.punchInButton.visibility = View.GONE
                 binding.punchOutButton.visibility = View.GONE
                 binding.markAbsentButton.visibility = View.GONE
-                showPunchProgress("गैरहाजिरी लग रही है...")
+                showPunchProgress("ग़ैरहाज़िरी लग रही है...")
                 viewModel.markAbsent(reasons[selected])
             }
             .setNegativeButton("रद्द करें", null)
@@ -690,7 +690,7 @@ class AttendanceDashboardActivity : AppCompatActivity() {
             when (result) {
                 is LocationHelper.Result.Success -> {
                     showPunchProgress(
-                        if (isPunchIn) "आपकी हाजिरी लग रही है..." else "पंच आउट लग रहा है...",
+                        if (isPunchIn) "आपकी हाज़िरी लग रही है..." else "पंच आउट लग रहा है...",
                     )
                     if (isPunchIn) {
                         viewModel.punchIn(result.latitude, result.longitude, result.accuracy, result.isMock)
@@ -710,13 +710,13 @@ class AttendanceDashboardActivity : AppCompatActivity() {
         when (error.failure) {
             LocationHelper.Failure.PERMISSION_PERMANENTLY_DENIED -> showSettingsDialog(
                 title = "लोकेशन की अनुमति चाहिए",
-                message = "हाजिरी लगाने के लिए लोकेशन चाहिए। सेटिंग में Rojgaarwaala की लोकेशन चालू करें।",
+                message = "हाज़िरी लगाने के लिए लोकेशन चाहिए। सेटिंग में Rojgaarwaala की लोकेशन चालू करें।",
                 positiveLabel = "सेटिंग खोलें",
                 onPositive = { locationHelper.openAppSettings() },
             )
             LocationHelper.Failure.GPS_DISABLED -> showSettingsDialog(
                 title = "GPS चालू करें",
-                message = "हाजिरी लगाने के लिए लोकेशन चालू करें।",
+                message = "हाज़िरी लगाने के लिए लोकेशन चालू करें।",
                 positiveLabel = "लोकेशन सेटिंग",
                 onPositive = { locationHelper.openLocationSettings() },
             )
@@ -761,7 +761,7 @@ class AttendanceDashboardActivity : AppCompatActivity() {
             if (result is ApiResult.Success && result.data?.status != false) {
                 PunchReminderSync.onMarkedAbsent(this, sharedPrefs)
             }
-            handlePunchResult(result, "आज की गैरहाजिरी लग गई")
+            handlePunchResult(result, "आज की ग़ैरहाज़िरी लग गई")
         }
     }
 

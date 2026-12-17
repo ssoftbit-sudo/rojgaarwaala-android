@@ -35,7 +35,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
-                android:text="महीने की मजदूरी"
+                android:text="महीने की मज़दूरी"
                 android:textColor="@color/text_primary"
                 android:textSize="21sp"
                 android:textStyle="bold" />
@@ -278,7 +278,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="मजदूरी लोड हो रही है..."
+                    android:text="मज़दूरी लोड हो रही है..."
                     android:textColor="@color/text_primary"
                     android:textSize="16sp" />
             </LinearLayout>
@@ -298,7 +298,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:text="मजदूरी लोड नहीं हो सकी।"
+                    android:text="मज़दूरी लोड नहीं हो सकी।"
                     android:textColor="@color/text_secondary"
                     android:textSize="15sp" />
 

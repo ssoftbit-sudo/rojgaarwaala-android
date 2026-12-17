@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
-    android:background="@drawable/bg_theme_panel"
+    android:background="@drawable/bg_royal_tile"
     android:gravity="center_vertical"
     android:minHeight="68dp"
     android:orientation="horizontal"
@@ -60,7 +60,7 @@
             android:paddingTop="4dp"
             android:paddingEnd="10dp"
             android:paddingBottom="4dp"
-            android:text="हाजिर"
+            android:text="आए"
             android:textColor="@color/accent"
             android:textSize="11sp"
             android:textStyle="bold" />

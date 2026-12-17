@@ -33,8 +33,8 @@ object SelfAbsentPolicy {
     }
 
     fun notice(reason: String?): String = buildString {
-        append("आज आपने खुद को गैरहाजिर लगाया है।")
+        append("आज आपने खुद को नहीं आए लगाया है।")
         reason?.takeIf { it.isNotBlank() }?.let { append("\nकारण: ").append(it) }
-        append("\nफिर भी फैक्ट्री आ जाएं तो पंच इन लगा दें, गैरहाजिरी हट जाएगी।")
+        append("\nफिर भी फैक्ट्री आ जाएं तो पंच इन लगा दें, ग़ैरहाज़िरी हट जाएगी।")
     }
 }

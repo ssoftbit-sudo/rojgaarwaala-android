@@ -28,7 +28,7 @@ class AttendanceRequestActivity : AppCompatActivity() {
         const val EXTRA_MODE = "mode"
         const val MODE_OT = "ot"
         const val MODE_MISSED = "missed"
-        private const val DEFAULT_MISSED_REASON = "हाजिरी मिस हो गई"
+        private const val DEFAULT_MISSED_REASON = "हाज़िरी मिस हो गई"
     }
 
     private lateinit var binding: ActivityAttendanceRequestBinding

@@ -35,7 +35,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
-                android:text="मेरी हाजिरी"
+                android:text="मेरी हाज़िरी"
                 android:textColor="@color/text_primary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -72,16 +72,19 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_theme_panel"
+                    android:background="@drawable/bg_royal_tile_green"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="16dp">
+                    android:padding="18dp">
 
                     <ImageView
-                        android:layout_width="34dp"
-                        android:layout_height="34dp"
-                        android:contentDescription="Attendance"
-                        android:src="@drawable/ic_attendance_badge" />
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        android:background="@drawable/bg_royal_icon_glass"
+                        android:contentDescription="@null"
+                        android:padding="11dp"
+                        android:src="@drawable/ic_royal_clock"
+                        app:tint="#F6D27A" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -95,7 +98,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="स्वागत है"
-                            android:textColor="@color/text_secondary"
+                            android:textColor="#CFE6DA"
                             android:textSize="13sp" />
 
                         <TextView
@@ -106,7 +109,7 @@
                             android:ellipsize="end"
                             android:maxLines="1"
                             android:text="-"
-                            android:textColor="@color/text_primary"
+                            android:textColor="#FFFFFF"
                             android:textSize="19sp"
                             android:textStyle="bold" />
 
@@ -115,7 +118,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:textColor="@color/text_secondary"
+                            android:textColor="#F6D27A"
                             android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -125,7 +128,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_theme_panel"
+                    android:background="@drawable/bg_royal_tile"
                     android:orientation="vertical"
                     android:padding="16dp">
 
@@ -154,7 +157,7 @@
                             android:paddingTop="5dp"
                             android:paddingEnd="12dp"
                             android:paddingBottom="5dp"
-                            android:text="हाजिरी नहीं लगी"
+                            android:text="हाज़िरी नहीं लगी"
                             android:textColor="@color/accent"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -270,7 +273,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_theme_panel"
+                    android:background="@drawable/bg_royal_tile"
                     android:orientation="vertical"
                     android:padding="14dp"
                     android:visibility="gone">
@@ -329,7 +332,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_theme_panel"
+                    android:background="@drawable/bg_royal_tile"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="14dp"
@@ -357,7 +360,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_theme_panel"
+                    android:background="@drawable/bg_royal_tile"
                     android:padding="14dp"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp"
@@ -368,7 +371,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="हाजिरी सुबह 9 बजे के आसपास लगाएं। समय की सीमा नहीं है।"
+                    android:text="हाज़िरी सुबह 9 बजे के आसपास लगाएं। समय की सीमा नहीं है।"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp"
                     android:visibility="gone" />
@@ -378,7 +381,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_punch_in_button"
+                    android:background="@drawable/bg_royal_pill_gold"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
@@ -412,7 +415,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_punch_out_button"
+                    android:background="@drawable/bg_royal_button_green"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
@@ -436,7 +439,7 @@
                         android:layout_marginStart="10dp"
                         android:gravity="center"
                         android:text="क्या आप घर जा रहे हैं?"
-                        android:textColor="@color/text_primary"
+                        android:textColor="#FFFFFF"
                         android:textSize="17sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -446,7 +449,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_theme_panel"
+                    android:background="@drawable/bg_royal_tile"
                     android:gravity="center"
                     android:lineSpacingExtra="3dp"
                     android:paddingStart="14dp"
@@ -479,11 +482,11 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_theme_panel"
+                    android:background="@drawable/bg_royal_tile"
                     android:gravity="center"
                     android:paddingTop="16dp"
                     android:paddingBottom="16dp"
-                    android:text="आज की हाजिरी पूरी हो गई"
+                    android:text="आज की हाज़िरी पूरी हो गई"
                     android:textColor="@color/color_green"
                     android:textSize="15sp"
                     android:textStyle="bold"
@@ -503,7 +506,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_theme_panel"
+                    android:background="@drawable/bg_royal_tile"
                     android:orientation="vertical"
                     android:padding="16dp">
 
@@ -538,7 +541,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="हाजिर"
+                                android:text="आए"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -561,7 +564,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="गैरहाजिर"
+                                android:text="नहीं आए"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -735,7 +738,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="हाजिरी लोड हो रही है..."
+            android:text="हाज़िरी लोड हो रही है..."
             android:textColor="@color/text_primary"
             android:textSize="16sp" />
     </LinearLayout>
@@ -755,7 +758,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="हाजिरी लोड नहीं हो सकी।"
+            android:text="हाज़िरी लोड नहीं हो सकी।"
             android:textColor="@color/text_secondary"
             android:textSize="15sp" />
 

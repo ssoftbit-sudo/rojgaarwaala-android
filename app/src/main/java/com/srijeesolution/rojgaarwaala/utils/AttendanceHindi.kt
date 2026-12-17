@@ -15,12 +15,12 @@ object AttendanceHindi {
     }
 
     fun status(value: String?): String {
-        val key = value?.trim()?.lowercase()?.replace('_', ' ') ?: return "हाजिरी नहीं लगी"
+        val key = value?.trim()?.lowercase()?.replace('_', ' ') ?: return "हाज़िरी नहीं लगी"
         return when (key) {
-            "present" -> "हाजिर"
-            "absent" -> "गैरहाजिर"
+            "present" -> "आए"
+            "absent" -> "नहीं आए"
             "half day" -> "आधा दिन"
-            "not marked", "unmarked" -> "हाजिरी नहीं लगी"
+            "not marked", "unmarked" -> "हाज़िरी नहीं लगी"
             "0 hours", "0 hour" -> "0 घंटे"
             "marked" -> "लग गई"
             "paid leave" -> "पेड छुट्टी"

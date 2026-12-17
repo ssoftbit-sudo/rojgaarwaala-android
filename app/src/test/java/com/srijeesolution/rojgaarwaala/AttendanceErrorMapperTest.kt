@@ -56,7 +56,7 @@ class AttendanceErrorMapperTest {
     @Test
     fun `already punched in always uses the fixed copy`() {
         assertEquals(
-            "आज हाजिरी पहले ही लग चुकी है",
+            "आज हाज़िरी पहले ही लग चुकी है",
             AttendanceErrorMapper.message(
                 AttendanceErrorMapper.ALREADY_PUNCHED_IN,
                 "Punch in already recorded at 09:12 AM",
