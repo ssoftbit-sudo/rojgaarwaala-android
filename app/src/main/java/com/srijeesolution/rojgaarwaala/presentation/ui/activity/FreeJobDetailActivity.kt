@@ -57,14 +57,12 @@ class FreeJobDetailActivity : AppCompatActivity(), ManualEdgeToEdge {
         val ago = ReelText.ago(job.createdAt?.takeIf { it.isNotBlank() } ?: job.publishDate)
         findViewById<TextView>(R.id.fjdSub).text = listOf(place, ago).filter { it.isNotBlank() }.joinToString(" · ")
 
-        box(R.id.fjdSalary, job.salaryText)
-        box(R.id.fjdDistance, FreeJobFeed.shortDistance(job.distanceKm))
-        box(R.id.fjdShift, job.shiftText)
-        box(R.id.fjdPlace, place)
-
-        val about = findViewById<TextView>(R.id.fjdAbout)
-        about.text = job.description?.trim().orEmpty()
-        findViewById<View>(R.id.fjdAboutCard).visibility = if (about.text.isNullOrBlank()) View.GONE else View.VISIBLE
+        chip(R.id.fjdSalaryChip, job.salaryText)
+        chip(R.id.fjdDistanceChip, FreeJobFeed.shortDistance(job.distanceKm).let { if (it.isBlank()) it else "आपसे $it" })
+        row(R.id.fjdPlaceRow, R.id.fjdPlace, place)
+        row(R.id.fjdShiftRow, R.id.fjdShift, job.shiftText)
+        row(R.id.fjdAboutRow, R.id.fjdAbout, job.description)
+        tidyDividers(findViewById<View>(R.id.fjdPlaceRow).parent as android.view.ViewGroup)
 
         val poster = findViewById<ImageView>(R.id.fjdPoster)
         val url = job.imagePath.orEmpty()
@@ -89,11 +87,31 @@ class FreeJobDetailActivity : AppCompatActivity(), ManualEdgeToEdge {
         findViewById<View>(R.id.fjdApply).setOnClickListener { apply(this, job) }
     }
 
-    private fun box(id: Int, value: String?) {
-        val box = findViewById<View>(id)
+    private fun chip(id: Int, value: String?) {
         val v = value?.trim().orEmpty()
-        box.visibility = if (v.isBlank()) View.GONE else View.VISIBLE
-        box.findViewWithTag<TextView>("value")?.text = v
+        findViewById<TextView>(id).apply { text = v; visibility = if (v.isBlank()) View.GONE else View.VISIBLE }
+    }
+
+    private fun row(rowId: Int, textId: Int, value: String?) {
+        val v = value?.trim().orEmpty()
+        findViewById<View>(rowId).visibility = if (v.isBlank()) View.GONE else View.VISIBLE
+        findViewById<TextView>(textId).text = v
+    }
+
+    /** A thin line only between two rows that are both shown. */
+    private fun tidyDividers(card: android.view.ViewGroup) {
+        var lastWasRow = false
+        for (i in 0 until card.childCount) {
+            val v = card.getChildAt(i)
+            if (v.javaClass == View::class.java) {
+                val nextRow = (i + 1 until card.childCount).map { card.getChildAt(it) }
+                    .firstOrNull { it.javaClass != View::class.java && it.visibility == View.VISIBLE && it.id != R.id.fjdMap }
+                v.visibility = if (lastWasRow && nextRow != null) View.VISIBLE else View.GONE
+                if (v.visibility == View.VISIBLE) lastWasRow = false
+            } else if (v.visibility == View.VISIBLE && v.id != R.id.fjdMap) {
+                lastWasRow = true
+            }
+        }
     }
 
     private fun readJob(): ScheduledImage? =
