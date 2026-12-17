@@ -9,6 +9,7 @@ import com.srijeesolution.rojgaarwaala.databinding.ActivityAttendanceHistoryBind
 import com.srijeesolution.rojgaarwaala.network.handler.ApiResult
 import com.srijeesolution.rojgaarwaala.presentation.adaptor.AttendanceHistoryAdapter
 import com.srijeesolution.rojgaarwaala.presentation.viewmodel.EmployeeAttendanceViewModel
+import com.srijeesolution.rojgaarwaala.utils.AttendanceCalendar
 import com.srijeesolution.rojgaarwaala.utils.AttendanceErrorParser
 import com.srijeesolution.rojgaarwaala.utils.MonthSelector
 import com.srijeesolution.rojgaarwaala.utils.WageFormatter
@@ -79,6 +80,7 @@ class AttendanceHistoryActivity : AppCompatActivity() {
                     }
 
                     val items = data?.attendanceList ?: emptyList()
+                    renderCalendar(items)
                     adapter.submitList(items)
                     binding.emptyStateText.visibility =
                         if (items.isEmpty()) View.VISIBLE else View.GONE
@@ -92,6 +94,47 @@ class AttendanceHistoryActivity : AppCompatActivity() {
                     binding.errorStateText.text = AttendanceErrorParser.parse(result.message).message
                 }
             }
+        }
+    }
+
+    /** Royal 8g ②: weekday heads, then one rounded cell per day coloured by its status. */
+    private fun renderCalendar(items: List<com.srijeesolution.rojgaarwaala.data.remote.model.AttendanceItem>) {
+        val grid = binding.calendarGrid
+        grid.removeAllViews()
+        val dp = resources.displayMetrics.density
+        fun lp() = android.widget.GridLayout.LayoutParams(
+            android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED),
+            android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f),
+        ).apply { width = 0; height = (36 * dp).toInt(); setMargins((2 * dp).toInt(), (2 * dp).toInt(), (2 * dp).toInt(), (2 * dp).toInt()) }
+        AttendanceCalendar.WEEK_DAYS.forEach { d ->
+            grid.addView(android.widget.TextView(this).apply {
+                text = d; gravity = android.view.Gravity.CENTER; textSize = 12f
+                setTextColor(0xFF5A6762.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD)
+                layoutParams = lp().apply { height = (24 * dp).toInt() }
+            })
+        }
+        AttendanceCalendar.cells(selectedMonth.year, selectedMonth.month, items).forEach { cell ->
+            grid.addView(android.widget.TextView(this).apply {
+                layoutParams = lp()
+                gravity = android.view.Gravity.CENTER
+                textSize = 13f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                val day = cell.day ?: return@apply
+                text = day.toString()
+                val (bg, fg) = when (cell.kind) {
+                    AttendanceCalendar.Kind.PRESENT -> 0xFF177A5A.toInt() to 0xFFFFFFFF.toInt()
+                    AttendanceCalendar.Kind.HALF -> 0xFFF6D27A.toInt() to 0xFF3A2600.toInt()
+                    AttendanceCalendar.Kind.ABSENT -> 0xFFFDE3E3.toInt() to 0xFFC62828.toInt()
+                    AttendanceCalendar.Kind.LEAVE -> 0xFFE3E7F7.toInt() to 0xFF3A4A9F.toInt()
+                    AttendanceCalendar.Kind.NONE -> 0xFFF3F1EC.toInt() to 0xFF5A6762.toInt()
+                }
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = 10 * dp
+                    setColor(bg)
+                    if (cell.isToday) setStroke((2 * dp).toInt(), 0xFF0A2E22.toInt())
+                }
+                setTextColor(fg)
+            })
         }
     }
 }
