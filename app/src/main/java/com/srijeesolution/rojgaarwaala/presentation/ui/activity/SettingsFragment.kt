@@ -1,8 +1,10 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import android.app.Dialog
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
@@ -10,16 +12,21 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.srijeesolution.rojgaarwaala.BuildConfig
 import com.srijeesolution.rojgaarwaala.R
+import com.srijeesolution.rojgaarwaala.data.remote.model.UserData
 import com.srijeesolution.rojgaarwaala.network.handler.ApiResult
 import com.srijeesolution.rojgaarwaala.presentation.viewmodel.HomePageViewModel
 import com.srijeesolution.rojgaarwaala.utils.HomeLocationDefaults
@@ -31,8 +38,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 /**
- * Settings tab (took Profile's place in the bottom bar). Holds the old ⋮ menu
- * items and Add Job, grouped the way the Royal design shows them.
+ * Settings tab (design 8j): green hero with the profile, then grouped cards
+ * of rows with an icon, a title, a line under it and a chevron or a switch.
  */
 @AndroidEntryPoint
 class SettingsFragment : Fragment() {
@@ -43,54 +50,64 @@ class SettingsFragment : Fragment() {
     private lateinit var homePageViewModel: HomePageViewModel
     private var nameView: TextView? = null
     private var subView: TextView? = null
+    private var avatarView: TextView? = null
+    private var progressView: ProgressBar? = null
+    private var progressText: TextView? = null
+    private var resumeBadge: TextView? = null
 
     private val main get() = activity as? MainActivity
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val ctx = requireContext()
-        val column = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(14), dp(14), dp(24))
-        }
-        column.addView(header())
+        val column = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        column.addView(hero())
 
-        column.addView(group("मेरी जानकारी", listOf(
-            Row("मेरी प्रोफ़ाइल", "नाम, मोबाइल, नौकरी की पसंद") { main?.selectTabFromFragment(MainTabs.PROFILE) },
-            Row("रिज़्यूमे", "बनाएँ या बदलें") { open(ResumeBuilderActivity::class.java) },
+        val body = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), 0, dp(14), 0)
+        }
+        column.addView(body)
+
+        body.addView(group("मेरी जानकारी", listOf(
+            Row(R.drawable.ic_royal_user, "मेरी प्रोफ़ाइल", "नाम, मोबाइल, नौकरी की पसंद") { main?.selectTabFromFragment(MainTabs.PROFILE) },
+            Row(R.drawable.ic_royal_doc, "रिज़्यूमे", "बनाएँ या बदलें", badge = true) { open(ResumeBuilderActivity::class.java) },
         )))
-        column.addView(group("मेरे काम", listOf(
-            Row("काम डालें (नौकरी पोस्ट करें)", "कंपनी / दुकान के लिए") { main?.openAddJob() },
-            Row("नौकरी का हाल", "मेरे आवेदन") { main?.openJobStatusScreen() },
-            Row("पैसे दिए आवेदन", null) { main?.openPaidApplicationsScreen() },
-            Row("जॉब अलर्ट", "नया काम आते ही ख़बर") { open(JobAlertsActivity::class.java) },
+        body.addView(group("मेरे काम", listOf(
+            Row(R.drawable.ic_royal_plus, "काम डालें (नौकरी पोस्ट करें)", "कंपनी / दुकान के लिए") { main?.openAddJob() },
+            Row(R.drawable.ic_royal_list, "नौकरी का हाल", "मेरे आवेदन") { main?.openJobStatusScreen() },
+            Row(R.drawable.ic_royal_rupee, "पैसे दिए आवेदन", null) { main?.openPaidApplicationsScreen() },
+            Row(R.drawable.ic_royal_bell, "जॉब अलर्ट", "नया काम आते ही ख़बर") { open(JobAlertsActivity::class.java) },
         )))
         val location = sharedPrefs.getPrefs(SharedPrefsConstant.HOME_SELECTED_LOCATION, "").orEmpty()
-        val appRows = mutableListOf(
-            Row("मेरी जगह बदलें", location.ifBlank { null }?.let { "अभी: $it" }) { main?.openLocationPicker() },
-        )
-        if (!HomeLocationDefaults.skipsDistrictFilter(location)) {
-            appRows += Row("पूरे छत्तीसगढ़ के काम देखें", "जगह हटाकर सब काम") {
-                main?.clearSelectedLocation()
-                main?.selectTabFromFragment(MainTabs.SETTINGS)
-            }
-        }
-        column.addView(group("ऐप", appRows))
-        column.addView(group("मदद", listOf(
-            Row("मदद डेस्क / शिकायत", "अपनी परेशानी लिखें") { open(HelpDeskActivity::class.java) },
-            Row("ऐप शेयर करें", "दोस्तों को बताएँ") { shareApp() },
-            Row("ऐप को रेटिंग दें", null) { rateApp() },
+        val allState = HomeLocationDefaults.skipsDistrictFilter(location)
+        body.addView(group("ऐप", listOf(
+            Row(R.drawable.ic_royal_pin, "मेरी जगह बदलें", "अभी: " + location.ifBlank { "पूरा छत्तीसगढ़" }) { main?.openLocationPicker() },
+            Row(R.drawable.ic_royal_globe, "पूरे छत्तीसगढ़ के काम देखें", "जगह हटाकर सब काम", switchOn = allState) { on ->
+                if (on) {
+                    main?.clearSelectedLocation()
+                    main?.selectTabFromFragment(MainTabs.SETTINGS)
+                } else {
+                    main?.openLocationPicker()
+                }
+            },
         )))
-        column.addView(group(null, listOf(Row("लॉग आउट", null, danger = true) { confirmLogout() })))
-        column.addView(TextView(ctx).apply {
+        body.addView(group("मदद", listOf(
+            Row(R.drawable.ic_royal_help, "मदद डेस्क / शिकायत", "हम 24 घंटे में जवाब देंगे") { open(HelpDeskActivity::class.java) },
+            Row(R.drawable.ic_royal_share, "ऐप शेयर करें", "दोस्तों को बताएँ") { shareApp() },
+            Row(R.drawable.ic_royal_star, "ऐप को रेटिंग दें", null) { rateApp() },
+        )))
+        body.addView(group(null, listOf(Row(R.drawable.ic_royal_logout, "लॉग आउट", null, danger = true) { confirmLogout() })))
+        body.addView(TextView(ctx).apply {
             text = "रोज़गारवाला · वर्ज़न ${BuildConfig.VERSION_NAME}"
             gravity = Gravity.CENTER
             textSize = 12f
-            setTextColor(ContextCompat.getColor(ctx, R.color.tab_unselected))
-            setPadding(0, dp(12), 0, dp(80))
+            setTextColor(color(R.color.text_secondary))
+            setPadding(0, dp(14), 0, dp(40))
         })
 
         return ScrollView(ctx).apply {
             isFillViewport = true
+            setBackgroundColor(color(R.color.app_background))
             addView(column)
         }
     }
@@ -99,101 +116,184 @@ class SettingsFragment : Fragment() {
         homePageViewModel = ViewModelProvider(this)[HomePageViewModel::class.java]
         homePageViewModel.profileUpdateLiveData.observe(viewLifecycleOwner) { result ->
             val user = (result as? ApiResult.Success)?.data?.dataObj?.userDetails ?: return@observe
-            user.name?.takeIf { it.isNotBlank() }?.let { nameView?.text = it }
-            subView?.text = listOfNotNull(user.mobile?.takeIf { it.isNotBlank() }).joinToString(" · ")
-                .ifBlank { getString(R.string.nav_settings) }
+            bindUser(user)
         }
         homePageViewModel.getProfileData()
     }
 
-    private data class Row(val title: String, val sub: String?, val danger: Boolean = false, val onClick: () -> Unit)
+    private fun bindUser(user: UserData) {
+        val name = user.name?.trim()?.takeIf { it.isNotEmpty() }
+        nameView?.text = name ?: "मेरी प्रोफ़ाइल"
+        avatarView?.text = name?.takeIf { !it.startsWith("User_") }?.first()?.uppercase() ?: "👤"
+        val place = listOfNotNull(user.colony, user.district ?: user.city).filter { it.isNotBlank() }.joinToString(", ")
+        subView?.text = listOfNotNull(user.mobile?.takeIf { it.isNotBlank() }, place.ifBlank { null }).joinToString(" · ")
+        val percent = profilePercent(user)
+        progressView?.progress = percent
+        progressText?.text = "प्रोफ़ाइल $percent% पूरी"
+        resumeBadge?.visibility = if (user.resumeUrl.isNullOrBlank()) View.GONE else View.VISIBLE
+    }
 
-    private fun header(): View {
+    private data class Row(
+        val icon: Int,
+        val title: String,
+        val sub: String?,
+        val danger: Boolean = false,
+        val badge: Boolean = false,
+        val switchOn: Boolean? = null,
+        val onAction: (Boolean) -> Unit,
+    )
+
+    private fun hero(): View {
         val ctx = requireContext()
-        val gold = ContextCompat.getColor(ctx, R.color.royal_gold)
-        return LinearLayout(ctx).apply {
+        val gold = color(R.color.royal_gold)
+        val hero = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_royal_hero)
+            setPadding(dp(18), dp(14), dp(18), dp(24))
+        }
+        val baseTop = dp(14)
+        ViewCompat.setOnApplyWindowInsetsListener(hero) { v, insets ->
+            val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+            v.setPadding(v.paddingLeft, baseTop + top, v.paddingRight, v.paddingBottom)
+            insets
+        }
+        hero.addView(TextView(ctx).apply {
+            text = "सेटिंग्स"
+            textSize = 22f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+        })
+        hero.addView(LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(16), dp(16), dp(16))
-            background = rounded(ContextCompat.getColor(ctx, R.color.royal_green), 22)
+            setPadding(0, dp(16), 0, 0)
             isClickable = true
             setOnClickListener { main?.selectTabFromFragment(MainTabs.PROFILE) }
-            addView(TextView(ctx).apply {
+            avatarView = TextView(ctx).apply {
                 text = "👤"
                 textSize = 24f
                 gravity = Gravity.CENTER
-                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(gold) }
-                layoutParams = LinearLayout.LayoutParams(dp(56), dp(56))
-            })
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(color(R.color.on_brand))
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(gold, color(R.color.royal_gold_deep)),
+                ).apply { shape = GradientDrawable.OVAL; setStroke(dp(3), 0x40FFFFFF) }
+                layoutParams = LinearLayout.LayoutParams(dp(62), dp(62))
+            }
+            addView(avatarView)
             addView(LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(12), 0, dp(8), 0)
+                setPadding(dp(14), 0, dp(8), 0)
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                 nameView = TextView(ctx).apply {
                     text = "मेरी प्रोफ़ाइल"
-                    textSize = 18f
+                    textSize = 19f
                     setTypeface(typeface, Typeface.BOLD)
                     setTextColor(Color.WHITE)
                 }
                 subView = TextView(ctx).apply {
-                    textSize = 13f
-                    setTextColor(ContextCompat.getColor(ctx, R.color.nav_unselected))
+                    textSize = 12f
+                    setTextColor(0xCCFFFFFF.toInt())
+                }
+                progressView = ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal).apply {
+                    max = 100
+                    progressDrawable = ContextCompat.getDrawable(ctx, R.drawable.bg_royal_progress)
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6)).apply { topMargin = dp(8) }
+                }
+                progressText = TextView(ctx).apply {
+                    textSize = 11f
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(gold)
+                    setPadding(0, dp(4), 0, 0)
                 }
                 addView(nameView)
                 addView(subView)
+                addView(progressView)
+                addView(progressText)
             })
             addView(TextView(ctx).apply {
-                text = "बदलें"
+                text = "✎ बदलें"
                 textSize = 13f
                 setTypeface(typeface, Typeface.BOLD)
-                setTextColor(gold)
+                setTextColor(Color.WHITE)
                 setPadding(dp(12), dp(8), dp(12), dp(8))
                 background = GradientDrawable().apply {
                     cornerRadius = dp(12).toFloat()
-                    setStroke(dp(1), gold)
+                    setColor(0x26FFFFFF)
+                    setStroke(dp(1), 0x40FFFFFF)
                 }
             })
-        }
+        })
+        return hero
     }
 
     private fun group(title: String?, rows: List<Row>): View {
         val ctx = requireContext()
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(16), 0, 0)
+            setPadding(0, dp(18), 0, 0)
             if (title != null) {
                 addView(TextView(ctx).apply {
                     text = title
-                    textSize = 13f
+                    textSize = 12f
                     setTypeface(typeface, Typeface.BOLD)
-                    setTextColor(ContextCompat.getColor(ctx, R.color.tab_unselected))
-                    setPadding(dp(4), 0, 0, dp(6))
+                    setTextColor(color(R.color.text_secondary))
+                    setPadding(dp(4), 0, 0, dp(8))
                 })
             }
             val card = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
-                background = rounded(ContextCompat.getColor(ctx, R.color.card_bg), 18)
-                setPadding(dp(14), dp(2), dp(14), dp(2))
+                setBackgroundResource(R.drawable.bg_royal_tile)
+                elevation = dp(2).toFloat()
+                setPadding(dp(12), dp(2), dp(12), dp(2))
             }
-            rows.forEachIndexed { i, row -> card.addView(rowView(row, last = i == rows.lastIndex)) }
+            rows.forEachIndexed { i, row ->
+                if (i > 0) card.addView(View(ctx).apply {
+                    setBackgroundColor(color(R.color.royal_line))
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1))
+                })
+                card.addView(rowView(row))
+            }
             addView(card)
         }
     }
 
-    private fun rowView(row: Row, last: Boolean): View {
+    private fun rowView(row: Row): View {
         val ctx = requireContext()
-        val ink = if (row.danger) Color.parseColor("#EF5350") else ContextCompat.getColor(ctx, R.color.text_primary)
+        val ink = if (row.danger) color(R.color.royal_red) else color(R.color.text_primary)
+        val switch = row.switchOn?.let { on ->
+            SwitchCompat(ctx).apply {
+                isChecked = on
+                thumbTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
+                trackTintList = android.content.res.ColorStateList(
+                    arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                    intArrayOf(color(R.color.royal_green), 0xFFD5DBD8.toInt()),
+                )
+                setOnCheckedChangeListener { _, checked -> row.onAction(checked) }
+            }
+        }
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(56)
+            minimumHeight = dp(62)
             setPadding(0, dp(10), 0, dp(10))
             isClickable = true
             isFocusable = true
             setBackgroundResource(android.R.drawable.list_selector_background)
-            setOnClickListener { row.onClick() }
+            setOnClickListener { if (switch != null) switch.toggle() else row.onAction(true) }
+            addView(ImageView(ctx).apply {
+                setImageResource(row.icon)
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat()
+                    setColor(if (row.danger) 0xFFFDECEC.toInt() else 0xFFE4F1EA.toInt())
+                }
+                setPadding(dp(8), dp(8), dp(8), dp(8))
+                layoutParams = LinearLayout.LayoutParams(dp(38), dp(38))
+            })
             addView(LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), 0, dp(8), 0)
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                 addView(TextView(ctx).apply {
                     text = row.title
@@ -205,26 +305,94 @@ class SettingsFragment : Fragment() {
                     addView(TextView(ctx).apply {
                         text = row.sub
                         textSize = 12f
-                        setTextColor(ContextCompat.getColor(ctx, R.color.tab_unselected))
+                        setTextColor(color(R.color.text_secondary))
                     })
                 }
             })
-            addView(ImageView(ctx).apply {
-                setImageResource(R.drawable.ic_chevron_right_settings)
-                setColorFilter(ContextCompat.getColor(ctx, R.color.tab_unselected))
-                layoutParams = LinearLayout.LayoutParams(dp(18), dp(18))
-            })
-        }.also { if (!last) it.setPadding(0, dp(10), 0, dp(10)) }
+            if (row.badge) {
+                resumeBadge = TextView(ctx).apply {
+                    text = "✓ है"
+                    textSize = 11f
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(color(R.color.royal_green))
+                    setBackgroundResource(R.drawable.bg_royal_pill_soft)
+                    setPadding(dp(8), dp(3), dp(8), dp(3))
+                    visibility = View.GONE
+                }
+                addView(resumeBadge)
+            }
+            if (switch != null) {
+                addView(switch)
+            } else {
+                addView(ImageView(ctx).apply {
+                    setImageResource(R.drawable.ic_chevron_right_settings)
+                    setColorFilter(color(R.color.text_secondary))
+                    layoutParams = LinearLayout.LayoutParams(dp(18), dp(18)).apply { marginStart = dp(6) }
+                })
+            }
+        }
     }
 
+    /** Design 8j: white card, red logout icon, "रहने दें" and a red "लॉग आउट". */
     private fun confirmLogout() {
-        AlertDialog.Builder(requireContext(), R.style.Theme_Rojgaarwaala_AlertDialog)
-            .setTitle("लॉग आउट करें?")
-            .setMessage("दोबारा आने के लिए OTP लगेगा")
-            .setPositiveButton("लॉग आउट") { _, _ -> logout() }
-            .setNegativeButton("रहने दें", null)
-            .show()
+        val ctx = requireContext()
+        val dialog = Dialog(ctx)
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(22), dp(24), dp(22), dp(20))
+            background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(24).toFloat() }
+            addView(ImageView(ctx).apply {
+                setImageResource(R.drawable.ic_royal_logout)
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFFDECEC.toInt()) }
+                setPadding(dp(14), dp(14), dp(14), dp(14))
+                layoutParams = LinearLayout.LayoutParams(dp(58), dp(58))
+            })
+            addView(TextView(ctx).apply {
+                text = "लॉग आउट करें?"
+                textSize = 18f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(color(R.color.text_primary))
+                setPadding(0, dp(14), 0, dp(4))
+            })
+            addView(TextView(ctx).apply {
+                text = "दोबारा आने के लिए OTP लगेगा"
+                textSize = 13f
+                setTextColor(color(R.color.text_secondary))
+            })
+            addView(LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(0, dp(18), 0, 0)
+                addView(dialogButton("रहने दें", filled = false) { dialog.dismiss() })
+                addView(Space(ctx, dp(10)))
+                addView(dialogButton("लॉग आउट", filled = true) { dialog.dismiss(); logout() })
+            })
+        }
+        dialog.setContentView(FrameLayout(ctx).apply {
+            setPadding(dp(28), 0, dp(28), 0)
+            addView(box)
+        })
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.show()
     }
+
+    private fun dialogButton(label: String, filled: Boolean, onClick: () -> Unit) = TextView(requireContext()).apply {
+        text = label
+        textSize = 15f
+        gravity = Gravity.CENTER
+        setTypeface(typeface, Typeface.BOLD)
+        setTextColor(if (filled) Color.WHITE else color(R.color.text_primary))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(14).toFloat()
+            if (filled) setColor(color(R.color.royal_red)) else { setColor(Color.WHITE); setStroke(dp(1), 0xFFD5DBD8.toInt()) }
+        }
+        layoutParams = LinearLayout.LayoutParams(0, dp(48), 1f)
+        setOnClickListener { onClick() }
+    }
+
+    @Suppress("FunctionName")
+    private fun Space(ctx: android.content.Context, w: Int) = View(ctx).apply { layoutParams = LinearLayout.LayoutParams(w, 1) }
 
     private fun logout() {
         val act = activity ?: return
@@ -258,16 +426,32 @@ class SettingsFragment : Fragment() {
 
     private fun open(cls: Class<*>) = startActivity(Intent(requireContext(), cls))
 
-    private fun rounded(color: Int, radiusDp: Int) = GradientDrawable().apply {
-        setColor(color)
-        cornerRadius = dp(radiusDp).toFloat()
-    }
+    private fun color(res: Int) = ContextCompat.getColor(requireContext(), res)
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
     override fun onDestroyView() {
         nameView = null
         subView = null
+        avatarView = null
+        progressView = null
+        progressText = null
+        resumeBadge = null
         super.onDestroyView()
+    }
+
+    companion object {
+        /** Name, mobile, district, address, job choice, resume: each one-sixth. */
+        fun profilePercent(user: UserData): Int {
+            val parts = listOf(
+                user.name?.trim()?.let { it.isNotEmpty() && !it.startsWith("User_") } == true,
+                !user.mobile.isNullOrBlank(),
+                !(user.district ?: user.city).isNullOrBlank(),
+                !(user.address ?: user.colony).isNullOrBlank(),
+                !user.preferredJobCategories.isNullOrEmpty() || !user.preferredJobCategory.isNullOrBlank(),
+                !user.resumeUrl.isNullOrBlank(),
+            )
+            return parts.count { it } * 100 / parts.size
+        }
     }
 }

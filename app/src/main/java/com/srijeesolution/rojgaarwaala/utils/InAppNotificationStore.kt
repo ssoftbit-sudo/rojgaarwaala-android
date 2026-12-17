@@ -42,6 +42,14 @@ object InAppNotificationStore {
         persist(prefs, InAppNotificationInbox.markAllRead(list(prefs)))
     }
 
+    fun markRead(prefs: SharedPrefs, key: String) {
+        persist(prefs, list(prefs).map { if (it.dedupeKey == key) it.copy(read = true) else it })
+    }
+
+    fun remove(prefs: SharedPrefs, key: String) {
+        persist(prefs, list(prefs).filterNot { it.dedupeKey == key })
+    }
+
     private fun persist(prefs: SharedPrefs, items: List<InAppNotification>) {
         val array = JSONArray()
         items.forEach { item ->
