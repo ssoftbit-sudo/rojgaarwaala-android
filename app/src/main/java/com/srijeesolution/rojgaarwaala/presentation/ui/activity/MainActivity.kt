@@ -254,6 +254,8 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         refreshNotificationUi()
     }
 
+    fun currentLocationText(): String = toolbarLocationLabel.text?.toString().orEmpty()
+
     fun openLocationPicker() {
         pickLocationLauncher.launch(Intent(this, LocationPickerActivity::class.java))
     }
@@ -368,6 +370,7 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
     private fun updateSelectedLocationUi(location: String) {
         val safeLocation = location.trim()
         toolbarLocationLabel.text = safeLocation
+        (supportFragmentManager.findFragmentById(R.id.fragment_container) as? HomeFragment)?.setHeroLocation(safeLocation)
         toolbarLocationLabel.visibility = if (safeLocation.isBlank()) View.GONE else View.VISIBLE
     }
 
@@ -388,7 +391,8 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
     private fun updateChromeForTab(index: Int) {
         val isHome = index == MainTabs.HOME
         // Reels run edge to edge like the design; every other tab keeps the header.
-        mainToolbar.visibility = if (index == MainTabs.REELS) View.GONE else View.VISIBLE
+        // Reels run edge to edge; Home has its own Royal hero.
+        mainToolbar.visibility = if (index == MainTabs.REELS || index == MainTabs.HOME) View.GONE else View.VISIBLE
         // Search left the home header in the Royal design.
         mainSearchRow.visibility = View.GONE
         toolbarTitle.alpha = if (isHome) 1f else 0.92f

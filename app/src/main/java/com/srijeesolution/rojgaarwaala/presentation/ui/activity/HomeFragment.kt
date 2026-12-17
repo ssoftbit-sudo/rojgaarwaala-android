@@ -115,6 +115,7 @@ class HomeFragment : Fragment() {
         binding.homeDayJobHire.setOnClickListener {
             startActivity(DayJobHomeActivity.intent(requireContext(), DayJobHomeActivity.MODE_HIRE))
         }
+        setupRoyalHome()
         
         observeHomePageData()
         observeNearbyJobs()
@@ -201,6 +202,42 @@ class HomeFragment : Fragment() {
                     .putExtra(AttendanceDashboardActivity.EXTRA_PUNCH, AttendanceDashboardActivity.PUNCH_OUT),
             )
         }
+    }
+
+    /** Design 8b: hero with greeting and place, and the five tiles. */
+    private fun setupRoyalHome() {
+        // The hero runs under the status bar like the design; keep its text below it.
+        val hero = binding.homeHero
+        val baseTop = hero.paddingTop
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(hero) { v, insets ->
+            val top = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top
+            v.setPadding(v.paddingLeft, baseTop + top, v.paddingRight, v.paddingBottom)
+            insets
+        }
+        androidx.core.view.ViewCompat.requestApplyInsets(hero)
+        // The "मेरी हाज़िरी" tile opens the dashboard, so the punch card keeps only the punch.
+        binding.employeeAttendanceHeader.visibility = View.GONE
+        val main = activity as? MainActivity
+        binding.homeTileDayJob.setOnClickListener { binding.homeDayJobFindWork.performClick() }
+        binding.homeTileHire.setOnClickListener { binding.homeDayJobHire.performClick() }
+        binding.homeTileVideoJobs.setOnClickListener { main?.selectTabFromFragment(com.srijeesolution.rojgaarwaala.utils.MainTabs.REELS) }
+        binding.homeTileFreeJob.setOnClickListener { main?.selectTabFromFragment(com.srijeesolution.rojgaarwaala.utils.MainTabs.FREE_JOB) }
+        binding.homeTileAttendance.setOnClickListener {
+            startActivity(Intent(requireContext(), AttendanceDashboardActivity::class.java))
+        }
+        binding.homeHeroLocation.setOnClickListener { main?.openLocationPicker() }
+        setHeroLocation(main?.currentLocationText())
+        homePageViewModel.profileUpdateLiveData.observe(viewLifecycleOwner) { result ->
+            val name = (result as? ApiResult.Success)?.data?.dataObj?.userDetails?.name
+                ?.trim()?.takeIf { it.isNotEmpty() && !it.startsWith("User_") }
+            binding.homeHeroGreeting.text = if (name != null) "नमस्ते, ${name.substringBefore(' ')} 👋" else "नमस्ते 👋"
+        }
+        homePageViewModel.getProfileData()
+    }
+
+    fun setHeroLocation(text: String?) {
+        if (_binding == null) return
+        binding.homeHeroLocation.text = text?.takeIf { it.isNotBlank() && it != "All Chhattisgarh" } ?: "पूरा छत्तीसगढ़"
     }
 
     private fun openTopVideosList() {
@@ -321,7 +358,7 @@ class HomeFragment : Fragment() {
         // Update category grid
         val displayCategories = if (categories.size > 7) categories.take(7) else categories
         val showViewAll = categories.size > 7
-        binding.categoryGridRecyclerView.visibility = View.VISIBLE
+        binding.categoryGridRecyclerView.visibility = View.GONE
         binding.categoryGridRecyclerView.layoutManager = GridLayoutManager(requireContext(), 4)
         binding.categoryGridRecyclerView.adapter = CategoryGridAdapter(
             displayCategories,
@@ -547,7 +584,7 @@ class HomeFragment : Fragment() {
                     binding.homeProgressBar.visibility = View.GONE
                     binding.topVideosLabel.visibility = View.VISIBLE
                     binding.topVideosRecyclerView.visibility = View.VISIBLE
-                    binding.categoryGridRecyclerView.visibility = View.VISIBLE
+                    binding.categoryGridRecyclerView.visibility = View.GONE
                     binding.categorySectionsContainer.visibility = View.GONE
                     
                     val data = apiResponse.data?.dataObj
@@ -582,7 +619,7 @@ class HomeFragment : Fragment() {
                     binding.homeProgressBar.visibility = View.GONE
                     binding.topVideosLabel.visibility = View.VISIBLE
                     binding.topVideosRecyclerView.visibility = View.VISIBLE
-                    binding.categoryGridRecyclerView.visibility = View.VISIBLE
+                    binding.categoryGridRecyclerView.visibility = View.GONE
                     binding.categorySectionsContainer.visibility = View.GONE
                     Toast.makeText(requireContext(), "Failed to load home data", Toast.LENGTH_SHORT).show()
                 }

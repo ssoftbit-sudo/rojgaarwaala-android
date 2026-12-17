@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The ring is the page colour, so the button reads as lifted out of the bar. -->
+<!-- Gold home button, ringed with the page colour so it reads as lifted out of the bar. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="@color/royal_gold" />
-    <stroke
-        android:width="4dp"
-        android:color="@color/app_background" />
+    <gradient android:angle="315" android:startColor="#F6D27A" android:centerColor="#E9B44C" android:endColor="#C98F2A" />
+    <stroke android:width="4dp" android:color="@color/app_background" />
 </shape>

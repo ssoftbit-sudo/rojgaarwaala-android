@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Green hero with two soft rings, like design 8. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient android:angle="315" android:startColor="#0A2E22" android:centerColor="#0F4D3A" android:endColor="#177A5A" />
+            <corners android:bottomLeftRadius="30dp" android:bottomRightRadius="30dp" />
+        </shape>
+    </item>
+    <item android:width="220dp" android:height="220dp" android:gravity="top|end" android:right="-80dp" android:top="-90dp">
+        <shape android:shape="oval">
+            <solid android:color="#14F6D27A" />
+        </shape>
+    </item>
+    <item android:width="150dp" android:height="150dp" android:gravity="bottom|end" android:right="40dp" android:bottom="-70dp">
+        <shape android:shape="oval">
+            <solid android:color="#10FFFFFF" />
+        </shape>
+    </item>
+</layer-list>
