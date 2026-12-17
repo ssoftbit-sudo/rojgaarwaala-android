@@ -624,7 +624,7 @@ class ProfileFragment : Fragment() {
                         .take(3)
                         .toMutableList()
                     val checked = BooleanArray(titles.size) { titles[it] in picks }
-                    categoryDialog = AlertDialog.Builder(requireContext())
+                    categoryDialog = AlertDialog.Builder(requireContext(), R.style.Theme_Rojgaarwaala_AlertDialog)
                         .setTitle(getString(R.string.profile_category_picker))
                         .setMultiChoiceItems(titles.toTypedArray(), checked) { dialog, which, isChecked ->
                             val name = titles[which]

@@ -644,12 +644,12 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
 
     private fun showUpdateDialog(config: AndroidUpdateConfig, required: Boolean) {
         val title = if (required) {
-            config.title?.takeIf { it.isNotBlank() } ?: "Update required"
+            config.title?.takeIf { it.isNotBlank() } ?: "अपडेट ज़रूरी है"
         } else {
-            "Update available"
+            "नया अपडेट आया है"
         }
         val message = config.message?.takeIf { it.isNotBlank() }
-            ?: "A new version of Rojgaarwaala is available. Please update from Play Store."
+            ?: "रोज़गारवाला का नया रूप तैयार है। Play Store से अपडेट करें।"
         val storeUrl = config.storeUrl?.takeIf { it.isNotBlank() }
             ?: "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
 
@@ -657,8 +657,8 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
             .setTitle(title)
             .setMessage(message)
             .setCancelable(!required)
-            .setPositiveButton("Update", null)
-            .setNegativeButton(if (required) "Exit" else "Later") { _, _ ->
+            .setPositiveButton("अपडेट करें", null)
+            .setNegativeButton(if (required) "बंद करें" else "बाद में") { _, _ ->
                 if (required) {
                     finishAffinity()
                 } else {

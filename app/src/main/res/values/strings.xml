@@ -61,7 +61,7 @@
     <string name="otp_resend_in">%1$d सेकंड में दोबारा भेज सकेंगे</string>
     <string name="otp_required">6 अंकों का OTP डालें</string>
     <string name="otp_fallback">SMS नहीं आया? OTP: %1$s</string>
-    <string name="splash_tagline">आपके शहर की नौकरी, आपके फोन में</string>
+    <string name="splash_tagline">काम आपके पास, रोज़</string>
     <string name="free_job_view_on_map">मैप पर देखें</string>
     <string name="free_job_empty">No free jobs right now</string>
     <string name="free_job_list_tab">Job list</string>

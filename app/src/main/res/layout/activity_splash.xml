@@ -3,7 +3,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/app_background">
+    android:background="@drawable/bg_royal_splash">
 
     <ImageView
         android:id="@+id/splashLogo"
@@ -29,8 +29,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/app_name"
-            android:textColor="@color/text_primary"
-            android:textSize="24sp"
+            android:textColor="#FFFFFF"
+            android:textSize="26sp"
             android:textStyle="bold" />
 
         <TextView
@@ -39,13 +39,13 @@
             android:layout_marginTop="6dp"
             android:gravity="center"
             android:text="@string/splash_tagline"
-            android:textColor="@color/text_secondary"
+            android:textColor="#F6D27A"
             android:textSize="14sp" />
 
         <ProgressBar
             android:layout_width="26dp"
             android:layout_height="26dp"
             android:layout_marginTop="28dp"
-            android:indeterminateTint="@color/brand_color_yellow" />
+            android:indeterminateTint="#F6D27A" />
     </LinearLayout>
 </RelativeLayout>

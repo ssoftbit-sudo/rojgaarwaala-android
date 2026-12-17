@@ -360,7 +360,7 @@ class AddJobFragment : Fragment() {
                         return@observe
                     }
                     if (categoryDialog?.isShowing == true) return@observe
-                    val builder = AlertDialog.Builder(requireContext())
+                    val builder = AlertDialog.Builder(requireContext(), R.style.Theme_Rojgaarwaala_AlertDialog)
                     builder.setTitle("Select Category")
                     builder.setItems(titles.toTypedArray()) { _, which ->
                         binding.jobCategory.setText(titles[which])

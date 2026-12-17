@@ -475,6 +475,7 @@ class HomeFragment : Fragment() {
             ProfileLocationStore.latitude(sharedPrefs),
             ProfileLocationStore.longitude(sharedPrefs),
         )
+        sheet.findViewById<android.widget.TextView>(R.id.nearbyJobsTitle).text = "पास के ${jobs.size} नए काम"
         withDistance.take(6).forEach { job ->
             val card = layoutInflater.inflate(R.layout.item_nearby_job_card, cards, false)
             card.findViewById<android.widget.TextView>(R.id.nearbyJobTitle).text =
@@ -485,8 +486,14 @@ class HomeFragment : Fragment() {
             card.findViewById<android.widget.TextView>(R.id.nearbyJobMeta).text =
                 listOfNotNull(place, salary, posted.takeIf { it.isNotBlank() }).joinToString(" · ")
             val distance = JobMapPins.distanceLabel(job.distanceKm)
-            card.findViewById<android.widget.TextView>(R.id.nearbyJobDistance).text =
-                if (distance.isNotBlank()) "📍 $distance" else ""
+            card.findViewById<android.widget.TextView>(R.id.nearbyJobDistance).apply {
+                text = if (distance.isNotBlank()) "📍 $distance" else ""
+                visibility = if (distance.isNotBlank()) View.VISIBLE else View.GONE
+            }
+            card.setOnClickListener {
+                dialog.dismiss()
+                (activity as? MainActivity)?.selectTabFromFragment(MainTabs.FREE_JOB)
+            }
             cards.addView(card)
         }
         sheet.findViewById<View>(R.id.nearbyJobsSeeAll).setOnClickListener {
@@ -494,6 +501,8 @@ class HomeFragment : Fragment() {
             (activity as? MainActivity)?.selectTabFromFragment(MainTabs.FREE_JOB)
         }
         dialog.setContentView(sheet)
+        // Let the sheet's own rounded top show instead of the default white box.
+        (sheet.parent as? View)?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
         dialog.show()
     }
 

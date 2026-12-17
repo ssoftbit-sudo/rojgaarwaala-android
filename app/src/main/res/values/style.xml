@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Android 12+ Splash Screen Theme -->
     <style name="Theme.Rojgaarwaala.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/app_background</item>
+        <item name="windowSplashScreenBackground">#0A2E22</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
         <item name="windowSplashScreenIconBackgroundColor">@color/app_background</item>
         <item name="windowSplashScreenAnimationDuration">400</item>
@@ -19,15 +19,41 @@
       surface used in day mode. Pin dialogs to a dark surface so title and
       message stay readable in both modes.
     -->
+    <!-- Royal 8d popups: white card with big rounded corners on a dim page, green bold buttons. -->
     <style name="Theme.Rojgaarwaala.AlertDialog" parent="ThemeOverlay.MaterialComponents.Dialog.Alert">
-        <item name="android:background">@color/dialog_surface</item>
-        <item name="android:colorBackground">@color/dialog_surface</item>
-        <item name="colorSurface">@color/dialog_surface</item>
+        <item name="android:windowBackground">@drawable/bg_royal_dialog</item>
+        <item name="android:colorBackground">#FFFFFF</item>
+        <item name="colorSurface">#FFFFFF</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
         <item name="colorPrimary">@color/royal_green</item>
         <item name="colorAccent">@color/royal_green</item>
+        <item name="android:windowTitleStyle">@style/RoyalDialogTitle</item>
+        <item name="buttonBarPositiveButtonStyle">@style/RoyalDialogButton.Positive</item>
+        <item name="buttonBarNegativeButtonStyle">@style/RoyalDialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/RoyalDialogButton</item>
+    </style>
+
+    <style name="RoyalDialogTitle" parent="RtlOverlay.DialogWindowTitle.AppCompat">
+        <item name="android:textAppearance">@style/RoyalDialogTitleText</item>
+    </style>
+
+    <style name="RoyalDialogTitleText" parent="TextAppearance.AppCompat.Title">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="RoyalDialogButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="RoyalDialogButton.Positive">
+        <item name="android:textColor">@color/royal_green</item>
     </style>
 
     <style name="roundedImageViewRounded">

@@ -852,7 +852,7 @@
             android:id="@+id/loaderText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Please wait..."
+            android:text="थोड़ा रुकें…"
             android:textColor="@color/text_primary"
             android:textSize="18sp"
             android:layout_marginTop="16dp"

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Royal 8d ① splash: deep green with two soft rings. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient android:angle="315" android:startColor="#0A2E22" android:centerColor="#0F4D3A" android:endColor="#177A5A" />
+        </shape>
+    </item>
+    <item android:width="360dp" android:height="360dp" android:gravity="top|end" android:top="-120dp" android:right="-140dp">
+        <shape android:shape="oval">
+            <stroke android:width="28dp" android:color="#14FFFFFF" />
+        </shape>
+    </item>
+    <item android:width="300dp" android:height="300dp" android:gravity="bottom|start" android:bottom="-110dp" android:left="-120dp">
+        <shape android:shape="oval">
+            <solid android:color="#14F6D27A" />
+        </shape>
+    </item>
+</layer-list>

@@ -138,7 +138,7 @@ class ViewAllJobsFragment : Fragment() {
     }
 
     private fun confirmDeleteJob(job: JobItem) {
-        android.app.AlertDialog.Builder(requireContext())
+        android.app.AlertDialog.Builder(requireContext(), R.style.Theme_Rojgaarwaala_AlertDialog)
             .setTitle("Delete Job")
             .setMessage("Are you sure you want to delete this job?")
             .setPositiveButton("Yes") { _, _ -> deleteJob(job) }
