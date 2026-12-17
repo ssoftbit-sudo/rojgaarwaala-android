@@ -39,12 +39,13 @@ class CategoryVideosActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityCategoryVideosBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.backButton.setOnClickListener { finish() }
 
         categoryId = resolveCategoryId()
         val categoryTitle = intent.getStringExtra("category_title") ?: ""
         val categoryIcon = intent.getStringExtra("category_icon")
 
-        binding.categoryTitle.text = categoryTitle
+        binding.categoryTitle.text = if (categoryTitle == "Top Videos") "टॉप वीडियो" else categoryTitle
         if (!categoryIcon.isNullOrEmpty() && categoryIcon != "null") {
             Glide.with(this).load(categoryIcon).into(binding.categoryIcon)
         }
