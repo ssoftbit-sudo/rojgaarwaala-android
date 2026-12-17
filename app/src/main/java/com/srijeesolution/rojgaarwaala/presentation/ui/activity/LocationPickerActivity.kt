@@ -180,7 +180,7 @@ class LocationPickerActivity : AppCompatActivity() {
             holder.text.setTextColor(
                 ContextCompat.getColor(
                     holder.itemView.context,
-                    if (multiSelect && selected) R.color.accent else R.color.white
+                    if (multiSelect && selected) R.color.accent else R.color.text_primary
                 )
             )
             holder.itemView.setOnClickListener { onPick(name) }

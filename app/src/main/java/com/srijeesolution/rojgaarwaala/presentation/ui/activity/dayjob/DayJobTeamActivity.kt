@@ -55,13 +55,13 @@ class DayJobTeamActivity : AppCompatActivity() {
             setPadding(dp(8), 0, dp(8), 0)
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(56))
             addView(ImageButton(context).apply {
-                setImageResource(R.drawable.ic_arrow_back_white)
+                setImageResource(R.drawable.ic_arrow_back_royal)
                 setBackgroundResource(android.R.color.transparent)
                 contentDescription = "पीछे"
                 layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
                 setOnClickListener { finish() }
             })
-            addView(text("मेरी टीम", 19f, R.color.white, bold = true).apply { setPadding(dp(4), 0, 0, 0) })
+            addView(text("मेरी टीम", 19f, R.color.text_primary, bold = true).apply { setPadding(dp(4), 0, 0, 0) })
         })
         val frame = FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
@@ -96,7 +96,7 @@ class DayJobTeamActivity : AppCompatActivity() {
         content.removeAllViews()
         data.invites.forEach { invite ->
             content.addView(card().apply {
-                addView(text("${invite.leaderName ?: "एक लीडर"} आपको अपनी टीम \"${invite.teamName.orEmpty()}\" में बुला रहे हैं।", 15f, R.color.white))
+                addView(text("${invite.leaderName ?: "एक लीडर"} आपको अपनी टीम \"${invite.teamName.orEmpty()}\" में बुला रहे हैं।", 15f, R.color.text_primary))
                 addView(text("टीम में रहने पर लीडर आपके लिए काम पक्का कर सकते हैं। न जा सकें तो आप मना कर सकते हैं।", 13f, R.color.search_hint).apply { setPadding(0, dp(6), 0, dp(10)) })
                 addView(button("हाँ, टीम में जुड़ें", 2) { act { repository.respondInvite(invite.id, true) } })
                 addView(button("नहीं", 1) { act { repository.respondInvite(invite.id, false) } })
@@ -107,7 +107,7 @@ class DayJobTeamActivity : AppCompatActivity() {
         when (data.role) {
             "leader" -> renderLeader(data)
             "member" -> {
-                content.addView(text(team!!.name, 20f, R.color.white, bold = true))
+                content.addView(text(team!!.name, 20f, R.color.text_primary, bold = true))
                 content.addView(text("लीडर: ${team.leader.name.orEmpty()} · ${team.people} लोग", 14f, R.color.search_hint).apply { setPadding(0, dp(4), 0, dp(12)) })
                 content.addView(note("लीडर आपके लिए काम पक्का करेंगे तो आपको ख़बर आएगी। न जा सकें तो उस काम में 'नहीं जा सकता' दबाएँ।"))
                 content.addView(button("लीडर को Call करें", 2) { DayJobUi.call(this, team.leader.mobile) })
@@ -117,7 +117,7 @@ class DayJobTeamActivity : AppCompatActivity() {
                 })
             }
             else -> {
-                content.addView(text("टीम बनाएँ", 20f, R.color.white, bold = true).apply { setPadding(0, dp(8), 0, dp(6)) })
+                content.addView(text("टीम बनाएँ", 20f, R.color.text_primary, bold = true).apply { setPadding(0, dp(8), 0, dp(6)) })
                 content.addView(note("आप ठेकेदार या मुखिया हैं? अपने लोगों की टीम बनाइए (आप समेत ${data.maxPeople} लोग तक)। फिर एक बार में सबके लिए काम पक्का कर सकेंगे, और कंपनी सिर्फ़ आपको Call करेगी।"))
                 content.addView(button("नई टीम बनाएँ", 0) {
                     askText("टीम का नाम", "जैसे: रमेश की टीम", InputType.TYPE_CLASS_TEXT) { act { repository.createTeam(it) } }
@@ -131,7 +131,7 @@ class DayJobTeamActivity : AppCompatActivity() {
         content.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(text(team.name, 20f, R.color.white, bold = true).apply {
+            addView(text(team.name, 20f, R.color.text_primary, bold = true).apply {
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             })
             addView(text("नाम बदलें", 14f, R.color.brand_color_yellow, bold = true).apply {
@@ -178,7 +178,7 @@ class DayJobTeamActivity : AppCompatActivity() {
             m.free -> "आज खाली"
             else -> "आज काम नहीं"
         }
-        addView(text("${m.name ?: "मज़दूर"}\n${(m.trades.joinToString(", ").ifBlank { "—" })} · $state", 14f, R.color.white).apply {
+        addView(text("${m.name ?: "मज़दूर"}\n${(m.trades.joinToString(", ").ifBlank { "—" })} · $state", 14f, R.color.text_primary).apply {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         })
         if (forLeader) {
@@ -223,7 +223,7 @@ class DayJobTeamActivity : AppCompatActivity() {
             DayJobUi.readable(this)
             this.hint = hint
             inputType = type
-            setTextColor(ContextCompat.getColor(context, R.color.white))
+            setTextColor(ContextCompat.getColor(context, R.color.text_primary))
             setHintTextColor(ContextCompat.getColor(context, R.color.search_hint))
         }
         val box = FrameLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(input) }

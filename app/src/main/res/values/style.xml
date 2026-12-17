@@ -10,10 +10,9 @@
         <item name="postSplashScreenTheme">@style/AppTheme.NoSplash</item>
     </style>
 
-    <style name="AppTheme.NoSplash" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <!-- Every screen uses the Royal app theme (cream page, green primary, gold accent). -->
+    <style name="AppTheme.NoSplash" parent="Theme.Rojgaarwaala">
         <item name="android:windowBackground">@color/app_background</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
     </style>
     <!--
       The app theme forces white text, which is invisible on the light dialog
@@ -24,11 +23,11 @@
         <item name="android:background">@color/dialog_surface</item>
         <item name="android:colorBackground">@color/dialog_surface</item>
         <item name="colorSurface">@color/dialog_surface</item>
-        <item name="colorOnSurface">@color/white</item>
-        <item name="android:textColorPrimary">@color/white</item>
-        <item name="android:textColorSecondary">@color/gray_light_3</item>
-        <item name="colorPrimary">@color/accent</item>
-        <item name="colorAccent">@color/accent</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="colorPrimary">@color/royal_green</item>
+        <item name="colorAccent">@color/royal_green</item>
     </style>
 
     <style name="roundedImageViewRounded">
@@ -104,7 +103,7 @@
     <style name="ResumeStepTitle">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">@color/white</item>
+        <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">18sp</item>
         <item name="android:textStyle">bold</item>
     </style>
@@ -126,7 +125,7 @@
         <item name="android:gravity">center_vertical</item>
         <item name="android:paddingStart">14dp</item>
         <item name="android:paddingEnd">14dp</item>
-        <item name="android:textColor">@color/white</item>
+        <item name="android:textColor">@color/text_primary</item>
         <item name="android:textColorHint">@color/search_hint</item>
         <item name="android:textSize">15sp</item>
     </style>
@@ -141,7 +140,7 @@
         <item name="android:gravity">center</item>
         <item name="android:paddingStart">16dp</item>
         <item name="android:paddingEnd">16dp</item>
-        <item name="android:textColor">@color/brand_color_yellow</item>
+        <item name="android:textColor">@color/royal_green</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textStyle">bold</item>
     </style>

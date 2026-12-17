@@ -204,7 +204,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                 gravity = Gravity.CENTER_VERTICAL
                 addView(TextView(context).apply {
                     text = slot.label
-                    setTextColor(ContextCompat.getColor(context, R.color.white))
+                    setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                     textSize = 15f
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 })
@@ -376,7 +376,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                 R.color.day_job_green,
             ))
             booking.canMarkDone -> {
-                actions.addView(note("काम पूरा हुआ? पूरा पैसा मिलने पर Job Done दबाएँ। तभी अगला काम ले पाएँगे।", R.color.white))
+                actions.addView(note("काम पूरा हुआ? पूरा पैसा मिलने पर Job Done दबाएँ। तभी अगला काम ले पाएँगे।", R.color.text_primary))
                 actions.addView(button("✅  पैसा मिल गया, Job Done", 2) {
                     DayJobUi.askStars(this, "Job Done", "${job.company.name} को कितने स्टार देंगे?") { stars ->
                         act { repository.workerDone(booking.id, true, stars) }
@@ -396,7 +396,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                 R.color.day_job_green,
             ))
             booking.confirmAsked && !booking.confirmed && job.isAccepting -> {
-                actions.addView(note("क्या आप इस काम पर आ रहे हैं?", R.color.white))
+                actions.addView(note("क्या आप इस काम पर आ रहे हैं?", R.color.text_primary))
                 actions.addView(button("हाँ, मैं आ रहा हूँ", 2) { act { repository.confirm(booking.id, true) } })
                 actions.addView(button("नहीं आ पाऊँगा, कंपनी को बताएँ", 1) { act { repository.confirm(booking.id, false) } })
             }
@@ -444,7 +444,7 @@ class DayJobDetailActivity : AppCompatActivity() {
         setPadding(DayJobUi.dp(context, 16), DayJobUi.dp(context, 14), DayJobUi.dp(context, 16), DayJobUi.dp(context, 14))
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             .apply { topMargin = DayJobUi.dp(context, 10) }
-        addView(note(title, R.color.white).apply { gravity = Gravity.CENTER; textSize = 16f })
+        addView(note(title, R.color.text_primary).apply { gravity = Gravity.CENTER; textSize = 16f })
         addView(TextView(context).apply {
             text = code.toCharArray().joinToString("  ")
             textSize = 44f
@@ -453,7 +453,7 @@ class DayJobDetailActivity : AppCompatActivity() {
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setTextColor(ContextCompat.getColor(context, R.color.brand_color_yellow))
         })
-        addView(note(hint, R.color.white).apply { gravity = Gravity.CENTER })
+        addView(note(hint, R.color.text_primary).apply { gravity = Gravity.CENTER })
     }
 
     /** Work running: start time, end time, how far along, with a hammer that keeps working. */
@@ -479,7 +479,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                 start()
             }
         })
-        addView(note(if (running) "काम चल रहा है" else "काम का समय पूरा हुआ", R.color.white).apply { gravity = Gravity.CENTER; textSize = 16f })
+        addView(note(if (running) "काम चल रहा है" else "काम का समय पूरा हुआ", R.color.text_primary).apply { gravity = Gravity.CENTER; textSize = 16f })
         addView(android.widget.ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
             if (start != null && end != null) {
@@ -488,7 +488,7 @@ class DayJobDetailActivity : AppCompatActivity() {
             }
             progressTintList = android.content.res.ColorStateList.valueOf(ContextCompat.getColor(context, R.color.brand_color_yellow))
         })
-        if (start != null && end != null) addView(note("${DayJobFormat.clockText(startedAt!!)}  →  ${DayJobFormat.clockText(endsAt!!)}", R.color.white).apply { gravity = Gravity.CENTER })
+        if (start != null && end != null) addView(note("${DayJobFormat.clockText(startedAt!!)}  →  ${DayJobFormat.clockText(endsAt!!)}", R.color.text_primary).apply { gravity = Gravity.CENTER })
     }
 
     private fun renderOwner(job: DayJob) {
@@ -510,7 +510,7 @@ class DayJobDetailActivity : AppCompatActivity() {
         }
         val waitingDone = job.bookings.orEmpty().filter { it.canPlainDone }
         if (waitingDone.isNotEmpty()) {
-            actions.addView(note("काम पूरा हुआ? मज़दूरों को स्टार देकर Job Done दबाएँ। तभी नया काम डाल पाएँगे।", R.color.white))
+            actions.addView(note("काम पूरा हुआ? मज़दूरों को स्टार देकर Job Done दबाएँ। तभी नया काम डाल पाएँगे।", R.color.text_primary))
             if (waitingDone.size > 1) actions.addView(button("✅  सबका Job Done (${waitingDone.size})", 2) {
                 DayJobUi.askStars(this, "सबका Job Done", "सभी ${waitingDone.size} मज़दूरों को कितने स्टार देंगे? किसी को अलग देना हो तो नीचे उसके नाम पर Job Done दबाएँ।") { stars ->
                     act(then = { afterDone("सबका") }) { repository.companyDoneAll(job.id, stars) }
@@ -561,7 +561,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                         }
                     }
                     text = "$name टीम (${people.size})\nलीडर: ${people.first().leaderName.orEmpty()}\n$lines"
-                    setTextColor(ContextCompat.getColor(context, R.color.white))
+                    setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                     textSize = 14f
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 })
@@ -629,7 +629,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                         setSpan(android.text.style.RelativeSizeSpan(1.2f), 0, who.length, 0)
                         setSpan(android.text.style.ForegroundColorSpan(ContextCompat.getColor(context, R.color.brand_color_yellow)), 0, who.length, 0)
                     }
-                    setTextColor(ContextCompat.getColor(context, R.color.white))
+                    setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                     textSize = 14f
                     layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
                 })
@@ -879,7 +879,7 @@ class DayJobDetailActivity : AppCompatActivity() {
             actions.addView(left)
             actions.addView(button("✓  टीम के लोग चुनें", 2) { pickTeam(job) })
         } else {
-            actions.addView(note("आपकी टीम के लिए काम आया है: $seats लोग चाहिए। सबसे पहले आपको पूछा जा रहा है।", R.color.white))
+            actions.addView(note("आपकी टीम के लिए काम आया है: $seats लोग चाहिए। सबसे पहले आपको पूछा जा रहा है।", R.color.text_primary))
             val left = note("", R.color.brand_color_yellow).apply { textSize = 18f; tag = turn.respondBy to " में हाँ करें, नहीं तो अगली टीम को जाएगा।" }
             holdTimer = left
             updateHoldTimer()
@@ -933,7 +933,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                 "कब: ${DayJobFormat.whenText(job.workDate, job.startTime)} · ${job.hours} घंटे\n" +
                 (job.place.ifBlank { job.district.orEmpty() }.takeIf { it.isNotBlank() }?.let { "कहाँ: $it\n" } ?: "") +
                 "कंपनी: ${job.company.name}"
-            setTextColor(ContextCompat.getColor(context, R.color.white))
+            setTextColor(ContextCompat.getColor(context, R.color.text_primary))
             textSize = 16f
             setBackgroundResource(R.drawable.bg_day_job_card)
             setPadding(DayJobUi.dp(context, 16), DayJobUi.dp(context, 14), DayJobUi.dp(context, 16), DayJobUi.dp(context, 14))

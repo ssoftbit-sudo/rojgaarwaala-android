@@ -204,6 +204,11 @@ class HomeFragment : Fragment() {
     }
 
     private fun openTopVideosList() {
+        // "सब देखें" opens the Reels tab.
+        (activity as? MainActivity)?.let {
+            it.selectTabFromFragment(com.srijeesolution.rojgaarwaala.utils.MainTabs.REELS)
+            return
+        }
         val intent = Intent(requireContext(), CategoryVideosActivity::class.java)
         intent.putExtra("category_id", -1)
         intent.putExtra("category_title", "Top Videos")
@@ -360,9 +365,9 @@ class HomeFragment : Fragment() {
             binding.topVideosViewAll.visibility = View.GONE
         }
 
-        // Update category sections
-        if (categoryVideos.isNotEmpty()) {
-            binding.categorySectionsContainer.visibility = View.VISIBLE
+        // Design 8b: home shows only Top Videos; category videos live in Reels.
+        if (SHOW_CATEGORY_ROWS && categoryVideos.isNotEmpty()) {
+            binding.categorySectionsContainer.visibility = View.GONE
             binding.categorySectionsContainer.removeAllViews()
             for (cat in categoryVideos) {
                 if (!cat.videos.isNullOrEmpty()) {
@@ -543,7 +548,7 @@ class HomeFragment : Fragment() {
                     binding.topVideosLabel.visibility = View.VISIBLE
                     binding.topVideosRecyclerView.visibility = View.VISIBLE
                     binding.categoryGridRecyclerView.visibility = View.VISIBLE
-                    binding.categorySectionsContainer.visibility = View.VISIBLE
+                    binding.categorySectionsContainer.visibility = View.GONE
                     
                     val data = apiResponse.data?.dataObj
                     isEmployee = data?.userDetails?.isEmployee == true
@@ -578,7 +583,7 @@ class HomeFragment : Fragment() {
                     binding.topVideosLabel.visibility = View.VISIBLE
                     binding.topVideosRecyclerView.visibility = View.VISIBLE
                     binding.categoryGridRecyclerView.visibility = View.VISIBLE
-                    binding.categorySectionsContainer.visibility = View.VISIBLE
+                    binding.categorySectionsContainer.visibility = View.GONE
                     Toast.makeText(requireContext(), "Failed to load home data", Toast.LENGTH_SHORT).show()
                 }
             }
@@ -692,4 +697,7 @@ class HomeFragment : Fragment() {
 class CategoryGridViewHolder(view: View) : RecyclerView.ViewHolder(view) {
     val icon: ImageView = view.findViewById(R.id.categoryGridIcon)
     val title: TextView = view.findViewById(R.id.categoryGridTitle)
-} 
+}
+
+/** Design 8b: no category video rows on home. */
+private const val SHOW_CATEGORY_ROWS = false

@@ -286,14 +286,14 @@ class DayJobPostActivity : AppCompatActivity() {
         box.removeAllViews()
         box.addView(TextView(this).apply {
             text = "किसे बुलाना है? जिसे नहीं बुलाना, उसका ✓ हटा दें।"
-            setTextColor(ContextCompat.getColor(context, R.color.white))
+            setTextColor(ContextCompat.getColor(context, R.color.text_primary))
         })
         people.forEach { b ->
             box.addView(android.widget.CheckBox(this).apply {
                 text = "${b.name ?: "मज़दूर"} · ${b.tradeLabel ?: b.trade.orEmpty()}"
                 textSize = 17f
                 isChecked = true
-                setTextColor(ContextCompat.getColor(context, R.color.white))
+                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                 buttonTintList = android.content.res.ColorStateList.valueOf(ContextCompat.getColor(context, R.color.brand_color_yellow))
                 setOnCheckedChangeListener { _, on ->
                     if (on) callBackIds.add(b.id) else callBackIds.remove(b.id)
@@ -431,7 +431,7 @@ class DayJobPostActivity : AppCompatActivity() {
                 val on = n > 0
                 val color = ContextCompat.getColor(this, if (on) R.color.brand_color_yellow else R.color.search_hint)
                 count.setTextColor(color)
-                label.setTextColor(ContextCompat.getColor(this, if (on) R.color.white else R.color.search_hint))
+                label.setTextColor(ContextCompat.getColor(this, if (on) R.color.text_primary else R.color.search_hint))
             }
             fun stepper(sign: String, delta: Int) = TextView(this).apply {
                 text = sign
@@ -481,7 +481,7 @@ class DayJobPostActivity : AppCompatActivity() {
                 addView(TextView(context).apply {
                     text = trades.firstOrNull { it.key == trade }?.label ?: trade
                     textSize = 16f
-                    setTextColor(ContextCompat.getColor(context, R.color.white))
+                    setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 })
                 addView(android.widget.EditText(context).apply {

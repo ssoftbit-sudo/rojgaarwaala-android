@@ -24,13 +24,22 @@ interface ManualEdgeToEdge
 object EdgeToEdgeHelper {
     private const val TAG = "EdgeToEdgeHelper"
 
+    private val DARK_PAGES = setOf(
+        "MainActivity", "VideoPlayerActivity", "StoryViewerActivity", "ImageViewerActivity", "SplashActivity",
+    )
+
     fun enable(activity: ComponentActivity) {
         try {
             // Explicit ARGB colors avoid OEM theme ColorStateList lookups that crash
             // some MIUI devices inside PhoneWindow.installDecor / ResourcesImpl.
+            // Royal pages are cream, so their bar icons are dark. The main screen
+            // (green header) and the photo/video viewers (black) keep light icons.
+            val darkPage = activity.javaClass.simpleName in DARK_PAGES
             activity.enableEdgeToEdge(
-                statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-                navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+                statusBarStyle = if (darkPage) SystemBarStyle.dark(Color.TRANSPARENT)
+                else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+                navigationBarStyle = if (darkPage) SystemBarStyle.dark(Color.TRANSPARENT)
+                else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
             )
         } catch (t: Throwable) {
             Log.w(TAG, "enableEdgeToEdge failed; continuing without edge-to-edge", t)

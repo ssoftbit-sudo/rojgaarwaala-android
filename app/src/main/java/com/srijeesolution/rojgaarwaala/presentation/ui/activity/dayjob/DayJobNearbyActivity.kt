@@ -81,7 +81,7 @@ class DayJobNearbyActivity : AppCompatActivity() {
             addView(TextView(context).apply {
                 text = "←"
                 textSize = 26f
-                setTextColor(ContextCompat.getColor(context, R.color.white))
+                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                 setPadding(0, dp(4), dp(16), dp(4))
                 setOnClickListener { finish() }
             })
@@ -89,7 +89,7 @@ class DayJobNearbyActivity : AppCompatActivity() {
                 text = "आपके पास के काम"
                 textSize = 21f
                 setTypeface(typeface, Typeface.BOLD)
-                setTextColor(ContextCompat.getColor(context, R.color.white))
+                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             })
         })

@@ -31,7 +31,7 @@
                     android:layout_margin="10dp"
                     android:background="@drawable/bg_day_job_toggle"
                     android:contentDescription="Back"
-                    android:src="@drawable/ic_arrow_back_white" />
+                    android:src="@drawable/ic_arrow_back_royal" />
             </FrameLayout>
 
             <!-- Sheet over the map, like a ride app -->

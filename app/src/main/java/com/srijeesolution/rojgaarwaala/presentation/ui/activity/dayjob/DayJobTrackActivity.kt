@@ -72,13 +72,13 @@ class DayJobTrackActivity : AppCompatActivity() {
                 setPadding(dp(8), 0, dp(8), 0)
                 layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(56))
                 addView(ImageButton(context).apply {
-                    setImageResource(R.drawable.ic_arrow_back_white)
+                    setImageResource(R.drawable.ic_arrow_back_royal)
                     setBackgroundResource(android.R.color.transparent)
                     contentDescription = "पीछे"
                     layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
                     setOnClickListener { finish() }
                 })
-                addView(text("कौन कहाँ पहुँचा", 19f, R.color.white, true).apply { setPadding(dp(4), 0, 0, 0) })
+                addView(text("कौन कहाँ पहुँचा", 19f, R.color.text_primary, true).apply { setPadding(dp(4), 0, 0, 0) })
             })
             addView(FrameLayout(context).apply {
                 id = mapId
@@ -177,7 +177,7 @@ class DayJobTrackActivity : AppCompatActivity() {
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            addView(text(listOfNotNull(w.name ?: "मज़दूर", w.tradeLabel).joinToString(" · "), 15f, R.color.white, true).apply {
+            addView(text(listOfNotNull(w.name ?: "मज़दूर", w.tradeLabel).joinToString(" · "), 15f, R.color.text_primary, true).apply {
                 setTextColor(colourOf(w))
                 setCompoundDrawablesRelativeWithIntrinsicBounds(
                     ContextCompat.getDrawable(context, R.drawable.ic_day_job_person)!!.mutate().apply { setTint(colourOf(w)) }, null, null, null)

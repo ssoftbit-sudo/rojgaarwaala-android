@@ -21,7 +21,7 @@
             android:background="@color/black"
             app:navigationIcon="@drawable/ic_back_arrow"
             app:title="@string/image_detail_title"
-            app:titleTextColor="@color/white" />
+            app:titleTextColor="@color/text_primary" />
 
         <FrameLayout
             android:id="@+id/imageViewerFrame"

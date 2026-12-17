@@ -116,14 +116,14 @@ class AppliedJobsActivity : AppCompatActivity() {
     private fun updateChipStyles() {
         if (showPaidOnly) {
             binding.chipAll.setBackgroundResource(R.drawable.bg_theme_chip_muted)
-            binding.chipAll.setTextColor(getColor(R.color.white))
+            binding.chipAll.setTextColor(getColor(R.color.text_primary))
             binding.chipPaid.setBackgroundResource(R.drawable.bg_theme_chip)
             binding.chipPaid.setTextColor(getColor(R.color.accent))
         } else {
             binding.chipAll.setBackgroundResource(R.drawable.bg_theme_chip)
             binding.chipAll.setTextColor(getColor(R.color.accent))
             binding.chipPaid.setBackgroundResource(R.drawable.bg_theme_chip_muted)
-            binding.chipPaid.setTextColor(getColor(R.color.white))
+            binding.chipPaid.setTextColor(getColor(R.color.text_primary))
         }
     }
 

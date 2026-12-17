@@ -640,7 +640,7 @@ class ResumeBuilderActivity : AppCompatActivity() {
             .apply { bottomMargin = dp(8) }
         addView(TextView(context).apply {
             this.text = text
-            setTextColor(Color.WHITE)
+            setTextColor(ContextCompat.getColor(context, R.color.text_primary))
             textSize = 14f
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         })
@@ -655,7 +655,7 @@ class ResumeBuilderActivity : AppCompatActivity() {
 
     private fun field(hint: String): EditText = EditText(this).apply {
         this.hint = hint
-        setTextColor(Color.WHITE)
+        setTextColor(ContextCompat.getColor(context, R.color.text_primary))
         setHintTextColor(ContextCompat.getColor(context, R.color.search_hint))
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
     }

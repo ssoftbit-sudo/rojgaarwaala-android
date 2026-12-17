@@ -71,7 +71,7 @@ internal object DayJobUi {
 
     /** Typed text on the dark dialogs: light text, visible hint, big enough to read. */
     fun readable(input: android.widget.EditText) {
-        input.setTextColor(androidx.core.content.ContextCompat.getColor(input.context, com.srijeesolution.rojgaarwaala.R.color.white))
+        input.setTextColor(androidx.core.content.ContextCompat.getColor(input.context, com.srijeesolution.rojgaarwaala.R.color.text_primary))
         input.setHintTextColor(androidx.core.content.ContextCompat.getColor(input.context, com.srijeesolution.rojgaarwaala.R.color.gray_light_3))
         input.textSize = 18f
     }
@@ -211,7 +211,7 @@ internal object DayJobUi {
             .setAdapter(object : android.widget.ArrayAdapter<String>(context, android.R.layout.simple_list_item_1, items) {
                 override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
                     (super.getView(position, convertView, parent) as TextView).apply {
-                        setTextColor(Color.WHITE)
+                        setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                         textSize = 17f
                     }
             }) { _, i -> onPick(i) }

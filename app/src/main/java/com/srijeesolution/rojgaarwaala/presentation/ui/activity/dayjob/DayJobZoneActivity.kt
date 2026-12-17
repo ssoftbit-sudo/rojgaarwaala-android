@@ -88,13 +88,13 @@ class DayJobZoneActivity : AppCompatActivity() {
             setPadding(dp(8), 0, dp(8), 0)
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(56))
             addView(ImageButton(context).apply {
-                setImageResource(R.drawable.ic_arrow_back_white)
+                setImageResource(R.drawable.ic_arrow_back_royal)
                 setBackgroundResource(android.R.color.transparent)
                 contentDescription = "पीछे"
                 layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
                 setOnClickListener { finish() }
             })
-            addView(text("मेरा ज़ोन (चौक)", 19f, R.color.white, bold = true).apply { setPadding(dp(4), 0, 0, 0) })
+            addView(text("मेरा ज़ोन (चौक)", 19f, R.color.text_primary, bold = true).apply { setPadding(dp(4), 0, 0, 0) })
         })
         val frame = FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
@@ -139,11 +139,11 @@ class DayJobZoneActivity : AppCompatActivity() {
                 setPadding(dp(14), dp(12), dp(14), dp(12))
                 layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
                     .apply { bottomMargin = dp(10) }
-                addView(text(if (on) "✅" else "⬜", 20f, R.color.white).apply { setPadding(0, 0, dp(12), 0) })
+                addView(text(if (on) "✅" else "⬜", 20f, R.color.text_primary).apply { setPadding(0, 0, dp(12), 0) })
                 addView(LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                    addView(text(zone.name, 17f, R.color.white, bold = true))
+                    addView(text(zone.name, 17f, R.color.text_primary, bold = true))
                     val where = listOfNotNull(zone.district, zone.distanceKm?.let { String.format(Locale.ENGLISH, "आपसे %.1f km", it) })
                     if (where.isNotEmpty()) addView(text(where.joinToString(" · "), 13f, R.color.search_hint))
                 })
@@ -159,7 +159,7 @@ class DayJobZoneActivity : AppCompatActivity() {
         }
         if (data.zones.isNotEmpty()) content.addView(button("✅  सेव करें", 2) { save() })
 
-        content.addView(text("आपका चौक लिस्ट में नहीं है?", 17f, R.color.white, bold = true).apply { setPadding(0, dp(18), 0, dp(4)) })
+        content.addView(text("आपका चौक लिस्ट में नहीं है?", 17f, R.color.text_primary, bold = true).apply { setPadding(0, dp(18), 0, dp(4)) })
         content.addView(note("नक्शे पर चौक की जगह लगाइए और नाम लिखिए। जाँच के बाद ज़ोन बनेगा और आपको ख़बर मिलेगी।"))
         content.addView(button("📍  नया ज़ोन माँगें", 1) {
             val intent = Intent(this, MapPinActivity::class.java)
@@ -190,7 +190,7 @@ class DayJobZoneActivity : AppCompatActivity() {
     private fun askDetails(lat: Double, lng: Double) {
         fun field(hint: String) = EditText(this).apply {
             this.hint = hint
-            setTextColor(ContextCompat.getColor(context, R.color.white))
+            setTextColor(ContextCompat.getColor(context, R.color.text_primary))
             setHintTextColor(ContextCompat.getColor(context, R.color.search_hint))
         }
         val name = field("चौक / जगह का नाम (ज़रूरी)")

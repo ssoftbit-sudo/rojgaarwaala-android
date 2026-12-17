@@ -17,7 +17,7 @@
         android:elevation="4dp"
         android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
         android:title="Add Job"
-        android:titleTextColor="@color/white"
+        android:titleTextColor="@color/text_primary"
         app:navigationIcon="@drawable/ic_back_arrow" />
 
     <!-- 👇 Your existing layout content -->

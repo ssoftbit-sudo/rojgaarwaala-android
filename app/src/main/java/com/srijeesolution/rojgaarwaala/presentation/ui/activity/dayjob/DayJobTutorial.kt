@@ -69,10 +69,10 @@ object DayJobTutorial {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(20), 0, dp(16), dp(10))
-            addView(text(context, if (forCompany) "❓ मज़दूर कैसे बुलाएँ" else "❓ काम कैसे मिलेगा", 20f, R.color.white).apply {
+            addView(text(context, if (forCompany) "❓ मज़दूर कैसे बुलाएँ" else "❓ काम कैसे मिलेगा", 20f, R.color.text_primary).apply {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             })
-            addView(text(context, "छोड़ें ✕", 16f, R.color.white).apply {
+            addView(text(context, "छोड़ें ✕", 16f, R.color.text_primary).apply {
                 setBackgroundResource(R.drawable.bg_day_job_flash_close)
                 setPadding(dp(16), dp(10), dp(16), dp(10))
                 setOnClickListener { dialog.dismiss() }
@@ -115,7 +115,7 @@ object DayJobTutorial {
                     addView(text(context, "${position + 1} / ${slides.size}", 14f, R.color.search_hint))
                     addView(TextView(context).apply { text = slide.icon; textSize = 64f; gravity = Gravity.CENTER; setPadding(0, dp(10), 0, dp(6)) })
                     addView(text(context, slide.title, 24f, R.color.brand_color_yellow).apply { gravity = Gravity.CENTER })
-                    addView(text(context, slide.body, 18f, R.color.white, bold = false).apply {
+                    addView(text(context, slide.body, 18f, R.color.text_primary, bold = false).apply {
                         gravity = Gravity.CENTER
                         setLineSpacing(dp(4).toFloat(), 1f)
                         setPadding(0, dp(12), 0, dp(14))

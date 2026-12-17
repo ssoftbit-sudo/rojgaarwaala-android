@@ -13,8 +13,8 @@
         android:layout_height="?attr/actionBarSize"
         android:background="@color/app_background"
         android:elevation="4dp"
-        app:titleTextColor="@color/white"
-        app:navigationIconTint="@color/white"/>
+        app:titleTextColor="@color/text_primary"
+        app:navigationIconTint="@color/text_primary"/>
 
     <!-- Divider -->
     <View

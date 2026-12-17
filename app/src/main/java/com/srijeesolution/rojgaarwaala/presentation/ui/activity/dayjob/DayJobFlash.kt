@@ -91,10 +91,10 @@ object DayJobFlash {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(20), 0, dp(16), 0)
-            addView(text(context, title, 20f, R.color.white, bold = true).apply {
+            addView(text(context, title, 20f, R.color.text_primary, bold = true).apply {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             })
-            addView(text(context, "✕  बंद करें", 16f, R.color.white, bold = true).apply {
+            addView(text(context, "✕  बंद करें", 16f, R.color.text_primary, bold = true).apply {
                 setBackgroundResource(R.drawable.bg_day_job_flash_close)
                 setPadding(dp(16), dp(10), dp(16), dp(10))
                 setOnClickListener { dialog.dismiss() }
@@ -184,11 +184,11 @@ object DayJobFlash {
             if (teamAsk) {
                 addView(text(context, "${job.myBooking?.leaderName ?: "आपके लीडर"} ने आपको चुना है", 17f, R.color.day_job_green, bold = true).apply { setPadding(0, dp(12), 0, 0) })
             }
-            addView(text(context, job.title, 22f, R.color.white, bold = true).apply { setPadding(0, dp(12), 0, dp(4)) })
+            addView(text(context, job.title, 22f, R.color.text_primary, bold = true).apply { setPadding(0, dp(12), 0, dp(4)) })
             addView(TextView(context).apply {
                 text = DayJobUi.factsText(DayJobFormat.jobCardFacts(job))
                 textSize = 17f
-                setTextColor(ContextCompat.getColor(context, R.color.white))
+                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                 setLineSpacing(dp(5).toFloat(), 1f)
                 setBackgroundResource(R.drawable.bg_day_job_highlight)
                 setPadding(dp(14), dp(12), dp(14), dp(12))
