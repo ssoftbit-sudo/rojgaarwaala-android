@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -108,7 +110,7 @@ class JobAlertsActivity : AppCompatActivity() {
 
     private fun onImageClick(image: ImageData, imageIndex: Int) {
         if (image.imageUrl.isNullOrEmpty() || imageIndex !in allImagesList.indices) {
-            Toast.makeText(this, "फ़ोटो नहीं है", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("फ़ोटो नहीं है", "No image available"), Toast.LENGTH_SHORT).show()
             return
         }
         val intent = Intent(this, ImageViewerActivity::class.java)

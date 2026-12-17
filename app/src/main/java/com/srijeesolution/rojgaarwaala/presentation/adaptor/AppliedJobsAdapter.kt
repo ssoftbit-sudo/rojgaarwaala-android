@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.adaptor
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -30,7 +32,7 @@ class AppliedJobsAdapter(
                 application.categoryName?.takeIf { it.isNotBlank() }?.let { append(it) }
                 application.appliedAt?.takeIf { it.isNotBlank() }?.let {
                     if (isNotEmpty()) append(" • ")
-                    append("आवेदन $it")
+                    append(Lang.t("आवेदन $it", "Applied $it"))
                 }
             }.ifBlank { formatStatus(application.status) }
 

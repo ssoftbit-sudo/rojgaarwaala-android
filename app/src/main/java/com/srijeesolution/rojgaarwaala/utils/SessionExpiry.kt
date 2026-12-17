@@ -48,7 +48,7 @@ object SessionExpiry {
         clearSession(appContext, prefs)
 
         Handler(Looper.getMainLooper()).post {
-            Toast.makeText(appContext, "सेशन ख़त्म हुआ। फिर से लॉगिन करें।", Toast.LENGTH_LONG).show()
+            Toast.makeText(appContext, Lang.t("सेशन ख़त्म हुआ। फिर से लॉगिन करें।", "Session expired. Please log in again."), Toast.LENGTH_LONG).show()
             appContext.startActivity(
                 Intent(appContext, LoginActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),

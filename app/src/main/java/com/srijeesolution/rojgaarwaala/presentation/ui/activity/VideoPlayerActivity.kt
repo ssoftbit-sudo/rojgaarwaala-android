@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.app.PictureInPictureParams
 import android.content.res.Configuration
 import android.net.Uri
@@ -169,7 +171,7 @@ class VideoPlayerActivity : AppCompatActivity(),
                     android.util.Log.d("VideoPlayerActivity", "Converted video ID: $videoId")
                 } catch (e: NumberFormatException) {
                     android.util.Log.e("VideoPlayerActivity", "Failed to convert video ID: $videoIdString", e)
-                    Toast.makeText(this, "वीडियो नहीं मिला", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, Lang.t("वीडियो नहीं मिला", "Video not found"), Toast.LENGTH_SHORT).show()
                     finish()
                     return
                 }
@@ -178,7 +180,7 @@ class VideoPlayerActivity : AppCompatActivity(),
         
         android.util.Log.d("VideoPlayerActivity", "Final video ID: $videoId")
         if (videoId == -1) {
-            Toast.makeText(this, "वीडियो नहीं मिला", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("वीडियो नहीं मिला", "Video not found"), Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -279,7 +281,7 @@ class VideoPlayerActivity : AppCompatActivity(),
                     return
                 }
                 binding.progressBar.visibility = View.GONE
-                Toast.makeText(this@VideoPlayerActivity, "वीडियो नहीं चल सका, फिर कोशिश करें", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@VideoPlayerActivity, Lang.t("वीडियो नहीं चल सका, फिर कोशिश करें", "Could not play video, try again"), Toast.LENGTH_SHORT).show()
             }
             
             override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -306,7 +308,7 @@ class VideoPlayerActivity : AppCompatActivity(),
         
         } catch (e: Exception) {
             Log.e("VideoPlayerActivity", "Error initializing ExoPlayer: ${e.message}")
-            Toast.makeText(this, "वीडियो नहीं चल सका", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("वीडियो नहीं चल सका", "Could not play video"), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -440,16 +442,16 @@ class VideoPlayerActivity : AppCompatActivity(),
         descriptionExpanded = !descriptionExpanded
         if (descriptionExpanded) {
             binding.videoDetailDescription.maxLines = Int.MAX_VALUE
-            binding.expandDescriptionButton.text = "कम दिखाएँ"
+            binding.expandDescriptionButton.text = Lang.t("कम दिखाएँ", "Less")
         } else {
             binding.videoDetailDescription.maxLines = 3
-            binding.expandDescriptionButton.text = "और जानकारी"
+            binding.expandDescriptionButton.text = Lang.t("और जानकारी", "More details")
         }
     }
 
     private fun openApplyForVideo() {
         if (videoId <= 0) {
-            Toast.makeText(this, "वीडियो की जानकारी आ रही है", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("वीडियो की जानकारी आ रही है", "Video details are loading"), Toast.LENGTH_SHORT).show()
             return
         }
         val applyIntent = Intent(this, ApplyFormActivity::class.java)
@@ -463,7 +465,7 @@ class VideoPlayerActivity : AppCompatActivity(),
     private fun dialPosterPhone() {
         val phoneNumber = currentContactNumber
         if (phoneNumber.isNullOrBlank()) {
-            Toast.makeText(this, "फ़ोन नंबर नहीं है", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("फ़ोन नंबर नहीं है", "Phone number not available"), Toast.LENGTH_SHORT).show()
             return
         }
         startActivity(
@@ -479,7 +481,7 @@ class VideoPlayerActivity : AppCompatActivity(),
                 // User is not logged in, navigate to login
                 val intent = Intent(this, LoginActivity::class.java)
                 startActivity(intent)
-                Toast.makeText(this, "पसंद करने के लिए लॉगिन करें", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, Lang.t("पसंद करने के लिए लॉगिन करें", "Log in to like"), Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -490,7 +492,7 @@ class VideoPlayerActivity : AppCompatActivity(),
                 // User is not logged in, navigate to login
                 val intent = Intent(this, LoginActivity::class.java)
                 startActivity(intent)
-                Toast.makeText(this, "नापसंद करने के लिए लॉगिन करें", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, Lang.t("नापसंद करने के लिए लॉगिन करें", "Log in to dislike"), Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -510,7 +512,7 @@ class VideoPlayerActivity : AppCompatActivity(),
                 // User is not logged in, navigate to login
                 val intent = Intent(this, LoginActivity::class.java)
                 startActivity(intent)
-                Toast.makeText(this, "पसंद करने के लिए लॉगिन करें", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, Lang.t("पसंद करने के लिए लॉगिन करें", "Log in to like"), Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -521,7 +523,7 @@ class VideoPlayerActivity : AppCompatActivity(),
                 // User is not logged in, navigate to login
                 val intent = Intent(this, LoginActivity::class.java)
                 startActivity(intent)
-                Toast.makeText(this, "नापसंद करने के लिए लॉगिन करें", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, Lang.t("नापसंद करने के लिए लॉगिन करें", "Log in to dislike"), Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -670,7 +672,7 @@ class VideoPlayerActivity : AppCompatActivity(),
                     if (data != null) {
                         bindVideoDetails(data)
                     } else {
-                        Toast.makeText(this, "वीडियो नहीं मिला", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, Lang.t("वीडियो नहीं मिला", "Video not found"), Toast.LENGTH_SHORT).show()
                         finish()
                     }
                 }
@@ -803,7 +805,7 @@ class VideoPlayerActivity : AppCompatActivity(),
             if (needsExpand) View.VISIBLE else View.GONE
         descriptionExpanded = false
         binding.videoDetailDescription.maxLines = 3
-        binding.expandDescriptionButton.text = "और जानकारी"
+        binding.expandDescriptionButton.text = Lang.t("और जानकारी", "More details")
 
         // Related videos
         val related = data.relatedVideos ?: emptyList()
@@ -912,8 +914,8 @@ class VideoPlayerActivity : AppCompatActivity(),
             }, 100) // Start after 100ms
             
         } catch (e: Exception) {
-            Log.e("VideoPlayerActivity", "वीडियो नहीं चल सका")
-            Toast.makeText(this, "वीडियो नहीं चल सका", Toast.LENGTH_SHORT).show()
+            Log.e("VideoPlayerActivity", Lang.t("वीडियो नहीं चल सका", "Could not play video"))
+            Toast.makeText(this, Lang.t("वीडियो नहीं चल सका", "Could not play video"), Toast.LENGTH_SHORT).show()
         }
     }
     

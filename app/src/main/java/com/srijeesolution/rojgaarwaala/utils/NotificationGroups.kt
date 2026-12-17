@@ -5,7 +5,7 @@ import java.util.Calendar
 /** Design 8k: the chips (सब · काम · हाज़िरी · पेमेंट · नौकरी) and the day headings. */
 object NotificationGroups {
 
-    enum class Kind(val label: String) { ALL("सब"), WORK("काम"), ATTENDANCE("हाज़िरी"), PAYMENT("पेमेंट"), JOB("नौकरी") }
+    enum class Kind(val label: String) { ALL(Lang.t("सब", "All")), WORK(Lang.t("काम", "Jobs")), ATTENDANCE(Lang.t("हाज़िरी", "Attendance")), PAYMENT(Lang.t("पेमेंट", "Payment")), JOB(Lang.t("नौकरी", "Jobs")) }
 
     fun kindOf(type: String): Kind {
         val t = type.lowercase()
@@ -23,10 +23,10 @@ object NotificationGroups {
     fun dayLabel(at: Long, now: Long = System.currentTimeMillis()): String {
         val days = dayIndex(now) - dayIndex(at)
         return when {
-            days <= 0 -> "आज"
-            days == 1L -> "कल"
-            days < 7 -> "इस हफ़्ते"
-            else -> "पहले"
+            days <= 0 -> Lang.t("आज", "Today")
+            days == 1L -> Lang.t("कल", "Yesterday")
+            days < 7 -> Lang.t("इस हफ़्ते", "This week")
+            else -> Lang.t("पहले", "Earlier")
         }
     }
 
@@ -35,11 +35,11 @@ object NotificationGroups {
         if (at <= 0) return ""
         val min = (now - at).coerceAtLeast(0) / 60_000
         return when {
-            min < 1 -> "अभी"
-            min < 60 -> "$min मिनट"
-            min < 24 * 60 && dayIndex(now) == dayIndex(at) -> "${min / 60} घंटे"
-            dayIndex(now) - dayIndex(at) == 1L -> "कल"
-            else -> "${dayIndex(now) - dayIndex(at)} दिन"
+            min < 1 -> Lang.t("अभी", "Now")
+            min < 60 -> Lang.t("$min मिनट", "$min min")
+            min < 24 * 60 && dayIndex(now) == dayIndex(at) -> Lang.t("${min / 60} घंटे", "${min / 60} h")
+            dayIndex(now) - dayIndex(at) == 1L -> Lang.t("कल", "Yesterday")
+            else -> Lang.t("${dayIndex(now) - dayIndex(at)} दिन", "${dayIndex(now) - dayIndex(at)} d")
         }
     }
 

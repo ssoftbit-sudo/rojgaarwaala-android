@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -137,7 +139,7 @@ class PaymentActivity : AppCompatActivity() {
 
   private fun startPayment() {
     if (applicationId <= 0) {
-      Toast.makeText(this, "आवेदन नहीं मिला। फिर से आवेदन करें।", Toast.LENGTH_LONG).show()
+      Toast.makeText(this, Lang.t("आवेदन नहीं मिला। फिर से आवेदन करें।", "Application not found. Please apply again."), Toast.LENGTH_LONG).show()
       return
     }
 
@@ -148,48 +150,48 @@ class PaymentActivity : AppCompatActivity() {
     viewModel.state.observe(this) { state ->
       when (state) {
         is PaymentState.Idle -> {
-          setPayButton(enabled = true, label = "${formatAmount(amountPaise)} देकर आवेदन करें")
+          setPayButton(enabled = true, label = Lang.t("${formatAmount(amountPaise)} देकर आवेदन करें", "Pay ${formatAmount(amountPaise)} and apply"))
         }
 
         is PaymentState.Preparing -> {
-          setPayButton(enabled = false, label = "तैयार हो रहा है…")
+          setPayButton(enabled = false, label = Lang.t("तैयार हो रहा है…", "Preparing…"))
           showHint(null)
         }
 
         is PaymentState.OpenPaymentPage -> {
-          setPayButton(enabled = false, label = "पेमेंट पेज खुल रहा है…")
+          setPayButton(enabled = false, label = Lang.t("पेमेंट पेज खुल रहा है…", "Opening payment page…"))
           openPaymentPage(state.url)
         }
 
         is PaymentState.AwaitingResult -> {
-          setPayButton(enabled = false, label = "पेमेंट का इंतज़ार…")
+          setPayButton(enabled = false, label = Lang.t("पेमेंट का इंतज़ार…", "Waiting for payment…"))
         }
 
         is PaymentState.Verifying -> {
-          setPayButton(enabled = false, label = "पेमेंट पक्का हो रहा है…")
-          showHint("पेमेंट पक्का हो रहा है। ऐप बंद न करें।")
+          setPayButton(enabled = false, label = Lang.t("पेमेंट पक्का हो रहा है…", "Confirming payment…"))
+          showHint(Lang.t("पेमेंट पक्का हो रहा है। ऐप बंद न करें।", "Confirming your payment. Please do not close the app."))
         }
 
         is PaymentState.Paid -> {
-          setPayButton(enabled = false, label = "पेमेंट हो गया ✓")
+          setPayButton(enabled = false, label = Lang.t("पेमेंट हो गया ✓", "Payment successful ✓"))
           openStatusScreen()
         }
 
         is PaymentState.NotPaid -> {
-          setPayButton(enabled = true, label = "फिर कोशिश करें")
+          setPayButton(enabled = true, label = Lang.t("फिर कोशिश करें", "Try again"))
           showHint(
             state.reason
-              ?: "पेमेंट पक्का नहीं हुआ। पैसे कटे हों तो अपने-आप पक्का होगा या 3 दिन में वापस आएँगे। दोबारा देने से पहले नौकरी का हाल देखें।",
+              ?: Lang.t("पेमेंट पक्का नहीं हुआ। पैसे कटे हों तो अपने-आप पक्का होगा या 3 दिन में वापस आएँगे। दोबारा देने से पहले नौकरी का हाल देखें।", "Payment was not confirmed. If money was debited it will be confirmed or refunded within 3 days. Check Job status before paying again."),
           )
         }
 
         is PaymentState.Confirming -> {
-          setPayButton(enabled = false, label = "पक्का हो रहा है…")
+          setPayButton(enabled = false, label = Lang.t("पक्का हो रहा है…", "Confirming…"))
           showHint(state.message)
         }
 
         is PaymentState.Error -> {
-          setPayButton(enabled = true, label = "फिर कोशिश करें")
+          setPayButton(enabled = true, label = Lang.t("फिर कोशिश करें", "Try again"))
           showHint(state.message)
         }
       }
@@ -217,7 +219,7 @@ class PaymentActivity : AppCompatActivity() {
       viewModel.onPaymentPageDismissed()
       Toast.makeText(
         this,
-        "पेमेंट के लिए ब्राउज़र नहीं मिला।",
+        Lang.t("पेमेंट के लिए ब्राउज़र नहीं मिला।", "No browser found to complete the payment."),
         Toast.LENGTH_LONG,
       ).show()
     }

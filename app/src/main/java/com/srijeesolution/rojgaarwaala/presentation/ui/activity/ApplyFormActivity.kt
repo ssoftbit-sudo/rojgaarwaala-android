@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -42,7 +44,7 @@ class ApplyFormActivity : AppCompatActivity() {
   private val resumePicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
     uri?.let {
       selectedResumeUri = it
-      binding.resumeFileName.text = getFileNameFromUri(it) ?: "फ़ाइल चुनी गई"
+      binding.resumeFileName.text = getFileNameFromUri(it) ?: Lang.t("फ़ाइल चुनी गई", "File selected")
     }
   }
 
@@ -103,22 +105,22 @@ class ApplyFormActivity : AppCompatActivity() {
     val email = binding.emailInput.text.toString().trim()
 
     if (name.isEmpty() || phone.isEmpty() || email.isEmpty()) {
-      Toast.makeText(this, "सब जानकारी भरें", Toast.LENGTH_SHORT).show()
+      Toast.makeText(this, Lang.t("सब जानकारी भरें", "Fill in all details"), Toast.LENGTH_SHORT).show()
       return
     }
 
     if (selectedResumeUri == null) {
-      Toast.makeText(this, "रिज़्यूमे लगाएँ", Toast.LENGTH_SHORT).show()
+      Toast.makeText(this, Lang.t("रिज़्यूमे लगाएँ", "Attach your resume"), Toast.LENGTH_SHORT).show()
       return
     }
 
     if (videoId <= 0 && scheduledImageId <= 0) {
-      Toast.makeText(this, "काम की जानकारी नहीं मिली", Toast.LENGTH_SHORT).show()
+      Toast.makeText(this, Lang.t("काम की जानकारी नहीं मिली", "Job details are missing"), Toast.LENGTH_SHORT).show()
       return
     }
 
     binding.submitButton.isEnabled = false
-    binding.submitButton.text = "भेज रहे हैं…"
+    binding.submitButton.text = Lang.t("भेज रहे हैं…", "Sending…")
 
     viewModel.submitApplication(
       videoId = videoId.takeIf { it > 0 },
@@ -144,7 +146,7 @@ class ApplyFormActivity : AppCompatActivity() {
 
     viewModel.submitResult.observe(this) { success ->
       binding.submitButton.isEnabled = true
-      binding.submitButton.text = "आवेदन भेजें"
+      binding.submitButton.text = Lang.t("आवेदन भेजें", "Send application")
 
       if (success) {
         sharedPrefs.setPrefsData(Pair(SharedPrefsConstant.JOB_STATUS_UPDATE_PENDING, true))
@@ -159,7 +161,7 @@ class ApplyFormActivity : AppCompatActivity() {
       } else {
         Toast.makeText(
           this,
-          viewModel.errorMessage.value ?: "आवेदन नहीं गया, फिर कोशिश करें",
+          viewModel.errorMessage.value ?: Lang.t("आवेदन नहीं गया, फिर कोशिश करें", "Application not sent, try again"),
           Toast.LENGTH_LONG,
         ).show()
       }
@@ -167,7 +169,7 @@ class ApplyFormActivity : AppCompatActivity() {
 
     viewModel.isLoading.observe(this) { loading ->
       binding.submitButton.isEnabled = !loading
-      binding.submitButton.text = if (loading) "भेज रहे हैं…" else "आवेदन भेजें"
+      binding.submitButton.text = if (loading) Lang.t("भेज रहे हैं…", "Sending…") else Lang.t("आवेदन भेजें", "Send application")
     }
   }
 

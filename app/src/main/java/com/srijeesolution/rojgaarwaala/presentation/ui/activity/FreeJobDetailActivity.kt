@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -58,7 +60,7 @@ class FreeJobDetailActivity : AppCompatActivity(), ManualEdgeToEdge {
         findViewById<TextView>(R.id.fjdSub).text = listOf(place, ago).filter { it.isNotBlank() }.joinToString(" · ")
 
         chip(R.id.fjdSalaryChip, job.salaryText)
-        chip(R.id.fjdDistanceChip, FreeJobFeed.shortDistance(job.distanceKm).let { if (it.isBlank()) it else "आपसे $it" })
+        chip(R.id.fjdDistanceChip, FreeJobFeed.shortDistance(job.distanceKm).let { if (it.isBlank()) it else Lang.t("आपसे $it", "$it from you") })
         row(R.id.fjdPlaceRow, R.id.fjdPlace, place)
         row(R.id.fjdShiftRow, R.id.fjdShift, job.shiftText)
         row(R.id.fjdAboutRow, R.id.fjdAbout, job.description)
@@ -128,7 +130,7 @@ class FreeJobDetailActivity : AppCompatActivity(), ManualEdgeToEdge {
 
     private fun share(job: ScheduledImage) {
         val link = "https://play.google.com/store/apps/details?id=com.srijeesolution.rojgaarwaala"
-        val text = "${job.title.orEmpty()}\nरोज़गारवाला ऐप पर देखें: $link"
+        val text = Lang.t("${job.title.orEmpty()}\nरोज़गारवाला ऐप पर देखें: $link", "${job.title.orEmpty()}\nSee it on the Rojgaarwaala app: $link")
         startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text)
         }, null))

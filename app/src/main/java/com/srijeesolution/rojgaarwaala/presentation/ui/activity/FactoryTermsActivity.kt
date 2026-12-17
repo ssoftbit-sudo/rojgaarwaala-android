@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
@@ -79,7 +81,7 @@ class FactoryTermsActivity : AppCompatActivity() {
                     binding.mainContent.visibility = View.VISIBLE
 
                     val data = result.data?.data
-                    binding.factoryNameText.text = data?.factory?.name ?: "फैक्ट्री"
+                    binding.factoryNameText.text = data?.factory?.name ?: Lang.t("फैक्ट्री", "Factory")
 
                     val terms = data?.termsList ?: emptyList()
                     adapter.submitList(terms)
@@ -120,7 +122,7 @@ class FactoryTermsActivity : AppCompatActivity() {
                     binding.loadingOverlay.visibility = View.GONE
                     if (result.data?.status == false) {
                         showAcceptError(
-                            result.data?.message ?: "सेव नहीं हुआ। फिर कोशिश करें।",
+                            result.data?.message ?: Lang.t("सेव नहीं हुआ। फिर कोशिश करें।", "Could not save. Try again."),
                         )
                     } else {
                         finishAccepted()

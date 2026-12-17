@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.content.Intent
 import android.graphics.drawable.Drawable
 import android.net.Uri
@@ -305,7 +307,7 @@ class ImageViewerActivity : AppCompatActivity(),
         val key = currentImageKey()
         if (!sharedPrefs.getPrefs(SharedPrefsConstant.USER_LOGGED_IN_STATUS, false)) {
             startActivity(Intent(this, LoginActivity::class.java))
-            Toast.makeText(this, "पसंद करने के लिए लॉगिन करें", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("पसंद करने के लिए लॉगिन करें", "Log in to like"), Toast.LENGTH_SHORT).show()
             return
         }
         val wasLiked = sharedPrefs.isImageLiked(key)
@@ -329,7 +331,7 @@ class ImageViewerActivity : AppCompatActivity(),
         val key = currentImageKey()
         if (!sharedPrefs.getPrefs(SharedPrefsConstant.USER_LOGGED_IN_STATUS, false)) {
             startActivity(Intent(this, LoginActivity::class.java))
-            Toast.makeText(this, "नापसंद करने के लिए लॉगिन करें", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("नापसंद करने के लिए लॉगिन करें", "Log in to dislike"), Toast.LENGTH_SHORT).show()
             return
         }
         val wasLiked = sharedPrefs.isImageLiked(key)
@@ -352,7 +354,7 @@ class ImageViewerActivity : AppCompatActivity(),
     private fun openApplyForImage() {
         val id = scheduledImage?.id ?: 0
         if (id <= 0) {
-            Toast.makeText(this, "फ़ोटो की जानकारी नहीं मिली", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("फ़ोटो की जानकारी नहीं मिली", "Image details are missing"), Toast.LENGTH_SHORT).show()
             return
         }
         startActivity(
@@ -368,7 +370,7 @@ class ImageViewerActivity : AppCompatActivity(),
     private fun dialPosterPhone() {
         val phone = scheduledImage?.phoneNumber?.takeIf { it.isNotBlank() }
         if (phone == null) {
-            Toast.makeText(this, "फ़ोन नंबर नहीं है", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("फ़ोन नंबर नहीं है", "Phone number not available"), Toast.LENGTH_SHORT).show()
             return
         }
         startActivity(Intent(Intent.ACTION_DIAL).apply { data = Uri.parse("tel:$phone") })

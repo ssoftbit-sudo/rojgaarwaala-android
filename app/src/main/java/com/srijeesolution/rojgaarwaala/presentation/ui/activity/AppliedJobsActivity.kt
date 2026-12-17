@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -37,7 +39,7 @@ class AppliedJobsActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         if (!sharedPrefs.getPrefs(SharedPrefsConstant.USER_LOGGED_IN_STATUS, false)) {
-            Toast.makeText(this, "नौकरी का हाल देखने के लिए लॉगिन करें", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("नौकरी का हाल देखने के लिए लॉगिन करें", "Log in to see job status"), Toast.LENGTH_SHORT).show()
             startActivity(Intent(this, LoginActivity::class.java))
             finish()
             return
@@ -45,7 +47,7 @@ class AppliedJobsActivity : AppCompatActivity() {
 
         paidOnlyLaunch = intent.getBooleanExtra(EXTRA_PAID_ONLY, false)
         showPaidOnly = paidOnlyLaunch
-        binding.screenTitle.text = if (paidOnlyLaunch) "पैसे दिए आवेदन" else "नौकरी का हाल"
+        binding.screenTitle.text = if (paidOnlyLaunch) Lang.t("पैसे दिए आवेदन", "Paid applications") else Lang.t("नौकरी का हाल", "Job status")
         binding.filterChips.visibility = if (paidOnlyLaunch) View.GONE else View.VISIBLE
         updateChipStyles()
 
@@ -105,9 +107,9 @@ class AppliedJobsActivity : AppCompatActivity() {
         }
         adapter.updateApplications(visible)
         binding.emptyStateText.text = if (showPaidOnly) {
-            "अभी कोई पैसे दिया आवेदन नहीं।"
+            Lang.t("अभी कोई पैसे दिया आवेदन नहीं।", "No paid applications yet.")
         } else {
-            "अभी कोई आवेदन नहीं। काम देखें और आवेदन करें।"
+            Lang.t("अभी कोई आवेदन नहीं। काम देखें और आवेदन करें।", "No applications yet. Find a job and apply.")
         }
         binding.emptyStateText.visibility = if (visible.isEmpty()) View.VISIBLE else View.GONE
         binding.appliedJobsRecyclerView.visibility = if (visible.isEmpty()) View.GONE else View.VISIBLE

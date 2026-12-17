@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -45,7 +47,7 @@ class CategoryVideosActivity : ComponentActivity() {
         val categoryTitle = intent.getStringExtra("category_title") ?: ""
         val categoryIcon = intent.getStringExtra("category_icon")
 
-        binding.categoryTitle.text = if (categoryTitle == "Top Videos") "टॉप वीडियो" else categoryTitle
+        binding.categoryTitle.text = if (categoryTitle == "Top Videos") Lang.t("टॉप वीडियो", "Top videos") else categoryTitle
         if (!categoryIcon.isNullOrEmpty() && categoryIcon != "null") {
             Glide.with(this).load(categoryIcon).into(binding.categoryIcon)
         }
@@ -97,7 +99,7 @@ class CategoryVideosActivity : ComponentActivity() {
         } else if (categoryId != -1) {
             viewModel.getCategoryVideos(categoryId, page)
         } else {
-            Toast.makeText(this, "कैटेगरी नहीं मिली", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.t("कैटेगरी नहीं मिली", "Category not found"), Toast.LENGTH_SHORT).show()
             finish()
         }
     }

@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
+import com.srijeesolution.rojgaarwaala.utils.Lang
+
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
@@ -78,11 +80,11 @@ class ProfileFragment : Fragment() {
         // Phone photos run to several MB; cut down they upload in a moment.
         val file = com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob.DayJobUi.shrinkPhoto(requireContext(), uri)
         if (file == null) {
-            Toast.makeText(requireContext(), "यह फ़ोटो नहीं खुली। दूसरी फ़ोटो चुनें।", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), Lang.t("यह फ़ोटो नहीं खुली। दूसरी फ़ोटो चुनें।", "This photo did not open. Choose another one."), Toast.LENGTH_SHORT).show()
             return@registerForActivityResult
         }
         workPhoto = file
-        workPhotoLabel?.text = "✓ फ़ोटो चुनी गई। अब नीचे सेव करें दबाएँ।"
+        workPhotoLabel?.text = Lang.t("✓ फ़ोटो चुनी गई। अब नीचे सेव करें दबाएँ।", "✓ Photo selected. Now tap save below.")
     }
 
     /** 1 Day Job details, for people who work through it. The address is the one on this page. */
@@ -133,31 +135,31 @@ class ProfileFragment : Fragment() {
             }
         }
         if (only) section.addView(android.widget.TextView(context).apply {
-            text = "‹  वापस"
+            text = Lang.t("‹  वापस", "‹  Back")
             textSize = 16f
             setTextColor(yellow)
             setPadding(0, dp(24), 0, dp(12))
             setOnClickListener { requireActivity().finish() }
         })
         section.addView(android.widget.TextView(context).apply {
-            text = "1 दिन के काम की प्रोफ़ाइल"
+            text = Lang.t("1 दिन के काम की प्रोफ़ाइल", "1 Day Job profile")
             textSize = 18f
             setTextColor(white)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
         section.addView(android.widget.TextView(context).apply {
-            text = "${worker.profilePercent}% पूरी · काम लेने के लिए उम्र, अनुभव, पता और घर वालों का नंबर ज़रूरी है। फ़ोटो ज़रूरी नहीं।"
+            text = Lang.t("${worker.profilePercent}% पूरी · काम लेने के लिए उम्र, अनुभव, पता और घर वालों का नंबर ज़रूरी है। फ़ोटो ज़रूरी नहीं।", "${worker.profilePercent}% complete · age, experience, address and a family number are needed to take work. Photo is optional.")
             textSize = 12f
             setTextColor(muted)
             setPadding(0, dp(6), 0, 0)
         })
-        val age = field("आपकी उम्र", "जैसे: 30", worker.age?.toString(), true, 2)
-        val experience = field("कितने साल का अनुभव है", "जैसे: 5", worker.experienceYears?.toString(), true, 2)
-        val address = field("आपका पता", "जैसे: पंडरी, रायपुर", worker.address, false, 255)
-        val emergency = field("घर वालों का मोबाइल नंबर", "10 अंक का नंबर", worker.emergencyMobile, true, 10)
-        section.addView(heading("आपकी फ़ोटो (ज़रूरी नहीं)", worker.hasPhoto))
+        val age = field(Lang.t("आपकी उम्र", "Your age"), Lang.t("जैसे: 30", "e.g. 30"), worker.age?.toString(), true, 2)
+        val experience = field(Lang.t("कितने साल का अनुभव है", "Years of experience"), Lang.t("जैसे: 5", "e.g. 5"), worker.experienceYears?.toString(), true, 2)
+        val address = field(Lang.t("आपका पता", "Your address"), Lang.t("जैसे: पंडरी, रायपुर", "e.g. Pandri, Raipur"), worker.address, false, 255)
+        val emergency = field(Lang.t("घर वालों का मोबाइल नंबर", "Family mobile number"), Lang.t("10 अंक का नंबर", "10-digit number"), worker.emergencyMobile, true, 10)
+        section.addView(heading(Lang.t("आपकी फ़ोटो (ज़रूरी नहीं)", "Your photo (optional)"), worker.hasPhoto))
         workPhotoLabel = android.widget.TextView(context).apply {
-            text = if (worker.hasPhoto) "📷 फ़ोटो बदलें" else "📷 फ़ोटो चुनने के लिए यहाँ दबाएँ"
+            text = if (worker.hasPhoto) Lang.t("📷 फ़ोटो बदलें", "📷 Change photo") else Lang.t("📷 फ़ोटो चुनने के लिए यहाँ दबाएँ", "📷 Tap here to choose a photo")
             textSize = 14f
             setTextColor(yellow)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
@@ -169,7 +171,7 @@ class ProfileFragment : Fragment() {
         }
         section.addView(workPhotoLabel)
         section.addView(android.widget.TextView(context).apply {
-            text = "1 दिन की जानकारी सेव करें ✓"
+            text = Lang.t("1 दिन की जानकारी सेव करें ✓", "Save 1 Day Job details ✓")
             textSize = 16f
             gravity = android.view.Gravity.CENTER
             setTextColor(android.graphics.Color.WHITE)
@@ -179,14 +181,14 @@ class ProfileFragment : Fragment() {
             setOnClickListener { button ->
                 if (!button.isEnabled) return@setOnClickListener
                 button.isEnabled = false
-                text = "सेव हो रहा है…"
+                text = Lang.t("सेव हो रहा है…", "Saving…")
                 viewLifecycleOwner.lifecycleScope.launch {
                     val result = dayJobRepository.saveWorkerProfile(age.text.toString().trim(), experience.text.toString().trim(),
                         address.text.toString().trim(), emergency.text.toString().trim(), workPhoto)
                     val failed = result as? com.srijeesolution.rojgaarwaala.data.repository.DayJobOutcome.Fail
                     button.isEnabled = true
-                    text = "1 दिन की जानकारी सेव करें ✓"
-                    Toast.makeText(context, failed?.message ?: "जानकारी सेव हो गई", Toast.LENGTH_SHORT).show()
+                    text = Lang.t("1 दिन की जानकारी सेव करें ✓", "Save 1 Day Job details ✓")
+                    Toast.makeText(context, failed?.message ?: Lang.t("जानकारी सेव हो गई", "Details saved"), Toast.LENGTH_SHORT).show()
                     if (failed == null && only) requireActivity().finish()
                 }
             }
@@ -246,7 +248,7 @@ class ProfileFragment : Fragment() {
         resumeFile = file
         binding.profileResumeFileName.text = getString(R.string.profile_resume_selected, file.name)
         binding.profileResumeFileName.visibility = View.VISIBLE
-        Toast.makeText(requireContext(), "प्रोफ़ाइल सेव करें, तब रिज़्यूमे जुड़ जाएगा", Toast.LENGTH_LONG).show()
+        Toast.makeText(requireContext(), Lang.t("प्रोफ़ाइल सेव करें, तब रिज़्यूमे जुड़ जाएगा", "Save the profile to attach the resume"), Toast.LENGTH_LONG).show()
     }
 
     override fun onCreateView(

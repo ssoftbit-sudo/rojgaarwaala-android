@@ -18,9 +18,9 @@ object JobPreferenceGate {
 
     /** In the order the profile screen shows them. */
     enum class Field(val label: String) {
-        PREFERRED_WORK("पसंदीदा काम"),
-        ADDRESS("आपका अभी का पता"),
-        DISTRICT("किस जिले में काम ढूँढ रहे हैं"),
+        PREFERRED_WORK(Lang.t("पसंदीदा काम", "Preferred jobs")),
+        ADDRESS(Lang.t("आपका अभी का पता", "Your current address")),
+        DISTRICT(Lang.t("किस जिले में काम ढूँढ रहे हैं", "District you want work in")),
     }
 
     fun missingFields(
@@ -54,7 +54,7 @@ object JobPreferenceGate {
         state == State.MISSING && (tabIndex == MainTabs.HOME || tabIndex == MainTabs.FREE_JOB)
 
     fun message(missing: List<Field>): String = buildString {
-        append("होम और Free Job देखने के लिए प्रोफ़ाइल में यह भरकर सेव करें:")
+        append(Lang.t("होम और Free Job देखने के लिए प्रोफ़ाइल में यह भरकर सेव करें:", "To see Home and Free Jobs, fill this in your profile and save:"))
         missing.forEach { append("\n• ").append(it.label) }
     }
 }
