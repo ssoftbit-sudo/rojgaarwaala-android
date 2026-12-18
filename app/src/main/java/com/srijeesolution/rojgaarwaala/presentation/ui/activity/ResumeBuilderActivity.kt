@@ -686,21 +686,31 @@ class ResumeBuilderActivity : AppCompatActivity() {
     private fun rowView(text: String, onRemove: () -> Unit): View = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        setBackgroundResource(R.drawable.modern_edit_text_background)
-        setPadding(dp(14), dp(12), dp(6), dp(12))
+        setBackgroundResource(R.drawable.bg_resume_row)
+        setPadding(dp(10), dp(10), dp(8), dp(10))
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             .apply { bottomMargin = dp(8) }
+        addView(android.widget.ImageView(context).apply {
+            setImageResource(R.drawable.ic_royal_check)
+            imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.royal_green))
+            setBackgroundResource(R.drawable.bg_resume_icon_circle)
+            setPadding(dp(7), dp(7), dp(7), dp(7))
+            layoutParams = LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(10) }
+        })
         addView(TextView(context).apply {
             this.text = text
             setTextColor(ContextCompat.getColor(context, R.color.text_primary))
             textSize = 14f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         })
         addView(TextView(context).apply {
             this.text = Lang.t("हटाएँ", "Remove")
             setTextColor(ContextCompat.getColor(context, R.color.brand_color_red))
-            textSize = 13f
-            setPadding(dp(10), dp(6), dp(10), dp(6))
+            textSize = 12f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setBackgroundResource(R.drawable.bg_resume_remove)
+            setPadding(dp(12), dp(6), dp(12), dp(6))
             setOnClickListener { onRemove() }
         })
     }
@@ -744,7 +754,12 @@ class ResumeBuilderActivity : AppCompatActivity() {
         setTextColor(fg)
         chipStrokeWidth = dp(1).toFloat()
         chipStrokeColor = ColorStateList.valueOf(ContextCompat.getColor(this@ResumeBuilderActivity, R.color.royal_line))
-        isCheckedIconVisible = false
+        setTypeface(typeface, android.graphics.Typeface.BOLD)
+        chipMinHeight = dp(38).toFloat()
+        // Chosen chips: green with a white tick.
+        isCheckedIconVisible = true
+        checkedIcon = ContextCompat.getDrawable(this@ResumeBuilderActivity, R.drawable.ic_royal_check)
+        checkedIconTint = ColorStateList.valueOf(Color.WHITE)
     }
 
     private fun fillChips(group: ChipGroup, keys: List<String>, selected: List<String>, onChange: (List<String>) -> Unit) {
@@ -764,7 +779,9 @@ class ResumeBuilderActivity : AppCompatActivity() {
 
     private fun actionChip(text: String, onClick: () -> Unit): Chip = baseChip(text).apply {
         isCheckable = false
-        setTextColor(ContextCompat.getColor(context, R.color.brand_color_yellow))
+        chipBackgroundColor = ColorStateList.valueOf(0xFFFFF8E6.toInt())
+        chipStrokeColor = ColorStateList.valueOf(0xFFD9A93A.toInt())
+        setTextColor(0xFF8A5A00.toInt())
         setOnClickListener { onClick() }
     }
 
