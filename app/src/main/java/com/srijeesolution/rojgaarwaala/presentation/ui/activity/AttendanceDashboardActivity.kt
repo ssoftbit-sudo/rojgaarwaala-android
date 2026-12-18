@@ -353,6 +353,12 @@ class AttendanceDashboardActivity : AppCompatActivity() {
         val code = employee?.employeeCode.orEmpty()
         binding.employeeCodeText.text = if (code.isBlank()) "" else Lang.t("कर्मचारी कोड: $code", "Employee code: $code")
         binding.employeeCodeText.visibility = if (code.isBlank()) View.GONE else View.VISIBLE
+        // Header: who is signed in, so the worker sees their ID at the top.
+        val headerUser = listOf(binding.employeeNameText.text.toString().takeIf { it.isNotBlank() && it != "-" }, code.takeIf { it.isNotBlank() })
+            .filterNotNull().joinToString(" · ")
+        binding.headerUserText.text = headerUser
+        binding.headerUserText.visibility = if (headerUser.isBlank()) View.GONE else View.VISIBLE
+        binding.headerUserText.post { binding.headerUserText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.royal_gold)) }
 
         binding.todayDateText.text = today?.dateLabel ?: today?.date ?: Lang.t("आज", "Today")
         binding.todayStatusChip.text = when {
