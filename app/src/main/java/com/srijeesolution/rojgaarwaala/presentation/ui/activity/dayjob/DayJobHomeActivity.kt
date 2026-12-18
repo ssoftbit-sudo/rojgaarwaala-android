@@ -312,9 +312,20 @@ class DayJobHomeActivity : AppCompatActivity() {
         }
     }
 
+    private val hiddenForSetup = mutableMapOf<View, Int>()
+
     private fun showWorkerSetup(show: Boolean) {
         val meta = meta ?: return
         binding.dayJobWorkerSetup.visibility = if (show) View.VISIBLE else View.GONE
+        // While choosing work only the question shows; the rest comes back after.
+        val panel = binding.dayJobWorkerPanel
+        (0 until panel.childCount).map { panel.getChildAt(it) }.filter { it != binding.dayJobWorkerSetup }.forEach { child ->
+            if (show) {
+                if (hiddenForSetup[child] == null) hiddenForSetup[child] = child.visibility
+                child.visibility = View.GONE
+            } else hiddenForSetup.remove(child)?.let { child.visibility = it }
+        }
+        if (!show) binding.dayJobMap.visibility = View.VISIBLE
         if (!show) return
         val group = binding.dayJobWorkerTrades
         group.removeAllViews()
@@ -330,10 +341,16 @@ class DayJobHomeActivity : AppCompatActivity() {
                 chipMinHeight = DayJobUi.dp(context, 52).toFloat()
                 textSize = 16f
                 chipCornerRadius = DayJobUi.dp(context, 14).toFloat()
+                // Two tiles a row, like the design.
+                val inner = resources.displayMetrics.widthPixels - DayJobUi.dp(context, 16 * 2 + 18 * 2 + 10)
+                layoutParams = android.view.ViewGroup.LayoutParams(inner / 2, android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+                textAlignment = android.view.View.TEXT_ALIGNMENT_CENTER
                 checkedIconTint = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
             })
         }
-        binding.dayJobWorkerSave.text = if (meta.worker.registered) Lang.t("सेव करें", "Save") else Lang.t("काम की ख़बर पाना शुरू करें", "Start getting job alerts")
+        binding.dayJobWorkerSave.text = if (meta.worker.registered) Lang.t("सेव करें", "Save") else Lang.t("आगे ›", "Next ›")
+        // While choosing work, only the question shows (design 8m ①).
+        binding.dayJobWorkerStatus.visibility = View.GONE
     }
 
     private fun saveWorker(available: Boolean, agreed: Boolean = false) {
@@ -538,7 +555,7 @@ class DayJobHomeActivity : AppCompatActivity() {
         val meta = meta ?: return
         val dp = { v: Int -> DayJobUi.dp(this, v) }
         var picked = meta.worker.alertRadiusKm ?: DEFAULT_ALERT_KM
-        val dialog = android.app.Dialog(this, R.style.Theme_Rojgaarwaala_AlertDialog)
+        val dialog = android.app.Dialog(this, android.R.style.Theme_Material_Light_NoActionBar)
         fun label(text: String, size: Float, color: Int, bold: Boolean = false) = android.widget.TextView(this).apply {
             this.text = text; textSize = size; setTextColor(color); if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
         }
@@ -562,11 +579,8 @@ class DayJobHomeActivity : AppCompatActivity() {
         else Lang.t("अभी: ", "Now: ") + meta.myZones.joinToString(", ") { it.name }
         val root = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.VERTICAL
-            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(24).toFloat(); setColor(white) }
-            setPadding(dp(18), dp(18), dp(18), dp(18))
-            if (!meta.worker.registered || lastTrades.isNotEmpty()) addView(label(Lang.t("पहली बार · 3 सवाल · ○ ● ○", "First time · 3 questions · ○ ● ○"), 12f, ContextCompat.getColor(context, R.color.royal_gold_deep), bold = true))
-            addView(label(Lang.t("काम की ख़बर कहाँ से?", "Job alerts from where?"), 21f, ContextCompat.getColor(context, R.color.text_primary), bold = true))
-            addView(label(Lang.t("आपके चुने काम की ही ख़बर आएगी", "Only for the work you chose"), 13f, ContextCompat.getColor(context, R.color.search_hint)))
+            setPadding(dp(16), dp(8), dp(16), dp(24))
+            if (!meta.worker.registered || lastTrades.isNotEmpty()) addView(label(Lang.t("○  ●  ○", "○  ●  ○"), 14f, ContextCompat.getColor(context, R.color.royal_green), bold = true).apply { gravity = android.view.Gravity.CENTER; layoutParams = android.widget.LinearLayout.LayoutParams(-1, -2) })
             addView(android.widget.LinearLayout(context).apply {
                 orientation = android.widget.LinearLayout.VERTICAL
                 setBackgroundResource(R.drawable.bg_royal_tile_green)
@@ -592,6 +606,11 @@ class DayJobHomeActivity : AppCompatActivity() {
                     setOnClickListener { saveAlertRadius(picked, quiet = true); dialog.dismiss(); openZones() }
                 })
             })
+            addView(label(Lang.t("ख़बर किसे: चुना काम + मेरी जगह की दूरी। चौक जोड़ा तो उस चौक के पास का काम भी।", "Who gets alerts: your work + distance from your place. Add a chowk to also get work near it."), 12f, 0xFF6B4A00.toInt()).apply {
+                background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(14).toFloat(); setColor(0xFFFFF6DF.toInt()) }
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                layoutParams = android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) }
+            })
             addView(label(Lang.t("आगे ›", "Next ›"), 17f, ContextCompat.getColor(context, R.color.royal_on_gold), bold = true).apply {
                 gravity = android.view.Gravity.CENTER
                 setBackgroundResource(R.drawable.bg_royal_pill_gold)
@@ -599,10 +618,22 @@ class DayJobHomeActivity : AppCompatActivity() {
                 setOnClickListener { saveAlertRadius(picked); dialog.dismiss() }
             })
         }
-        dialog.setContentView(root)
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        // Full screen, as design 8m ①b: green header, cards below.
+        val tradeNames = meta.worker.trades.ifEmpty { lastTrades }.joinToString(", ") { key -> meta.trades.firstOrNull { it.key == key }?.label ?: key }
+        val page = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setBackgroundColor(0xFFF6F4EF.toInt())
+            addView(android.widget.LinearLayout(context).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                setBackgroundResource(R.drawable.bg_royal_hero)
+                setPadding(dp(18), dp(60), dp(18), dp(24))
+                addView(label(Lang.t("काम की ख़बर कहाँ से?", "Job alerts from where?"), 22f, white, bold = true))
+                addView(label(Lang.t("आपके चुने काम ($tradeNames) की ही ख़बर", "Only for your work ($tradeNames)"), 13f, ContextCompat.getColor(context, R.color.royal_gold)))
+            })
+            addView(android.widget.ScrollView(context).apply { addView(root) }, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
+        }
+        dialog.setContentView(page)
         dialog.show()
-        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92).toInt(), android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 
     private fun openZones() {

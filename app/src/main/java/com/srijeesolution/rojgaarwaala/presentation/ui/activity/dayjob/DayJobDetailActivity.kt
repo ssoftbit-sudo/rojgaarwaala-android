@@ -79,6 +79,7 @@ class DayJobDetailActivity : AppCompatActivity() {
         binding = ActivityDayJobDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.detailBack.setOnClickListener { finish() }
+        binding.detailRoyalBack.setOnClickListener { finish() }
         val fragment = SupportMapFragment.newInstance(GoogleMapOptions().liteMode(false).mapToolbarEnabled(false))
         supportFragmentManager.beginTransaction().replace(R.id.detailMap, fragment).commitNowAllowingStateLoss()
         mapReady = fragment
@@ -173,16 +174,28 @@ class DayJobDetailActivity : AppCompatActivity() {
         renderJobCard(job, isOwner)
         renderSlots(job)
         // Booked worker: the ticket below says it all, so the long facts and seats hide.
-        if (!isOwner && job.myBooking?.status == "accepted") {
+        val ticketMode = !isOwner && job.myBooking?.status == "accepted" && job.myBooking?.onHold != true
+        val hide = if (ticketMode) View.GONE else View.VISIBLE
+        listOf(binding.detailMapFrame, binding.detailTopRow, binding.detailTitle, binding.detailCompany, binding.detailStatus,
+            binding.detailSlotsLabel, binding.detailSlots).forEach { it.visibility = hide }
+        if (ticketMode) {
             binding.detailFactsCard.visibility = View.GONE
             binding.detailListen.visibility = View.GONE
-            binding.detailStatus.visibility = View.GONE
-            binding.detailSlotsLabel.visibility = View.GONE
-            binding.detailSlots.visibility = View.GONE
-        } else {
-            binding.detailStatus.visibility = View.VISIBLE
-            binding.detailSlotsLabel.visibility = View.VISIBLE
-            binding.detailSlots.visibility = View.VISIBLE
+            binding.detailPhotosScroll.visibility = View.GONE
+            binding.detailDescription.visibility = View.GONE
+        }
+        binding.detailRoyalHeader.visibility = if (ticketMode) View.VISIBLE else View.GONE
+        (binding.detailSheet.layoutParams as android.view.ViewGroup.MarginLayoutParams).topMargin = if (ticketMode) 0 else DayJobUi.dp(this, -20)
+        binding.detailSheet.setBackgroundResource(if (ticketMode) android.R.color.transparent else R.drawable.bg_day_job_card)
+        if (ticketMode) job.myBooking?.let { b ->
+            val (title, sub) = when {
+                b.canMarkDone || b.doneByMe -> Lang.t("काम पूरा हुआ", "Work finished") to Lang.t("आख़िरी कदम", "Last step")
+                b.started -> Lang.t("काम चालू है ✓", "Work running ✓") to Lang.t("हाज़िरी लग गई", "Attendance marked")
+                b.startCode != null -> Lang.t("काम की जगह पहुँचे ✓", "Reached the work place ✓") to Lang.t("सुपरवाइज़र को यह कोड बताएँ", "Tell this code to the supervisor")
+                else -> Lang.t("काम पक्का ✓", "Job confirmed ✓") to DayJobFormat.whenText(job.workDate, job.startTime)
+            }
+            binding.detailRoyalTitle.text = title
+            binding.detailRoyalSub.text = sub
         }
         renderPhotos(job)
         renderMap(job)
@@ -359,6 +372,7 @@ class DayJobDetailActivity : AppCompatActivity() {
         val actions = binding.detailActions
         val trade = job.slots.firstOrNull { it.trade == job.myBooking?.trade }?.label ?: ""
         val booking = job.myBooking!!
+        postStars = null
         if (booking.onHold) {
             renderHold(job, booking)
             return
@@ -391,18 +405,37 @@ class DayJobDetailActivity : AppCompatActivity() {
             ))
             booking.canMarkDone -> {
                 val card = greenCard()
-                card.addView(goldLine(Lang.t("काम पूरा हुआ ✓", "Work finished ✓")))
                 card.addView(whiteLine(Lang.t("पूरा पैसा मिला?", "Paid in full?"), 22f))
                 card.addView(whiteLine("₹${job.wagePerDay} · ${job.company.name}", 14f, bold = false))
                 val answers = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 card.addView(answers)
-                answers.addView(choice(Lang.t("✅ हाँ, मिला", "✅ Yes, paid"), gold = true) {
-                    DayJobUi.askStars(this, "Job Done", Lang.t("${job.company.name} को कितने स्टार देंगे?", "How many stars for ${job.company.name}?")) { stars ->
-                        act { repository.workerDone(booking.id, true, stars) }
+                var stars = 0
+                val starRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+                fun drawStars() {
+                    starRow.removeAllViews()
+                    (1..5).forEach { n ->
+                        starRow.addView(TextView(this).apply {
+                            text = if (n <= stars) "★" else "☆"
+                            textSize = 34f
+                            setTextColor(ContextCompat.getColor(context, R.color.royal_gold_deep))
+                            setPadding(DayJobUi.dp(context, 6), 0, DayJobUi.dp(context, 6), 0)
+                            contentDescription = "$n"
+                            setOnClickListener { stars = n; drawStars() }
+                        })
                     }
+                }
+                drawStars()
+                answers.addView(choice(Lang.t("✅ हाँ, मिला", "✅ Yes, paid"), gold = true) {
+                    if (stars == 0) DayJobUi.askStars(this, "Job Done", Lang.t("${job.company.name} कैसी थी?", "How was ${job.company.name}?")) { s -> act { repository.workerDone(booking.id, true, s) } }
+                    else act { repository.workerDone(booking.id, true, stars) }
                 })
+                postStars = greenCard().apply {
+                    addView(whiteLine(Lang.t("कंपनी कैसी थी?", "How was the company?"), 16f).apply { gravity = Gravity.CENTER })
+                    addView(starRow)
+                }
                 actions.addView(card)
-                card.addView(whiteLine(Lang.t("हाँ के बाद कंपनी को स्टार दें। तभी अगला काम ले पाएँगे।", "After Yes, rate the company. Then you can take the next job."), 12f, bold = false))
+                postStars?.let { actions.addView(it) }
+                actions.addView(note(Lang.t("Job Done ✓ के बाद आप अगला काम ले सकते हैं। अच्छी रेटिंग से काम पहले मिलता है।", "After Job Done ✓ you can take the next job. Good ratings get work first."), R.color.royal_green))
                 answers.addView(choice(Lang.t("नहीं मिला", "Not paid"), gold = false) {
                     AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
                         .setTitle(Lang.t("पूरा पैसा नहीं मिला?", "Not paid in full?"))
@@ -422,10 +455,11 @@ class DayJobDetailActivity : AppCompatActivity() {
                 actions.addView(button(Lang.t("नहीं आ पाऊँगा, कंपनी को बताएँ", "Cannot come, tell the company"), 1) { act { repository.confirm(booking.id, false) } })
             }
             booking.started -> Unit
-            else -> actions.addView(ticket(job, trade, booking.confirmed))
+            booking.startCode == null -> actions.addView(ticket(job, trade, booking.confirmed))
+            else -> Unit
         }
         // On site: the worker tells this code to the supervisor, who types it to start the work.
-        if (booking.started) {
+        if (booking.started && !booking.canMarkDone) {
             actions.addView(note(Lang.t("✅ काम शुरू हो गया। आपकी हाज़िरी लग गई।", "✅ Work started. Your attendance is marked."), R.color.day_job_green).apply { textSize = 18f })
             if (!booking.doneByCompany) actions.addView(workTimeline(booking.startedAt, booking.workEndsAt))
             booking.doneCode?.let { code ->
@@ -441,6 +475,10 @@ class DayJobDetailActivity : AppCompatActivity() {
                 com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.speak(this,
                     "आपका काम शुरू कोड है: ${code.toCharArray().joinToString(", ")}। यह कोड सुपरवाइज़र को बताएँ।", always = true)
             })
+            actions.addView(greenCard().apply {
+                addView(goldLine(Lang.t("इसके बाद", "After this")))
+                addView(whiteLine(Lang.t("सुपरवाइज़र कोड डालेगा → आपकी हाज़िरी लग जाएगी। काम ख़त्म होने पर यहीं काम पूरा कोड दिखेगा।", "The supervisor enters the code → your attendance is marked. The work-done code shows here when work ends."), 14f, bold = false))
+            })
         }
         // On the way: nothing is shared until the worker taps this.
         val sharingHere = com.srijeesolution.rojgaarwaala.utils.DayJobTrackingService.activeBooking(this) == booking.id
@@ -448,10 +486,14 @@ class DayJobDetailActivity : AppCompatActivity() {
             booking.arrived -> actions.addView(note(Lang.t("✓ आप काम की जगह पहुँच गए।", "✓ You reached the work place."), R.color.day_job_green))
             // Once on the way the company keeps seeing them until they arrive; no stop button.
             sharingHere -> actions.addView(note(Lang.t("● कंपनी आपको नक्शे पर देख रही है। पहुँचते ही अपने-आप बंद हो जाएगा।", "● The company can see you on the map. It stops on its own when you arrive."), R.color.day_job_green))
-            booking.canShareLocation -> actions.addView(button(Lang.t("🛵  घर से निकल पड़ा", "🛵  Left home"), 0) { askToShare(booking.id, job.id) })
+            booking.canShareLocation -> {
+                actions.addView(button(Lang.t("🛵  घर से निकल पड़ा", "🛵  Left home"), 0) { askToShare(booking.id, job.id) })
+                actions.addView(note(Lang.t("दबाने पर कंपनी देख पाएगी कि आप आ रहे हैं", "The company will see you are coming")).apply { gravity = Gravity.CENTER })
+            }
         }
-        actions.addView(button(Lang.t("📞  कंपनी को Call करें", "📞  Call company"), 2) { DayJobUi.call(this, job.company.phone) })
-        actions.addView(button(Lang.t("🧭  रास्ता देखें", "🧭  Directions"), 1) { DayJobUi.directions(this, job) })
+        if (booking.started || booking.startCode != null || booking.doneByMe) {
+            actions.addView(button(Lang.t("📞  कंपनी को Call करें", "📞  Call company"), 1) { DayJobUi.call(this, job.company.phone) })
+        }
     }
 
     private fun codeBox(title: String, code: String, hint: String) = LinearLayout(this).apply {
@@ -482,12 +524,28 @@ class DayJobDetailActivity : AppCompatActivity() {
 
     /** Booked, not started: a green ticket with when, where and the three steps left. */
     private fun ticket(job: DayJob, trade: String, confirmed: Boolean) = greenCard().apply {
-        addView(goldLine(Lang.t("काम पक्का ✓", "Job confirmed ✓") + if (confirmed) Lang.t(" · आपने हाँ कहा", " · you said yes") else ""))
         addView(whiteLine(job.title, 22f))
         addView(factRow(R.drawable.ic_royal_rupee, Lang.t("मज़दूरी", "Wage"), "₹${job.wagePerDay}" + (trade.takeIf { it.isNotBlank() }?.let { " · $it" } ?: "")))
         addView(factRow(R.drawable.ic_royal_clock, Lang.t("कब", "When"), DayJobFormat.whenText(job.workDate, job.startTime)))
         addView(factRow(R.drawable.ic_royal_pin, Lang.t("कहाँ", "Where"), job.place.ifBlank { "—" }))
         addView(factRow(R.drawable.ic_royal_user, Lang.t("कंपनी", "Company"), job.company.name))
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, DayJobUi.dp(context, 12), 0, 0)
+            listOf(Lang.t("🧭  रास्ता", "🧭  Directions") to { DayJobUi.directions(this@DayJobDetailActivity, job) },
+                Lang.t("📞  Call", "📞  Call") to { DayJobUi.call(this@DayJobDetailActivity, job.company.phone) }).forEachIndexed { i, (label, go) ->
+                addView(TextView(context).apply {
+                    text = label
+                    gravity = Gravity.CENTER
+                    textSize = 15f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setTextColor(ContextCompat.getColor(context, R.color.royal_green))
+                    setBackgroundResource(R.drawable.bg_royal_pill_soft)
+                    layoutParams = LinearLayout.LayoutParams(0, DayJobUi.dp(context, 46), 1f).apply { if (i == 0) marginEnd = DayJobUi.dp(context, 8) }
+                    setOnClickListener { go() }
+                })
+            }
+        })
         addView(TextView(context).apply {
             text = Lang.t("① घर से निकलें  ·  ② पहुँचकर कोड बताएँ  ·  ③ पैसा लें, Job Done", "① Leave home  ·  ② Tell the code on site  ·  ③ Get paid, Job Done")
             textSize = 13f
@@ -525,6 +583,8 @@ class DayJobDetailActivity : AppCompatActivity() {
             addView(whiteLine(value, 16f).apply { setPadding(0, 0, 0, 0) })
         })
     }
+
+    private var postStars: LinearLayout? = null
 
     private fun greenCard() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
