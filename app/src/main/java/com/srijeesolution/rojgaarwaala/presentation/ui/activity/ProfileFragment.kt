@@ -268,7 +268,8 @@ class ProfileFragment : Fragment() {
         // this page was opened on its own (not as a tab, not right after OTP).
         val inTabs = activity is MainActivity
         binding.profileHeaderBar.visibility = View.VISIBLE
-        binding.profileBackButton.visibility = if (fromOtp || inTabs) View.GONE else View.VISIBLE
+        // Profile is opened from More, not a bottom tab: it needs a back arrow too.
+        binding.profileBackButton.visibility = if (fromOtp) View.GONE else View.VISIBLE
         if (inTabs) {
             com.srijeesolution.rojgaarwaala.utils.RoyalChrome.styleTabHeader(binding.profileHeaderBar, binding.profileBackButton)
             // Logout lives in Settings now.
