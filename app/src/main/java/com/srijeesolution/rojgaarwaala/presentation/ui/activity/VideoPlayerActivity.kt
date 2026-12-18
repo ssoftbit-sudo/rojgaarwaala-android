@@ -134,6 +134,10 @@ class VideoPlayerActivity : AppCompatActivity(),
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Android 16 no longer calls onBackPressed(); route back here instead.
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = handleBack()
+        })
         binding = ActivityVideoPlayerBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -1247,7 +1251,7 @@ class VideoPlayerActivity : AppCompatActivity(),
         return (this * resources.displayMetrics.density).toInt()
     }
 
-    override fun onBackPressed() {
+    private fun handleBack() {
         if (isFullscreen) {
             exitFullscreen()
         } else {
@@ -1265,7 +1269,7 @@ class VideoPlayerActivity : AppCompatActivity(),
                 finish()
             } else {
                 // Normal back navigation
-                super.onBackPressed()
+                finish()
             }
         }
     }

@@ -131,6 +131,10 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Android 16 no longer calls onBackPressed(); route back here instead.
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = handleBack()
+        })
         if (!sharedPrefs.getPrefs(SharedPrefsConstant.USER_LOGGED_IN_STATUS, false)) {
             startActivity(Intent(this, LoginActivity::class.java))
             finish()
@@ -423,7 +427,15 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         updateNotificationBadge(InAppNotificationStore.unreadCount(sharedPrefs))
     }
 
+    /** Tabs visited before this one, so back returns to them in order. */
+    private val tabHistory = ArrayDeque<Int>()
+    private var goingBack = false
+
     private fun selectTab(index: Int) {
+        if (!goingBack && index != currentTabIndex) {
+            tabHistory.remove(index)
+            tabHistory.addLast(currentTabIndex)
+        }
         currentTabIndex = index
         // Coming back from Profile, the preference may just have been saved. Ask again
         // rather than block on the old answer while the fresh one is on its way.
@@ -701,11 +713,15 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         }
     }
 
-    override fun onBackPressed() {
-        if (currentTabIndex == MainTabs.HOME) {
-            super.onBackPressed()
+    private fun handleBack() {
+        val prev = tabHistory.removeLastOrNull()
+            ?: if (currentTabIndex != MainTabs.HOME) MainTabs.HOME else null
+        if (prev == null) {
+            finish()
         } else {
-            selectTab(MainTabs.HOME)
+            goingBack = true
+            selectTab(prev)
+            goingBack = false
         }
     }
 

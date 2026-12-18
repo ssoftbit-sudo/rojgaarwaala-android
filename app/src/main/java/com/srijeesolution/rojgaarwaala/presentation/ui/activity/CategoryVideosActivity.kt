@@ -39,6 +39,10 @@ class CategoryVideosActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Android 16 no longer calls onBackPressed(); route back here instead.
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = handleBack()
+        })
         binding = ActivityCategoryVideosBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.backButton.setOnClickListener { finish() }
@@ -171,7 +175,7 @@ class CategoryVideosActivity : ComponentActivity() {
         }
     }
 
-    override fun onBackPressed() {
+    private fun handleBack() {
         val fromNotification = intent.getBooleanExtra("from_notification", false) ||
             intent.getStringExtra("notification_type") != null ||
             intent.getStringExtra("type") != null
@@ -182,7 +186,7 @@ class CategoryVideosActivity : ComponentActivity() {
             startActivity(cleanIntent)
             finish()
         } else {
-            super.onBackPressed()
+            finish()
         }
     }
 }
