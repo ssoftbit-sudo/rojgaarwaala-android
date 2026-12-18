@@ -874,17 +874,18 @@
         android:id="@+id/loaderLayout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@color/app_background"
+        android:clickable="true"
         android:gravity="center"
         android:orientation="vertical"
         android:visibility="gone">
 
-        <ProgressBar
+        <com.srijeesolution.rojgaarwaala.presentation.ui.widget.LogoSpinner
             android:id="@+id/homeProgressBar"
-            style="@android:style/Widget.DeviceDefault.Light.ProgressBar.Large"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:indeterminate="true"
-            android:theme="@style/ThemeOverlay.App.ProgressBarWhite" />
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_marginBottom="12dp"
+            android:contentDescription="@null" />
 
         <TextView
             android:id="@+id/loaderText"
