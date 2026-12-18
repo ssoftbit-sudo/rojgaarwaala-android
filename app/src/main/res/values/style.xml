@@ -154,6 +154,27 @@
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textColorHint">@color/search_hint</item>
         <item name="android:textSize">15sp</item>
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:drawableTint">@color/royal_green</item>
+    </style>
+
+    <style name="ResumeSection">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">20dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="ResumeCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_royal_tile</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">16dp</item>
     </style>
 
     <style name="ResumeOutlineButton">

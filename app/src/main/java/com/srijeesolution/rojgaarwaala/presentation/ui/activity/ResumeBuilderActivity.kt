@@ -173,6 +173,8 @@ class ResumeBuilderActivity : AppCompatActivity() {
             .forEachIndexed { index, view -> view.visibility = if (index == n - 1) View.VISIBLE else View.GONE }
         binding.resumeStepLabel.text = Lang.t("कदम $n / $STEPS", "Step $n / $STEPS")
         binding.resumeProgress.progress = n
+        renderStepper(n)
+        binding.root.post { mergeHeader() }
         binding.resumePrevious.text = if (n == 1) Lang.t("रद्द करें", "Cancel") else Lang.t("पीछे", "Back")
         binding.resumeNext.text = if (n == STEPS) Lang.t("रिज़्यूमे सेव करें", "Save resume") else Lang.t("आगे", "Next")
         if (n == STEPS) renderPreview()
@@ -192,6 +194,49 @@ class ResumeBuilderActivity : AppCompatActivity() {
         binding.resumePhoto.setOnClickListener { photoPicker.launch("image/*") }
         binding.resumeSelfieButton.setOnClickListener { takeSelfie() }
         binding.resumeDob.setOnClickListener { pickDob() }
+        binding.resumeCamBadge.setOnClickListener { takeSelfie() }
+        binding.resumePhotoTitle.text = Lang.t("आपकी फोटो", "Your photo")
+        binding.resumePhotoHint.text = Lang.t("ज़रूरी · चेहरा साफ़ दिखे", "Required · face clearly visible")
+        binding.resumeSec1.text = Lang.t("आपकी जानकारी", "About you")
+        binding.resumeSec2.text = Lang.t("आप कहाँ रहते हैं", "Where you live")
+    }
+
+    /** Four pills: done = gold, now = gold with name, later = grey. */
+    /** The green hero covers the title row and the steps together. */
+    private fun mergeHeader() {
+        val row = binding.resumeBack.parent as? android.view.View ?: return
+        val wrap = binding.resumeHeaderWrap
+        if (row.background == null) return
+        wrap.background = row.background
+        (wrap.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { it.bottomMargin = (8 * resources.displayMetrics.density).toInt(); wrap.layoutParams = it }
+        row.background = null
+        (row.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { it.bottomMargin = 0; it.leftMargin = 0; it.rightMargin = 0; row.layoutParams = it }
+        row.setPadding(row.paddingLeft, row.paddingTop, row.paddingRight, (4 * resources.displayMetrics.density).toInt())
+        binding.resumeStepLabel.visibility = android.view.View.GONE
+    }
+
+    private fun renderStepper(n: Int) {
+        val names = listOf(
+            Lang.t("आप", "You"), Lang.t("काम", "Work"), Lang.t("पढ़ाई", "Study"), Lang.t("तैयार", "Ready"),
+        )
+        val box = binding.resumeStepper
+        box.removeAllViews()
+        val d = resources.displayMetrics.density
+        names.forEachIndexed { i, name ->
+            val idx = i + 1
+            box.addView(TextView(this).apply {
+                text = if (idx < n) "✓ $name" else "$idx  $name"
+                textSize = 12f
+                gravity = android.view.Gravity.CENTER
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setBackgroundResource(if (idx <= n) R.drawable.bg_resume_step_on else R.drawable.bg_royal_chip_glass)
+                setTextColor(if (idx <= n) 0xFF3A2600.toInt() else 0xFFFFFFFF.toInt())
+                alpha = if (idx < n) 0.75f else 1f
+                layoutParams = android.widget.LinearLayout.LayoutParams(0, (32 * d).toInt(), 1f).apply {
+                    if (i > 0) marginStart = (6 * d).toInt()
+                }
+            })
+        }
     }
 
     private fun readFields() {
@@ -287,13 +332,18 @@ class ResumeBuilderActivity : AppCompatActivity() {
     private fun showPhoto() {
         val photo = loadPhoto()
         if (photo != null) {
+            binding.resumePhoto.setPadding(0, 0, 0, 0)
+            binding.resumePhoto.imageTintList = null
             binding.resumePhoto.setImageBitmap(photo)
-            binding.resumePhotoButton.text = Lang.t("गैलरी से बदलें", "Change from gallery")
-            binding.resumeSelfieButton.text = Lang.t("नई सेल्फी लें", "Take new selfie")
+            binding.resumePhotoButton.text = Lang.t("गैलरी", "Gallery")
+            binding.resumeSelfieButton.text = Lang.t("नई सेल्फी", "New selfie")
         } else {
-            binding.resumePhoto.setImageResource(R.drawable.ic_nav_profile)
-            binding.resumePhotoButton.text = Lang.t("गैलरी से फोटो", "Photo from gallery")
-            binding.resumeSelfieButton.text = Lang.t("सेल्फी लें", "Take selfie")
+            val pad = (24 * resources.displayMetrics.density).toInt()
+            binding.resumePhoto.setPadding(pad, pad, pad, pad)
+            binding.resumePhoto.setImageResource(R.drawable.ic_royal_user)
+            binding.resumePhoto.imageTintList = android.content.res.ColorStateList.valueOf(0xCCFFFFFF.toInt())
+            binding.resumePhotoButton.text = Lang.t("गैलरी", "Gallery")
+            binding.resumeSelfieButton.text = Lang.t("सेल्फी लें", "Selfie")
         }
     }
 

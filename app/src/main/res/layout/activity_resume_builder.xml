@@ -7,6 +7,12 @@
     android:orientation="vertical">
 
     <LinearLayout
+        android:id="@+id/resumeHeaderWrap"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:gravity="center_vertical"
@@ -42,13 +48,27 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <LinearLayout
+        android:id="@+id/resumeStepper"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="18dp" />
+    </LinearLayout>
+
     <ProgressBar
         android:id="@+id/resumeProgress"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="4dp"
+        android:visibility="gone"
         android:max="4"
         android:progressTint="@color/brand_color_yellow" />
+
+    
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -67,22 +87,47 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <TextView style="@style/ResumeStepTitle" android:text="@string/ui_c65e20df" />
-
+                <!-- Photo: green brand card -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_royal_tile_green"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:padding="18dp">
 
-                    <ImageView
-                        android:id="@+id/resumePhoto"
-                        android:layout_width="88dp"
-                        android:layout_height="104dp"
-                        android:background="@drawable/modern_edit_text_background"
-                        android:contentDescription="@null"
-                        android:scaleType="centerCrop" />
+                    <FrameLayout
+                        android:layout_width="104dp"
+                        android:layout_height="104dp">
+
+                        <androidx.cardview.widget.CardView
+                            android:layout_width="96dp"
+                            android:layout_height="96dp"
+                            android:layout_gravity="center"
+                            app:cardBackgroundColor="#26FFFFFF"
+                            app:cardCornerRadius="48dp"
+                            app:cardElevation="0dp">
+
+                            <ImageView
+                                android:id="@+id/resumePhoto"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:background="@drawable/bg_resume_photo_ring"
+                                android:contentDescription="@null"
+                                android:scaleType="centerCrop" />
+                        </androidx.cardview.widget.CardView>
+
+                        <ImageView
+                            android:id="@+id/resumeCamBadge"
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:layout_gravity="bottom|end"
+                            android:background="@drawable/bg_resume_cam_badge"
+                            android:contentDescription="@null"
+                            android:padding="7dp"
+                            android:src="@drawable/ic_royal_camera"
+                            app:tint="#0F4A36" />
+                    </FrameLayout>
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -92,48 +137,84 @@
                         android:orientation="vertical">
 
                         <TextView
-                            android:id="@+id/resumeSelfieButton"
-                            style="@style/ResumeOutlineButton"
-                            android:text="@string/ui_7488d60a" />
-
-                        <TextView
-                            android:id="@+id/resumePhotoButton"
-                            style="@style/ResumeOutlineButton"
-                            android:layout_marginTop="8dp"
-                            android:text="@string/ui_40875b24" />
-
-                        <TextView
+                            android:id="@+id/resumePhotoTitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:text="@string/ui_d381eafb"
-                            android:textColor="@color/text_secondary"
+                            android:textColor="#FFFFFF"
+                            android:textSize="17sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/resumePhotoHint"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textColor="#CFE6DC"
                             android:textSize="12sp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/resumeSelfieButton"
+                                android:layout_width="0dp"
+                                android:layout_height="40dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_royal_pill_gold"
+                                android:gravity="center"
+                                android:text="@string/ui_7488d60a"
+                                android:textColor="#3A2600"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/resumePhotoButton"
+                                android:layout_width="0dp"
+                                android:layout_height="40dp"
+                                android:layout_marginStart="8dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_royal_chip_glass"
+                                android:gravity="center"
+                                android:text="@string/ui_40875b24"
+                                android:textColor="#FFFFFF"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
 
-                <TextView style="@style/ResumeLabel" android:text="@string/ui_c981531b" />
-                <EditText android:id="@+id/resumeName" style="@style/ResumeField" android:inputType="textPersonName|textCapWords" />
+                <TextView android:id="@+id/resumeSec1" style="@style/ResumeSection" />
+                <LinearLayout style="@style/ResumeCard">
+                    <TextView style="@style/ResumeLabel" android:layout_marginTop="0dp" android:text="@string/ui_c981531b" />
+                    <EditText android:id="@+id/resumeName" style="@style/ResumeField" android:drawableStart="@drawable/ic_royal_user" android:inputType="textPersonName|textCapWords" />
 
-                <TextView style="@style/ResumeLabel" android:text="@string/ui_d63ecbe7" />
-                <EditText android:id="@+id/resumeMobile" style="@style/ResumeField" android:inputType="phone" android:maxLength="10" />
+                    <TextView style="@style/ResumeLabel" android:text="@string/ui_d63ecbe7" />
+                    <EditText android:id="@+id/resumeMobile" style="@style/ResumeField" android:drawableStart="@drawable/ic_phone" android:inputType="phone" android:maxLength="10" />
 
-                <TextView style="@style/ResumeLabel" android:text="@string/ui_68ff6739" />
-                <EditText android:id="@+id/resumeEmail" style="@style/ResumeField" android:inputType="textEmailAddress" />
+                    <TextView style="@style/ResumeLabel" android:text="@string/ui_d3743a36" />
+                    <TextView
+                        android:id="@+id/resumeDob"
+                        style="@style/ResumeField"
+                        android:clickable="true"
+                        android:drawableStart="@drawable/ic_royal_calendar"
+                        android:focusable="true"
+                        android:hint="@string/ui_b905fdcf" />
 
-                <TextView style="@style/ResumeLabel" android:text="@string/ui_d3743a36" />
-                <TextView
-                    android:id="@+id/resumeDob"
-                    style="@style/ResumeField"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:hint="@string/ui_b905fdcf" />
+                    <TextView style="@style/ResumeLabel" android:text="@string/ui_68ff6739" />
+                    <EditText android:id="@+id/resumeEmail" style="@style/ResumeField" android:drawableStart="@drawable/ic_royal_mail" android:inputType="textEmailAddress" />
+                </LinearLayout>
 
-                <TextView style="@style/ResumeLabel" android:text="@string/ui_91689055" />
-                <EditText android:id="@+id/resumeDistrict" style="@style/ResumeField" android:inputType="textCapWords" />
+                <TextView android:id="@+id/resumeSec2" style="@style/ResumeSection" />
+                <LinearLayout style="@style/ResumeCard">
+                    <TextView style="@style/ResumeLabel" android:layout_marginTop="0dp" android:text="@string/ui_91689055" />
+                    <EditText android:id="@+id/resumeDistrict" style="@style/ResumeField" android:drawableStart="@drawable/ic_royal_pin" android:inputType="textCapWords" />
 
-                <TextView style="@style/ResumeLabel" android:text="@string/ui_0513b90b" />
-                <EditText android:id="@+id/resumeAddress" style="@style/ResumeField" android:inputType="textPostalAddress|textCapSentences" />
+                    <TextView style="@style/ResumeLabel" android:text="@string/ui_0513b90b" />
+                    <EditText android:id="@+id/resumeAddress" style="@style/ResumeField" android:drawableStart="@drawable/ic_royal_home" android:inputType="textPostalAddress|textCapSentences" />
+                </LinearLayout>
             </LinearLayout>
         </ScrollView>
 
