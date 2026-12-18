@@ -324,4 +324,7 @@
     <string name="dj_need_work_today">Need work today?</string>
     <string name="dj_yes_today">✅ Yes</string>
     <string name="dj_no_today">Not today</string>
+    <string name="dj_alerts_from">Alerts from</string>
+    <string name="dj_settings">Settings</string>
+    <string name="dj_wait_steps"><b>Now just wait</b>\n① Work comes → <b>Yes</b>  ·  ② Reach → <b>Code</b>  ·  ③ Pay → <b>Job Done</b></string>
 </resources>

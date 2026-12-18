@@ -325,4 +325,7 @@
     <string name="dj_need_work_today">आज काम चाहिए?</string>
     <string name="dj_yes_today">✅ हाँ</string>
     <string name="dj_no_today">आज नहीं</string>
+    <string name="dj_alerts_from">ख़बर कहाँ से</string>
+    <string name="dj_settings">सेटिंग</string>
+    <string name="dj_wait_steps"><b>अब बस इंतज़ार करें</b>\n① काम आएगा → <b>हाँ</b>  ·  ② पहुँचें → <b>कोड</b>  ·  ③ पैसा → <b>Job Done</b></string>
 </resources>

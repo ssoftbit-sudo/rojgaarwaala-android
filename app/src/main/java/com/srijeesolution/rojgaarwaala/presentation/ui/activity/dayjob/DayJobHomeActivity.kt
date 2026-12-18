@@ -127,23 +127,15 @@ class DayJobHomeActivity : AppCompatActivity() {
         binding.dayJobCompanyList.adapter = companyAdapter
 
         binding.dayJobWorkerSave.setOnClickListener { saveWorker(available = true) }
-        binding.dayJobEditTrades.setOnClickListener { showWorkerSetup(true) }
+        binding.dayJobEditTrades.setOnClickListener { openSettings() }
         binding.dayJobYesToday.setOnClickListener { if (meta?.worker?.isAvailable != true) saveWorker(available = true) }
         binding.dayJobNoToday.setOnClickListener { if (meta?.worker?.isAvailable != false) saveWorker(available = false) }
         binding.dayJobMyJobs.setOnClickListener {
             startActivity(Intent(this, DayJobMyJobsActivity::class.java))
         }
         binding.dayJobMyTeam.setOnClickListener { startActivity(Intent(this, DayJobTeamActivity::class.java)) }
-        binding.dayJobSpeakLabel.text = getString(R.string.dj_speak)
-        binding.dayJobMyTradesRow.setOnClickListener { showWorkerSetup(true) }
-        binding.dayJobSpeakLabelRow.setOnClickListener { binding.dayJobSpeak.toggle() }
-        binding.dayJobAlertHoursRow.setOnClickListener { chooseAlertHours() }
+        binding.dayJobMyTradesRow.setOnClickListener { openSettings() }
         binding.dayJobMyZoneRow.setOnClickListener { chooseAlertPlace() }
-        binding.dayJobSpeak.isChecked = com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.isOn(this)
-        binding.dayJobSpeak.setOnCheckedChangeListener { _, on ->
-            com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.setOn(this, on)
-            if (on) com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.speak(this, Lang.t("नए काम की ख़बर अब बोलकर सुनाई जाएगी।", "New jobs will now be read aloud."))
-        }
         binding.dayJobSetLocation.setOnClickListener { pickLocation.launch(Intent(this, MapPinActivity::class.java)) }
         binding.dayJobRegisterCompany.setOnClickListener { openCompanyForm() }
         binding.dayJobCompanyEdit.setOnClickListener { openCompanyForm() }
@@ -189,17 +181,11 @@ class DayJobHomeActivity : AppCompatActivity() {
             Lang.t("यहाँ उम्र, अनुभव, पता और घर वालों का नंबर भरें।", "Fill in age, experience, address and a family number."),
             Lang.t("प्रोफ़ाइल पूरी होने पर ही आप काम Book कर पाएँगे।", "You can book work only after the profile is complete.")),
         DayJobCoachTour.Step(binding.dayJobMyTradesRow, Lang.t("मेरा काम", "My work"),
-            Lang.t("आप कौन सा काम करते हैं: हेल्पर, मिस्त्री, लोडिंग… 'बदलें' से चुनें।", "Which work you do: helper, mistri, loading… pick with 'Change'."),
+            Lang.t("आप कौन सा काम करते हैं। ⚙ से काम, ख़बर का समय और बोलकर सुनाना बदलें।", "The work you do. Use ⚙ to change work, alert time and read aloud."),
             Lang.t("सिर्फ़ इन्हीं कामों की ख़बर आपको आएगी।", "You get alerts only for these kinds of work.")),
-        DayJobCoachTour.Step(binding.dayJobAlertHoursRow, Lang.t("ख़बर कब", "Alert time"),
-            Lang.t("किस समय काम की ख़बर चाहिए, वह चुनें।", "Choose when you want job alerts."),
-            Lang.t("बाकी समय फ़ोन शांत रहेगा।", "The rest of the time your phone stays quiet.")),
         DayJobCoachTour.Step(binding.dayJobMyZoneRow, Lang.t("ख़बर कहाँ से", "Alerts from where"),
             Lang.t("अपनी जगह से कितनी दूर तक का काम चाहिए: 3, 5 या 10 km। लेबर चौक भी जोड़ सकते हैं, ज़रूरी नहीं।", "How far from your place: 3, 5 or 10 km. You can also add a labour chowk (optional)."),
             Lang.t("चुने काम की ख़बर इतनी दूरी तक आएगी। चौक जोड़ा तो उसके पास का काम भी।", "You get your work within that distance, and near your chowk if you add one.")),
-        DayJobCoachTour.Step(binding.dayJobSpeakLabelRow, Lang.t("बोलकर सुनाएँ", "Read aloud"),
-            Lang.t("नया काम आने पर फ़ोन उसे बोलकर सुनाएगा।", "When new work comes, the phone reads it out."),
-            Lang.t("पढ़ना ज़रूरी नहीं, सुनकर ही हाँ या ना कर सकते हैं।", "No need to read; listen and say yes or no.")),
         DayJobCoachTour.Step(binding.dayJobMyJobs, Lang.t("मेरे काम", "My jobs"),
             Lang.t("जिन कामों पर आपने हाँ कहा, वे यहाँ हैं।", "Jobs you said yes to are here."),
             Lang.t("यहीं से रास्ता, हाज़िरी का कोड और Job Done मिलेगा।", "Here you get directions, the attendance code and Job Done.")),
@@ -238,11 +224,14 @@ class DayJobHomeActivity : AppCompatActivity() {
             showWorkerSetup(!registered)
             binding.dayJobWorkerStatus.visibility = if (registered) View.VISIBLE else View.GONE
             binding.dayJobAvailable.isChecked = meta.worker.isAvailable
-            binding.dayJobMyTrades.text = Lang.t("मेरा काम: ", "My work: ") + meta.worker.trades.joinToString(", ") { key ->
+            binding.dayJobMyTrades.text = meta.worker.trades.joinToString(", ") { key ->
                 meta.trades.firstOrNull { it.key == key }?.label ?: key
             }
-            binding.dayJobAlertHours.text = Lang.t("ख़बर कब: ", "Alerts: ") + DayJobFormat.alertHoursText(meta.worker.alertFrom, meta.worker.alertTo)
-            binding.dayJobMyZone.text = alertPlaceText(meta)
+            binding.dayJobAlertHours.text = Lang.t("ख़बर कब: ", "Alerts: ") + DayJobFormat.alertHoursText(meta.worker.alertFrom, meta.worker.alertTo) +
+                (if (com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.isOn(this)) Lang.t(" · 🔊 बोलकर", " · 🔊 read aloud") else "")
+            binding.dayJobMyZone.text = Lang.t("मेरी जगह के ${meta.worker.alertRadiusKm ?: DEFAULT_ALERT_KM} km", "${meta.worker.alertRadiusKm ?: DEFAULT_ALERT_KM} km of my place")
+            binding.dayJobMyZoneSub.text = if (meta.myZones.isEmpty()) Lang.t("लेबर चौक: नहीं चुना · + जोड़ें", "Labour chowk: none · + add")
+            else Lang.t("लेबर चौक: ", "Labour chowk: ") + meta.myZones.joinToString(", ") { it.name }
             binding.dayJobReadyNote.text = if (meta.worker.isAvailable) Lang.t("हाँ चुना है · पास का काम आते ही ख़बर", "Yes · alert as soon as work comes")
             else Lang.t("आज नहीं · हाँ दबाएँ तो काम की ख़बर आएगी", "Not today · press Yes to get job alerts")
             showTodayChoice(meta.worker.isAvailable)
@@ -504,11 +493,29 @@ class DayJobHomeActivity : AppCompatActivity() {
         }
     }
 
-    /** Alerts come from the worker's own place (their distance); a chowk is extra. */
-    private fun alertPlaceText(meta: com.srijeesolution.rojgaarwaala.data.remote.model.DayJobMeta): String {
-        val km = meta.worker.alertRadiusKm ?: DEFAULT_ALERT_KM
-        val chowk = if (meta.myZones.isEmpty()) Lang.t("चौक नहीं", "no chowk") else meta.myZones.joinToString(", ") { it.name }
-        return Lang.t("ख़बर: मेरी जगह के $km km · $chowk", "Alerts: $km km of my place · $chowk")
+    /** ⚙: change work, alert hours, read aloud. */
+    private fun openSettings() {
+        val speakOn = com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.isOn(this)
+        val options = arrayOf(
+            Lang.t("🧱  मेरा काम बदलें", "🧱  Change my work"),
+            Lang.t("🕗  ख़बर कब आए", "🕗  When alerts come"),
+            if (speakOn) Lang.t("🔇  नया काम बोलकर सुनाना बंद करें", "🔇  Stop reading new jobs aloud")
+            else Lang.t("🔊  नया काम बोलकर सुनाएँ", "🔊  Read new jobs aloud"),
+        )
+        AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
+            .setTitle(getString(R.string.dj_settings))
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> showWorkerSetup(true)
+                    1 -> chooseAlertHours()
+                    else -> {
+                        com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.setOn(this, !speakOn)
+                        if (!speakOn) com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.speak(this, Lang.t("नए काम की ख़बर अब बोलकर सुनाई जाएगी।", "New jobs will now be read aloud."))
+                        render()
+                    }
+                }
+            }
+            .show()
     }
 
     /** The trades just saved, until meta is fetched again. */
