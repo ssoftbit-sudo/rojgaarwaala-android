@@ -248,6 +248,14 @@ class AttendanceDashboardActivity : AppCompatActivity() {
     }
 
     private fun setupNavigationRows() {
+        binding.historyRow.navRowIcon.setImageResource(R.drawable.ic_royal_clock)
+        binding.wageRow.navRowIcon.setImageResource(R.drawable.ic_royal_rupee)
+        binding.paymentsRow.navRowIcon.setImageResource(R.drawable.ic_royal_list)
+        binding.termsRow.navRowIcon.setImageResource(R.drawable.ic_royal_doc)
+        binding.otRow.navRowIcon.setImageResource(R.drawable.ic_royal_plus)
+        binding.missedPunchRow.navRowIcon.setImageResource(R.drawable.ic_royal_bell)
+        binding.bulkAttendanceRow.navRowIcon.setImageResource(R.drawable.ic_royal_people)
+        binding.otReviewRow.navRowIcon.setImageResource(R.drawable.ic_royal_check)
         binding.historyRow.navRowTitle.text = Lang.t("हाज़िरी इतिहास", "Attendance history")
         binding.historyRow.navRowSubtitle.text = Lang.t("किसी भी महीने की रोज़ की हाज़िरी", "Daily attendance for any month")
         binding.historyRow.root.setOnClickListener {
