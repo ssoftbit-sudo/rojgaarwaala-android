@@ -328,4 +328,7 @@
     <string name="dj_alerts_from">ख़बर कहाँ से</string>
     <string name="dj_settings">सेटिंग</string>
     <string name="dj_wait_steps"><b>अब बस इंतज़ार करें</b>\n① काम आएगा → <b>हाँ</b>  ·  ② पहुँचें → <b>कोड</b>  ·  ③ पैसा → <b>Job Done</b></string>
+    <string name="dj_setup_step1">पहली बार · 3 सवाल · ● ○ ○</string>
+    <string name="dj_setup_q1">आप कौन सा काम करते हैं?</string>
+    <string name="dj_next">आगे ›</string>
 </resources>

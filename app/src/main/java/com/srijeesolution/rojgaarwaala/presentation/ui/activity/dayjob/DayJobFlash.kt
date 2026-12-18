@@ -316,17 +316,13 @@ object DayJobFlash {
                 textSize = 15f
                 setPadding(0, 0, 0, dp(8))
             })
-            addView(TextView(context).apply {
-                text = DayJobUi.factsText(DayJobFormat.jobCardFacts(job), ContextCompat.getColor(context, R.color.royal_green))
-                textSize = 16f
-                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
-                setLineSpacing(dp(5).toFloat(), 1f)
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    cornerRadius = dp(14).toFloat()
-                    setColor(0xFFF2F7F4.toInt())
-                }
-                setPadding(dp(14), dp(12), dp(14), dp(12))
-            })
+            // कब / कहाँ / कंपनी, each with a soft icon chip, as in design 8m.
+            addView(fact(context, R.drawable.ic_royal_clock, Lang.t("कब", "When"),
+                DayJobFormat.whenText(job.workDate, job.startTime) + Lang.t(" · ${job.hours} घंटे", " · ${job.hours} hours")))
+            addView(fact(context, R.drawable.ic_royal_pin, Lang.t("कहाँ", "Where"),
+                listOfNotNull(job.place.ifBlank { job.areaName ?: job.location }, job.distanceKm?.let { DayJobFormat.distanceText(it) }).joinToString(" · ")))
+            addView(fact(context, R.drawable.ic_royal_star, Lang.t("कंपनी", "Company"), job.company.name))
+            addView(text(context, DayJobFormat.seatsLeftText(job), 13f, R.color.search_hint).apply { setPadding(0, dp(10), 0, 0) })
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -349,6 +345,26 @@ object DayJobFlash {
             if (behind >= 1) addView(edge(context, 0x99FFFFFF.toInt()), android.widget.FrameLayout.LayoutParams(dp(40), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END).apply { topMargin = dp(9); bottomMargin = dp(9); marginEnd = dp(8) })
             addView(card, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(behind.coerceAtMost(2) * 8) })
         }
+    }
+
+    private fun fact(context: Context, icon: Int, label: String, value: String) = LinearLayout(context).apply {
+        val dp = { v: Int -> DayJobUi.dp(context, v) }
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(0, dp(10), 0, 0)
+        addView(ImageView(context).apply {
+            setImageResource(icon)
+            setColorFilter(ContextCompat.getColor(context, R.color.royal_green))
+            setBackgroundResource(R.drawable.bg_royal_icon_soft)
+            setPadding(dp(9), dp(9), dp(9), dp(9))
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            layoutParams = LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(12) }
+        })
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(text(context, label, 12f, R.color.search_hint))
+            addView(text(context, value, 16f, R.color.text_primary, bold = true))
+        })
     }
 
     private fun edge(context: Context, color: Int) = View(context).apply {

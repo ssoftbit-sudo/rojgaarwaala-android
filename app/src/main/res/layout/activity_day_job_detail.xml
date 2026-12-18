@@ -168,6 +168,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/detailSlotsLabel"
                     style="@style/ResumeLabel"
                     android:text="@string/ui_b79bf126" />
 

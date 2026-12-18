@@ -319,7 +319,19 @@ class DayJobHomeActivity : AppCompatActivity() {
         val group = binding.dayJobWorkerTrades
         group.removeAllViews()
         meta.trades.forEach { trade ->
-            group.addView(DayJobUi.chip(this, trade.label, trade.key in meta.worker.trades).apply { tag = trade.key })
+            group.addView(DayJobUi.chip(this, trade.label, trade.key in meta.worker.trades).apply {
+                tag = trade.key
+                // Big Royal tiles: green when picked.
+                val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+                chipBackgroundColor = android.content.res.ColorStateList(states, intArrayOf(ContextCompat.getColor(context, R.color.royal_green), android.graphics.Color.WHITE))
+                setTextColor(android.content.res.ColorStateList(states, intArrayOf(android.graphics.Color.WHITE, ContextCompat.getColor(context, R.color.text_primary))))
+                chipStrokeColor = android.content.res.ColorStateList.valueOf(ContextCompat.getColor(context, R.color.royal_line))
+                chipStrokeWidth = DayJobUi.dp(context, 1).toFloat()
+                chipMinHeight = DayJobUi.dp(context, 52).toFloat()
+                textSize = 16f
+                chipCornerRadius = DayJobUi.dp(context, 14).toFloat()
+                checkedIconTint = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
+            })
         }
         binding.dayJobWorkerSave.text = if (meta.worker.registered) Lang.t("सेव करें", "Save") else Lang.t("काम की ख़बर पाना शुरू करें", "Start getting job alerts")
     }
@@ -521,18 +533,76 @@ class DayJobHomeActivity : AppCompatActivity() {
     /** The trades just saved, until meta is fetched again. */
     private var lastTrades: List<String> = emptyList()
 
+    /** "काम की ख़बर कहाँ से?": a green card with 3 / 5 / 10 km, and an optional labour chowk. */
     private fun chooseAlertPlace() {
         val meta = meta ?: return
-        val now = meta.worker.alertRadiusKm ?: DEFAULT_ALERT_KM
-        val radii = listOf(3, 5, 10)
-        val options = radii.map { km -> (if (km == now) "✓  " else "     ") + Lang.t("मेरी जगह के $km km", "$km km of my place") } +
-            Lang.t("📍  लेबर चौक जोड़ें / बदलें (ज़रूरी नहीं)", "📍  Add / change labour chowk (optional)")
-        AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
-            .setTitle(Lang.t("काम की ख़बर कहाँ से?", "Job alerts from where?"))
-            .setItems(options.toTypedArray()) { _, which ->
-                if (which < radii.size) saveAlertRadius(radii[which]) else openZones()
+        val dp = { v: Int -> DayJobUi.dp(this, v) }
+        var picked = meta.worker.alertRadiusKm ?: DEFAULT_ALERT_KM
+        val dialog = android.app.Dialog(this, R.style.Theme_Rojgaarwaala_AlertDialog)
+        fun label(text: String, size: Float, color: Int, bold: Boolean = false) = android.widget.TextView(this).apply {
+            this.text = text; textSize = size; setTextColor(color); if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+        val white = android.graphics.Color.WHITE
+        val green = ContextCompat.getColor(this, R.color.royal_green)
+        val chips = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
+        fun drawChips() {
+            chips.removeAllViews()
+            listOf(3, 5, 10).forEach { km ->
+                chips.addView(label("$km km", 15f, if (km == picked) ContextCompat.getColor(this, R.color.royal_on_gold) else white, bold = true).apply {
+                    gravity = android.view.Gravity.CENTER
+                    setBackgroundResource(R.drawable.bg_royal_choice_glass)
+                    isSelected = km == picked
+                    layoutParams = android.widget.LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginEnd = if (km == 10) 0 else dp(8) }
+                    setOnClickListener { picked = km; drawChips() }
+                })
             }
-            .show()
+        }
+        drawChips()
+        val chowkText = if (meta.myZones.isEmpty()) Lang.t("जिस चौक पर सुबह खड़े होते हैं, उसके पास का काम भी आएगा", "Also get work near the chowk where you wait in the morning")
+        else Lang.t("अभी: ", "Now: ") + meta.myZones.joinToString(", ") { it.name }
+        val root = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(24).toFloat(); setColor(white) }
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+            if (!meta.worker.registered || lastTrades.isNotEmpty()) addView(label(Lang.t("पहली बार · 3 सवाल · ○ ● ○", "First time · 3 questions · ○ ● ○"), 12f, ContextCompat.getColor(context, R.color.royal_gold_deep), bold = true))
+            addView(label(Lang.t("काम की ख़बर कहाँ से?", "Job alerts from where?"), 21f, ContextCompat.getColor(context, R.color.text_primary), bold = true))
+            addView(label(Lang.t("आपके चुने काम की ही ख़बर आएगी", "Only for the work you chose"), 13f, ContextCompat.getColor(context, R.color.search_hint)))
+            addView(android.widget.LinearLayout(context).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                setBackgroundResource(R.drawable.bg_royal_tile_green)
+                setPadding(dp(14), dp(14), dp(14), dp(14))
+                layoutParams = android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) }
+                addView(label(Lang.t("🏠  मेरी जगह के पास  ·  हमेशा चालू", "🏠  Near my place  ·  always on"), 15f, white, bold = true))
+                addView(label(Lang.t("कितनी दूर तक का काम?", "How far?"), 12f, ContextCompat.getColor(context, R.color.royal_gold)).apply { setPadding(0, dp(4), 0, dp(10)) })
+                addView(chips)
+            })
+            addView(android.widget.LinearLayout(context).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(18).toFloat(); setColor(white); setStroke(dp(2), 0xFFC9C3B6.toInt(), dp(6).toFloat(), dp(4).toFloat())
+                }
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                layoutParams = android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) }
+                addView(label(Lang.t("📍  लेबर चौक भी जोड़ें  ·  ज़रूरी नहीं", "📍  Add a labour chowk  ·  optional"), 15f, green, bold = true))
+                addView(label(chowkText, 12f, ContextCompat.getColor(context, R.color.search_hint)).apply { setPadding(0, dp(4), 0, 0) })
+                addView(label(Lang.t("+ चौक चुनें", "+ Choose chowk"), 14f, green, bold = true).apply {
+                    setBackgroundResource(R.drawable.bg_royal_pill_soft)
+                    setPadding(dp(14), dp(8), dp(14), dp(8))
+                    layoutParams = android.widget.LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(8) }
+                    setOnClickListener { saveAlertRadius(picked, quiet = true); dialog.dismiss(); openZones() }
+                })
+            })
+            addView(label(Lang.t("आगे ›", "Next ›"), 17f, ContextCompat.getColor(context, R.color.royal_on_gold), bold = true).apply {
+                gravity = android.view.Gravity.CENTER
+                setBackgroundResource(R.drawable.bg_royal_pill_gold)
+                layoutParams = android.widget.LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(16) }
+                setOnClickListener { saveAlertRadius(picked); dialog.dismiss() }
+            })
+        }
+        dialog.setContentView(root)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92).toInt(), android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 
     private fun openZones() {
@@ -541,11 +611,11 @@ class DayJobHomeActivity : AppCompatActivity() {
         returnRefresh.launch(DayJobZoneActivity.intent(this, lat, lng, meta?.myZones.orEmpty().map { it.id }))
     }
 
-    private fun saveAlertRadius(km: Int) {
+    private fun saveAlertRadius(km: Int, quiet: Boolean = false) {
         val meta = meta ?: return
         lifecycleScope.launch {
             when (val result = repository.saveWorker(meta.worker.trades.ifEmpty { lastTrades }, meta.worker.isAvailable || lastTrades.isNotEmpty(), alertRadiusKm = km)) {
-                is DayJobOutcome.Ok -> { DayJobUi.toast(this@DayJobHomeActivity, Lang.t("अब $km km तक के काम की ख़बर आएगी", "You will get work within $km km")); refresh() }
+                is DayJobOutcome.Ok -> { if (!quiet) DayJobUi.toast(this@DayJobHomeActivity, Lang.t("अब $km km तक के काम की ख़बर आएगी", "You will get work within $km km")); refresh() }
                 is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobHomeActivity, result.message)
             }
         }

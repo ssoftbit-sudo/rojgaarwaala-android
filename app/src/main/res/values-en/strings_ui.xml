@@ -327,4 +327,7 @@
     <string name="dj_alerts_from">Alerts from</string>
     <string name="dj_settings">Settings</string>
     <string name="dj_wait_steps"><b>Now just wait</b>\n① Work comes → <b>Yes</b>  ·  ② Reach → <b>Code</b>  ·  ③ Pay → <b>Job Done</b></string>
+    <string name="dj_setup_step1">First time · 3 questions · ● ○ ○</string>
+    <string name="dj_setup_q1">What work do you do?</string>
+    <string name="dj_next">Next ›</string>
 </resources>

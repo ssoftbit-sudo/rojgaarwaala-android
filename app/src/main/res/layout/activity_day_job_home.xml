@@ -106,14 +106,29 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_day_job_card"
+                        android:background="@drawable/bg_royal_tile"
                         android:orientation="vertical"
-                        android:padding="14dp"
+                        android:padding="18dp"
                         android:visibility="gone">
 
                         <TextView
-                            style="@style/ResumeStepTitle"
-                            android:text="@string/ui_8eaab69d" />
+                            android:id="@+id/dayJobSetupStep"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="@string/dj_setup_step1"
+                            android:textColor="@color/royal_gold_deep"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/dj_setup_q1"
+                            android:textColor="@color/text_primary"
+                            android:textSize="21sp"
+                            android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -132,13 +147,13 @@
                         <TextView
                             android:id="@+id/dayJobWorkerSave"
                             android:layout_width="match_parent"
-                            android:layout_height="48dp"
+                            android:layout_height="54dp"
                             android:layout_marginTop="12dp"
-                            android:background="@drawable/bg_brand_button"
+                            android:background="@drawable/bg_royal_pill_gold"
                             android:gravity="center"
-                            android:text="@string/ui_ff1f4bda"
-                            android:textColor="@color/on_brand"
-                            android:textSize="15sp"
+                            android:text="@string/dj_next"
+                            android:textColor="@color/royal_on_gold"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 

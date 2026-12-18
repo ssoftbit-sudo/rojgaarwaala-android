@@ -172,6 +172,18 @@ class DayJobDetailActivity : AppCompatActivity() {
 
         renderJobCard(job, isOwner)
         renderSlots(job)
+        // Booked worker: the ticket below says it all, so the long facts and seats hide.
+        if (!isOwner && job.myBooking?.status == "accepted") {
+            binding.detailFactsCard.visibility = View.GONE
+            binding.detailListen.visibility = View.GONE
+            binding.detailStatus.visibility = View.GONE
+            binding.detailSlotsLabel.visibility = View.GONE
+            binding.detailSlots.visibility = View.GONE
+        } else {
+            binding.detailStatus.visibility = View.VISIBLE
+            binding.detailSlotsLabel.visibility = View.VISIBLE
+            binding.detailSlots.visibility = View.VISIBLE
+        }
         renderPhotos(job)
         renderMap(job)
         binding.detailActions.removeAllViews()
@@ -379,16 +391,19 @@ class DayJobDetailActivity : AppCompatActivity() {
             ))
             booking.canMarkDone -> {
                 val card = greenCard()
-                card.addView(goldLine(Lang.t("काम पूरा हुआ", "Work finished")))
-                card.addView(whiteLine(Lang.t("पैसा मिला?", "Did you get paid?"), 24f))
-                card.addView(whiteLine(Lang.t("पूरा ₹${job.wagePerDay} मिलने पर हाँ दबाएँ, फिर कंपनी को स्टार दें। तभी अगला काम ले पाएँगे।", "Tap Yes once you get the full ₹${job.wagePerDay}, then rate the company. Then you can take the next job."), 14f, bold = false))
-                card.addView(choice(Lang.t("✅  हाँ, पूरा मिला · Job Done", "✅  Yes, paid in full · Job Done"), gold = true) {
+                card.addView(goldLine(Lang.t("काम पूरा हुआ ✓", "Work finished ✓")))
+                card.addView(whiteLine(Lang.t("पूरा पैसा मिला?", "Paid in full?"), 22f))
+                card.addView(whiteLine("₹${job.wagePerDay} · ${job.company.name}", 14f, bold = false))
+                val answers = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                card.addView(answers)
+                answers.addView(choice(Lang.t("✅ हाँ, मिला", "✅ Yes, paid"), gold = true) {
                     DayJobUi.askStars(this, "Job Done", Lang.t("${job.company.name} को कितने स्टार देंगे?", "How many stars for ${job.company.name}?")) { stars ->
                         act { repository.workerDone(booking.id, true, stars) }
                     }
                 })
                 actions.addView(card)
-                card.addView(choice(Lang.t("⚠️  पूरा पैसा नहीं मिला", "⚠️  Not paid in full"), gold = false) {
+                card.addView(whiteLine(Lang.t("हाँ के बाद कंपनी को स्टार दें। तभी अगला काम ले पाएँगे।", "After Yes, rate the company. Then you can take the next job."), 12f, bold = false))
+                answers.addView(choice(Lang.t("नहीं मिला", "Not paid"), gold = false) {
                     AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
                         .setTitle(Lang.t("पूरा पैसा नहीं मिला?", "Not paid in full?"))
                         .setMessage(Lang.t("हमारी टीम कंपनी से बात करेगी। आप नया काम ले सकेंगे।", "Our team will talk to the company. You can take new work."))
@@ -442,31 +457,37 @@ class DayJobDetailActivity : AppCompatActivity() {
     private fun codeBox(title: String, code: String, hint: String) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER
-        setBackgroundResource(R.drawable.bg_royal_tile_green)
+        setBackgroundResource(R.drawable.bg_royal_tile)
         setPadding(DayJobUi.dp(context, 16), DayJobUi.dp(context, 14), DayJobUi.dp(context, 16), DayJobUi.dp(context, 14))
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             .apply { topMargin = DayJobUi.dp(context, 10) }
-        addView(note(title, R.color.royal_gold).apply { gravity = Gravity.CENTER; textSize = 16f; setTypeface(typeface, android.graphics.Typeface.BOLD) })
-        addView(TextView(context).apply {
-            text = code.toCharArray().joinToString("  ")
-            textSize = 52f
+        addView(note(title, R.color.search_hint).apply { gravity = Gravity.CENTER; textSize = 14f })
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            letterSpacing = 0.1f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(ContextCompat.getColor(context, R.color.royal_gold))
+            code.forEach { digit ->
+                addView(TextView(context).apply {
+                    text = digit.toString()
+                    textSize = 36f
+                    gravity = Gravity.CENTER
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setTextColor(ContextCompat.getColor(context, R.color.royal_green))
+                    setBackgroundResource(R.drawable.bg_royal_icon_soft)
+                    layoutParams = LinearLayout.LayoutParams(DayJobUi.dp(context, 60), DayJobUi.dp(context, 72)).apply { marginStart = DayJobUi.dp(context, 5); marginEnd = DayJobUi.dp(context, 5) }
+                })
+            }
         })
-        addView(note(hint, android.R.color.white).apply { gravity = Gravity.CENTER })
+        addView(note(hint, R.color.text_primary).apply { gravity = Gravity.CENTER; setPadding(0, DayJobUi.dp(context, 12), 0, 0) })
     }
 
     /** Booked, not started: a green ticket with when, where and the three steps left. */
     private fun ticket(job: DayJob, trade: String, confirmed: Boolean) = greenCard().apply {
-        addView(goldLine(Lang.t("✅ काम पक्का!", "✅ Job confirmed!") + if (confirmed) Lang.t(" · आपने हाँ कहा", " · you said yes") else ""))
+        addView(goldLine(Lang.t("काम पक्का ✓", "Job confirmed ✓") + if (confirmed) Lang.t(" · आपने हाँ कहा", " · you said yes") else ""))
         addView(whiteLine(job.title, 22f))
-        addView(whiteLine(listOfNotNull(
-            "🕗 " + DayJobFormat.whenText(job.workDate, job.startTime),
-            trade.takeIf { it.isNotBlank() }?.let { Lang.t("👷 आप $trade बनकर जा रहे हैं", "👷 You go as $trade") },
-            "🏢 " + job.company.name,
-        ).joinToString("\n"), 15f, bold = false))
+        addView(factRow(R.drawable.ic_royal_rupee, Lang.t("मज़दूरी", "Wage"), "₹${job.wagePerDay}" + (trade.takeIf { it.isNotBlank() }?.let { " · $it" } ?: "")))
+        addView(factRow(R.drawable.ic_royal_clock, Lang.t("कब", "When"), DayJobFormat.whenText(job.workDate, job.startTime)))
+        addView(factRow(R.drawable.ic_royal_pin, Lang.t("कहाँ", "Where"), job.place.ifBlank { "—" }))
+        addView(factRow(R.drawable.ic_royal_user, Lang.t("कंपनी", "Company"), job.company.name))
         addView(TextView(context).apply {
             text = Lang.t("① घर से निकलें  ·  ② पहुँचकर कोड बताएँ  ·  ③ पैसा लें, Job Done", "① Leave home  ·  ② Tell the code on site  ·  ③ Get paid, Job Done")
             textSize = 13f
@@ -476,12 +497,38 @@ class DayJobDetailActivity : AppCompatActivity() {
             setPadding(DayJobUi.dp(context, 12), DayJobUi.dp(context, 8), DayJobUi.dp(context, 12), DayJobUi.dp(context, 8))
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = DayJobUi.dp(context, 12) }
         })
-        addView(whiteLine(Lang.t("कुछ बदले तो कंपनी को Call करें।", "Call the company if anything changes."), 12f, bold = false))
+        addView(TextView(context).apply {
+            text = Lang.t("⏰ याद रहे: काम से पहले फ़ोन याद दिलाएगा। कुछ बदले तो कंपनी को Call करें।", "⏰ Remember: the phone reminds you before work. Call the company if anything changes.")
+            textSize = 13f
+            setTextColor(0xFF6B4A00.toInt())
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = DayJobUi.dp(context, 12).toFloat(); setColor(0xFFFFF6DF.toInt()) }
+            setPadding(DayJobUi.dp(context, 12), DayJobUi.dp(context, 10), DayJobUi.dp(context, 12), DayJobUi.dp(context, 10))
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = DayJobUi.dp(context, 12) }
+        })
+    }
+
+    private fun factRow(icon: Int, label: String, value: String) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(0, DayJobUi.dp(context, 10), 0, 0)
+        addView(android.widget.ImageView(context).apply {
+            setImageResource(icon)
+            setColorFilter(ContextCompat.getColor(context, R.color.royal_green))
+            setBackgroundResource(R.drawable.bg_royal_icon_soft)
+            val p = DayJobUi.dp(context, 9); setPadding(p, p, p, p)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            layoutParams = LinearLayout.LayoutParams(DayJobUi.dp(context, 40), DayJobUi.dp(context, 40)).apply { marginEnd = DayJobUi.dp(context, 12) }
+        })
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(whiteLine(label, 12f, bold = false).apply { setPadding(0, 0, 0, 0) })
+            addView(whiteLine(value, 16f).apply { setPadding(0, 0, 0, 0) })
+        })
     }
 
     private fun greenCard() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setBackgroundResource(R.drawable.bg_royal_tile_green)
+        setBackgroundResource(R.drawable.bg_royal_tile)
         val p = DayJobUi.dp(context, 18)
         setPadding(p, p, p, DayJobUi.dp(context, 12))
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = DayJobUi.dp(context, 12) }
@@ -491,13 +538,13 @@ class DayJobDetailActivity : AppCompatActivity() {
         this.text = text
         textSize = 15f
         setTypeface(typeface, android.graphics.Typeface.BOLD)
-        setTextColor(ContextCompat.getColor(context, R.color.royal_gold))
+        setTextColor(ContextCompat.getColor(context, R.color.royal_green))
     }
 
     private fun whiteLine(text: String, size: Float, bold: Boolean = true) = TextView(this).apply {
         this.text = text
         textSize = size
-        setTextColor(android.graphics.Color.WHITE)
+        setTextColor(ContextCompat.getColor(context, if (bold) R.color.text_primary else R.color.search_hint))
         if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
         setLineSpacing(DayJobUi.dp(context, 3).toFloat(), 1f)
         setPadding(0, DayJobUi.dp(context, 6), 0, 0)
@@ -509,10 +556,13 @@ class DayJobDetailActivity : AppCompatActivity() {
         gravity = Gravity.CENTER
         textSize = if (gold) 17f else 15f
         setTypeface(typeface, android.graphics.Typeface.BOLD)
-        setBackgroundResource(R.drawable.bg_royal_choice_glass)
-        isSelected = gold
-        setTextColor(if (gold) ContextCompat.getColor(context, R.color.royal_on_gold) else android.graphics.Color.WHITE)
-        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, DayJobUi.dp(context, if (gold) 58 else 50)).apply { topMargin = DayJobUi.dp(context, 10) }
+        setBackgroundResource(if (gold) R.drawable.bg_royal_pill_gold else R.drawable.bg_royal_pill_soft)
+        setTextColor(ContextCompat.getColor(context, if (gold) R.color.royal_on_gold else R.color.royal_red))
+        // Two answers side by side, the gold one a little wider.
+        layoutParams = LinearLayout.LayoutParams(0, DayJobUi.dp(context, 54), if (gold) 1.3f else 1f).apply {
+            topMargin = DayJobUi.dp(context, 12)
+            if (gold) marginEnd = DayJobUi.dp(context, 8)
+        }
         setOnClickListener { onClick() }
     }
 
