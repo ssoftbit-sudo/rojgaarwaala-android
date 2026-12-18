@@ -47,6 +47,8 @@ class DayJobHomeActivity : AppCompatActivity() {
         private const val PREFS = "day_job"
         /** The server's widest first reach; shown when the worker has not picked a distance. */
         private const val DEFAULT_ALERT_KM = 10
+        /** The 3-question first screen was gone through once on this phone. */
+        private const val KEY_WIZARD_DONE = "wizard_done_v1"
         /** The worker's own pin and name on the map. */
         private const val HOME_JOBS = 3
         private const val ME_COLOUR = 0xFF4FA3FF.toInt()
@@ -221,7 +223,9 @@ class DayJobHomeActivity : AppCompatActivity() {
         val meta = meta ?: return
         if (mode == MODE_WORK) {
             val registered = meta.worker.registered
-            showWorkerSetup(!registered)
+            showWorkerSetup(false)
+            // Coming in from the home tile: the first screen is "आप कौन सा काम करते हैं?" (design 8m ①).
+            if (!inWizard && (!registered || !prefs.getBoolean(KEY_WIZARD_DONE, false))) openWizard()
             binding.dayJobWorkerStatus.visibility = if (registered) View.VISIBLE else View.GONE
             binding.dayJobAvailable.isChecked = meta.worker.isAvailable
             binding.dayJobMyTrades.text = meta.worker.trades.joinToString(", ") { key ->
@@ -586,7 +590,7 @@ class DayJobHomeActivity : AppCompatActivity() {
             .setTitle(getString(R.string.dj_settings))
             .setItems(options) { _, which ->
                 when (which) {
-                    0 -> showWorkerSetup(true)
+                    0 -> openWizard(changeOnly = true)
                     1 -> chooseAlertHours()
                     else -> {
                         com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.setOn(this, !speakOn)
@@ -596,6 +600,112 @@ class DayJobHomeActivity : AppCompatActivity() {
                 }
             }
             .show()
+    }
+
+    private var wizard: android.app.Dialog? = null
+    private var inWizard = false
+
+    /**
+     * Design 8m ①: a full screen "आप कौन सा काम करते हैं?" with big tiles, then
+     * ② काम की ख़बर कहाँ से? and ③ profile. [changeOnly]: just change the work and come back.
+     */
+    private fun openWizard(changeOnly: Boolean = false) {
+        val meta = meta ?: return
+        if (wizard?.isShowing == true || isFinishing) return
+        val dp = { v: Int -> DayJobUi.dp(this, v) }
+        val chosen = meta.worker.trades.toMutableSet()
+        val dialog = android.app.Dialog(this, android.R.style.Theme_Material_Light_NoActionBar)
+        wizard = dialog
+        fun tv(text: String, size: Float, color: Int, bold: Boolean = false) = android.widget.TextView(this).apply {
+            this.text = text; textSize = size; setTextColor(color); if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+        val green = ContextCompat.getColor(this, R.color.royal_green)
+        val dark = ContextCompat.getColor(this, R.color.text_primary)
+        val grey = ContextCompat.getColor(this, R.color.search_hint)
+        val grid = android.widget.GridLayout(this).apply { columnCount = 2 }
+        fun drawTiles() {
+            grid.removeAllViews()
+            meta.trades.forEach { trade ->
+                val on = trade.key in chosen
+                grid.addView(tv((if (on) "✓ " else "") + trade.label, 16f, if (on) android.graphics.Color.WHITE else dark, bold = true).apply {
+                    gravity = android.view.Gravity.CENTER
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        cornerRadius = dp(16).toFloat()
+                        setColor(if (on) green else android.graphics.Color.WHITE)
+                        if (!on) setStroke(dp(1), ContextCompat.getColor(context, R.color.royal_line))
+                    }
+                    layoutParams = android.widget.GridLayout.LayoutParams(
+                        android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED),
+                        android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f),
+                    ).apply { width = 0; height = dp(68); setMargins(dp(5), dp(5), dp(5), dp(5)) }
+                    setOnClickListener { if (on) chosen.remove(trade.key) else chosen.add(trade.key); drawTiles() }
+                })
+            }
+        }
+        drawTiles()
+        fun dots(at: Int) = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER
+            (0..2).forEach { i ->
+                addView(android.view.View(context).apply {
+                    background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(4).toFloat(); setColor(if (i == at) green else 0xFFCFDCD5.toInt()) }
+                    layoutParams = android.widget.LinearLayout.LayoutParams(if (i == at) dp(22) else dp(8), dp(8)).apply { marginEnd = dp(6) }
+                })
+            }
+        }
+        val body = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(24))
+            if (!changeOnly) addView(dots(0))
+            addView(tv(Lang.t("आप कौन सा काम करते हैं?", "What work do you do?"), 22f, dark, bold = true).apply { setPadding(dp(4), dp(14), 0, 0) })
+            addView(tv(Lang.t("एक या ज़्यादा चुनें", "Pick one or more"), 13f, grey).apply { setPadding(dp(4), dp(4), 0, dp(10)) })
+            addView(grid)
+            if (!changeOnly) addView(tv(Lang.t("फिर: ② दूरी और चौक (ज़रूरी नहीं) · ③ उम्र, पता, घर का नंबर", "Then: ② distance and chowk (optional) · ③ age, address, family number"), 12f, grey).apply { setPadding(dp(4), dp(14), 0, 0) })
+            addView(tv(if (changeOnly) Lang.t("सेव करें", "Save") else Lang.t("आगे ›", "Next ›"), 17f, ContextCompat.getColor(context, R.color.royal_on_gold), bold = true).apply {
+                gravity = android.view.Gravity.CENTER
+                setBackgroundResource(R.drawable.bg_royal_pill_gold)
+                layoutParams = android.widget.LinearLayout.LayoutParams(-1, dp(56)).apply { topMargin = dp(22) }
+                setOnClickListener {
+                    if (chosen.isEmpty()) { DayJobUi.toast(this@DayJobHomeActivity, Lang.t("कम से कम एक काम चुनें", "Choose at least one work type")); return@setOnClickListener }
+                    val save = { agreed: Boolean ->
+                        lifecycleScope.launch {
+                            when (val r = repository.saveWorker(chosen.toList(), meta.worker.isAvailable || !meta.worker.registered, acceptTerms = if (agreed) true else null)) {
+                                is DayJobOutcome.Ok -> {
+                                    lastTrades = chosen.toList()
+                                    dialog.dismiss()
+                                    if (changeOnly) { DayJobUi.toast(this@DayJobHomeActivity, Lang.t("काम सेव हो गया", "Work saved")); refresh() }
+                                    else {
+                                        inWizard = true
+                                        prefs.edit().putBoolean(KEY_WIZARD_DONE, true).apply()
+                                        chooseAlertPlace()
+                                        refresh()
+                                    }
+                                }
+                                is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobHomeActivity, r.message)
+                            }
+                        }
+                    }
+                    if (meta.needsWorkerTerms) DayJobUi.askTerms(this@DayJobHomeActivity, Lang.t("मज़दूर के नियम", "Worker rules"), meta.workerTerms) { save(true) }
+                    else save(false)
+                }
+            })
+        }
+        val page = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setBackgroundColor(0xFFF6F4EF.toInt())
+            addView(android.widget.LinearLayout(context).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                setBackgroundResource(R.drawable.bg_royal_hero)
+                setPadding(dp(18), dp(60), dp(18), dp(24))
+                addView(tv(Lang.t("1 दिन का काम", "1 Day Job"), 22f, android.graphics.Color.WHITE, bold = true))
+                addView(tv(if (changeOnly) Lang.t("अपना काम बदलें", "Change your work") else Lang.t("पहली बार · बस 3 सवाल", "First time · just 3 questions"), 13f, ContextCompat.getColor(context, R.color.royal_gold)))
+            })
+            addView(android.widget.ScrollView(context).apply { addView(body) }, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
+        }
+        dialog.setContentView(page)
+        // Back on the first screen leaves 1 दिन का काम, like the home tile was never tapped.
+        dialog.setOnCancelListener { if (!changeOnly && !meta.worker.registered) finish() }
+        dialog.show()
     }
 
     /** The trades just saved, until meta is fetched again. */
@@ -631,7 +741,7 @@ class DayJobHomeActivity : AppCompatActivity() {
         val root = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.VERTICAL
             setPadding(dp(16), dp(8), dp(16), dp(24))
-            if (!meta.worker.registered || lastTrades.isNotEmpty()) addView(label(Lang.t("○  ●  ○", "○  ●  ○"), 14f, ContextCompat.getColor(context, R.color.royal_green), bold = true).apply { gravity = android.view.Gravity.CENTER; layoutParams = android.widget.LinearLayout.LayoutParams(-1, -2) })
+            if (inWizard) addView(label(Lang.t("○  ●  ○", "○  ●  ○"), 14f, ContextCompat.getColor(context, R.color.royal_green), bold = true).apply { gravity = android.view.Gravity.CENTER; layoutParams = android.widget.LinearLayout.LayoutParams(-1, -2) })
             addView(android.widget.LinearLayout(context).apply {
                 orientation = android.widget.LinearLayout.VERTICAL
                 setBackgroundResource(R.drawable.bg_royal_tile_green)
@@ -666,7 +776,15 @@ class DayJobHomeActivity : AppCompatActivity() {
                 gravity = android.view.Gravity.CENTER
                 setBackgroundResource(R.drawable.bg_royal_pill_gold)
                 layoutParams = android.widget.LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(16) }
-                setOnClickListener { saveAlertRadius(picked); dialog.dismiss() }
+                setOnClickListener {
+                    saveAlertRadius(picked); dialog.dismiss()
+                    // Wizard ③: profile, if it is not complete yet.
+                    if (inWizard) {
+                        inWizard = false
+                        prefs.edit().putBoolean(KEY_WIZARD_DONE, true).apply()
+                        if (meta.worker.profileReady != true) binding.dayJobProfileLine.performClick()
+                    }
+                }
             })
         }
         // Full screen, as design 8m ①b: green header, cards below.
