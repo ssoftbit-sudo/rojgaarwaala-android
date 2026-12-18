@@ -122,7 +122,7 @@
     <string name="ui_8940aa8d">मेरी जगह चुनें</string>
     <string name="ui_ec2adb82">आपके पास के काम</string>
     <string name="ui_120320d0">सब काम देखें ›</string>
-    <string name="ui_bea72800">अभी पास में कोई काम नहीं। \'काम के लिए तैयार\' चालू रखें, काम आते ही ख़बर देंगे।</string>
+    <string name="ui_bea72800">अभी पास में कोई काम नहीं। "आज काम चाहिए?" पर हाँ रखें, काम आते ही ख़बर देंगे।</string>
     <string name="ui_3b4cdb0e">एक दिन के लिए मज़दूर चाहिए?</string>
     <string name="ui_452695ac">एक बार कंपनी जोड़ें। फिर काम डालें, आपकी साइट के पास के मज़दूरों को फ़ोन पर ख़बर जाएगी।</string>
     <string name="ui_d423c056">+ काम डालें</string>
@@ -322,4 +322,7 @@
     <string name="dj_my_jobs">मेरे काम</string>
     <string name="dj_my_team">मेरी टीम</string>
     <string name="dj_speak">नया काम बोलकर सुनाएँ</string>
+    <string name="dj_need_work_today">आज काम चाहिए?</string>
+    <string name="dj_yes_today">✅ हाँ</string>
+    <string name="dj_no_today">आज नहीं</string>
 </resources>

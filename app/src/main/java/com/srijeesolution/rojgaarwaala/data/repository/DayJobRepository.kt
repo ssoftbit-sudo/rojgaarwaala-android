@@ -70,8 +70,9 @@ class DayJobRepository @Inject constructor() {
         alertFrom: String? = null,
         alertTo: String? = null,
         acceptTerms: Boolean? = null,
+        alertRadiusKm: Int? = null,
     ): DayJobOutcome<DayJobWorker?> =
-        call { api.saveWorker(DayJobWorkerRequest(trades, available, alertFrom, alertTo, acceptTerms)) }.mapData { it.worker }
+        call { api.saveWorker(DayJobWorkerRequest(trades, available, alertFrom, alertTo, alertRadiusKm, acceptTerms)) }.mapData { it.worker }
 
     /** What the company said, as a filled job form. */
     suspend fun voice(text: String): DayJobOutcome<com.srijeesolution.rojgaarwaala.data.remote.model.DayJobVoiceDraft?> =

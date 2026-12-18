@@ -232,7 +232,7 @@ internal object DayJobUi {
     }
 
     /** "label: value" lines with the value in bold yellow, for the big job cards. */
-    fun factsText(facts: List<Pair<String, String>>): CharSequence {
+    fun factsText(facts: List<Pair<String, String>>, valueColor: Int = 0xFFFFBB02.toInt()): CharSequence {
         val out = android.text.SpannableStringBuilder()
         facts.forEachIndexed { i, (label, value) ->
             if (i > 0) out.append("\n")
@@ -240,7 +240,7 @@ internal object DayJobUi {
             val start = out.length
             out.append(value)
             out.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), start, out.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            out.setSpan(android.text.style.ForegroundColorSpan(0xFFFFBB02.toInt()), start, out.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            out.setSpan(android.text.style.ForegroundColorSpan(valueColor), start, out.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         return out
     }

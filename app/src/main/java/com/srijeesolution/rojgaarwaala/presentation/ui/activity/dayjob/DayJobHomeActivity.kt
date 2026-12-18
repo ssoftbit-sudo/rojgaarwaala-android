@@ -45,6 +45,8 @@ class DayJobHomeActivity : AppCompatActivity() {
         const val MODE_WORK = "work"
         const val MODE_HIRE = "hire"
         private const val PREFS = "day_job"
+        /** The server's widest first reach; shown when the worker has not picked a distance. */
+        private const val DEFAULT_ALERT_KM = 10
         /** The worker's own pin and name on the map. */
         private const val HOME_JOBS = 3
         private const val ME_COLOUR = 0xFF4FA3FF.toInt()
@@ -126,9 +128,8 @@ class DayJobHomeActivity : AppCompatActivity() {
 
         binding.dayJobWorkerSave.setOnClickListener { saveWorker(available = true) }
         binding.dayJobEditTrades.setOnClickListener { showWorkerSetup(true) }
-        binding.dayJobAvailable.setOnCheckedChangeListener { button, checked ->
-            if (button.isPressed) saveWorker(available = checked)
-        }
+        binding.dayJobYesToday.setOnClickListener { if (meta?.worker?.isAvailable != true) saveWorker(available = true) }
+        binding.dayJobNoToday.setOnClickListener { if (meta?.worker?.isAvailable != false) saveWorker(available = false) }
         binding.dayJobMyJobs.setOnClickListener {
             startActivity(Intent(this, DayJobMyJobsActivity::class.java))
         }
@@ -137,11 +138,7 @@ class DayJobHomeActivity : AppCompatActivity() {
         binding.dayJobMyTradesRow.setOnClickListener { showWorkerSetup(true) }
         binding.dayJobSpeakLabelRow.setOnClickListener { binding.dayJobSpeak.toggle() }
         binding.dayJobAlertHoursRow.setOnClickListener { chooseAlertHours() }
-        binding.dayJobMyZoneRow.setOnClickListener {
-            val lat = if (prefs.contains("lat")) prefs.getFloat("lat", 0f).toDouble() else null
-            val lng = if (prefs.contains("lng")) prefs.getFloat("lng", 0f).toDouble() else null
-            returnRefresh.launch(DayJobZoneActivity.intent(this, lat, lng, meta?.myZones.orEmpty().map { it.id }))
-        }
+        binding.dayJobMyZoneRow.setOnClickListener { chooseAlertPlace() }
         binding.dayJobSpeak.isChecked = com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.isOn(this)
         binding.dayJobSpeak.setOnCheckedChangeListener { _, on ->
             com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.setOn(this, on)
@@ -182,12 +179,12 @@ class DayJobHomeActivity : AppCompatActivity() {
     /** What each button on काम ढूँढें does, and what happens after. */
     private fun coachSteps() = listOf(
         DayJobCoachTour.Step(null, Lang.t("काम ऐसे मिलेगा", "How you get work"),
-            Lang.t("1. 'काम के लिए तैयार' चालू रखें।\n2. पास में काम आते ही फ़ोन बजेगा, ✅ हाँ दबाएँ।\n3. 4 मिनट में Book करें और समय पर पहुँचें।",
-                "1. Keep 'Ready for work' on.\n2. When work comes up nearby your phone rings; tap ✅ Yes.\n3. Book within 4 minutes and reach on time."),
+            Lang.t("1. 'आज काम चाहिए?' पर ✅ हाँ दबाएँ।\n2. पास में काम आते ही फ़ोन बजेगा, ✅ हाँ दबाएँ।\n3. 4 मिनट में Book करें और समय पर पहुँचें।",
+                "1. Under 'Need work today?' tap ✅ Yes.\n2. When work comes up nearby your phone rings; tap ✅ Yes.\n3. Book within 4 minutes and reach on time."),
             Lang.t("आगे हर बटन का काम बताते हैं।", "Next we show what each button does.")),
-        DayJobCoachTour.Step(binding.dayJobReadyCard, Lang.t("काम के लिए तैयार", "Ready for work"),
-            Lang.t("यह बटन बताता है कि आप आज काम लेना चाहते हैं।", "This switch says you want work today."),
-            Lang.t("चालू: पास का काम आते ही ख़बर आएगी। बंद: कोई ख़बर नहीं आएगी।", "On: you get alerts for nearby work. Off: no alerts.")),
+        DayJobCoachTour.Step(binding.dayJobReadyCard, Lang.t("आज काम चाहिए?", "Need work today?"),
+            Lang.t("हाँ दबाएँ तो बताते हैं कि आप आज काम लेना चाहते हैं।", "Press Yes to say you want work today."),
+            Lang.t("हाँ: पास का काम आते ही ख़बर आएगी। आज नहीं: कोई ख़बर नहीं आएगी।", "Yes: you get alerts for nearby work. Not today: no alerts.")),
         DayJobCoachTour.Step(binding.dayJobProfileLine, Lang.t("प्रोफ़ाइल", "Profile"),
             Lang.t("यहाँ उम्र, अनुभव, पता और घर वालों का नंबर भरें।", "Fill in age, experience, address and a family number."),
             Lang.t("प्रोफ़ाइल पूरी होने पर ही आप काम Book कर पाएँगे।", "You can book work only after the profile is complete.")),
@@ -197,9 +194,9 @@ class DayJobHomeActivity : AppCompatActivity() {
         DayJobCoachTour.Step(binding.dayJobAlertHoursRow, Lang.t("ख़बर कब", "Alert time"),
             Lang.t("किस समय काम की ख़बर चाहिए, वह चुनें।", "Choose when you want job alerts."),
             Lang.t("बाकी समय फ़ोन शांत रहेगा।", "The rest of the time your phone stays quiet.")),
-        DayJobCoachTour.Step(binding.dayJobMyZoneRow, Lang.t("मेरा चौक", "My chowk"),
-            Lang.t("जिस लेबर चौक पर आप रोज़ खड़े होते हैं, वह चुनें।", "Choose the labour chowk where you wait every day."),
-            Lang.t("घर दूर हो तब भी चौक के पास का काम आपको मिलेगा।", "You get work near the chowk even if home is far.")),
+        DayJobCoachTour.Step(binding.dayJobMyZoneRow, Lang.t("ख़बर कहाँ से", "Alerts from where"),
+            Lang.t("अपनी जगह से कितनी दूर तक का काम चाहिए: 3, 5 या 10 km। लेबर चौक भी जोड़ सकते हैं, ज़रूरी नहीं।", "How far from your place: 3, 5 or 10 km. You can also add a labour chowk (optional)."),
+            Lang.t("चुने काम की ख़बर इतनी दूरी तक आएगी। चौक जोड़ा तो उसके पास का काम भी।", "You get your work within that distance, and near your chowk if you add one.")),
         DayJobCoachTour.Step(binding.dayJobSpeakLabelRow, Lang.t("बोलकर सुनाएँ", "Read aloud"),
             Lang.t("नया काम आने पर फ़ोन उसे बोलकर सुनाएगा।", "When new work comes, the phone reads it out."),
             Lang.t("पढ़ना ज़रूरी नहीं, सुनकर ही हाँ या ना कर सकते हैं।", "No need to read; listen and say yes or no.")),
@@ -245,10 +242,10 @@ class DayJobHomeActivity : AppCompatActivity() {
                 meta.trades.firstOrNull { it.key == key }?.label ?: key
             }
             binding.dayJobAlertHours.text = Lang.t("ख़बर कब: ", "Alerts: ") + DayJobFormat.alertHoursText(meta.worker.alertFrom, meta.worker.alertTo)
-            binding.dayJobMyZone.text = if (meta.myZones.isEmpty()) Lang.t("अपना चौक चुनें", "Choose your chowk")
-            else Lang.t("मेरा चौक: ", "My chowk: ") + meta.myZones.joinToString(", ") { it.name }
-            binding.dayJobReadyNote.text = if (meta.worker.isAvailable) Lang.t("चालू है · पास का काम आते ही ख़बर", "On · alert as soon as work comes")
-            else Lang.t("बंद है · चालू करें तो काम की ख़बर आएगी", "Off · turn on to get job alerts")
+            binding.dayJobMyZone.text = alertPlaceText(meta)
+            binding.dayJobReadyNote.text = if (meta.worker.isAvailable) Lang.t("हाँ चुना है · पास का काम आते ही ख़बर", "Yes · alert as soon as work comes")
+            else Lang.t("आज नहीं · हाँ दबाएँ तो काम की ख़बर आएगी", "Not today · press Yes to get job alerts")
+            showTodayChoice(meta.worker.isAvailable)
             showProfileLine(meta.worker)
             if (registered && tutorial?.isShowing != true) binding.root.post {
                 if (!isFinishing) tutorial = DayJobCoachTour.showOnce(this, binding.dayJobScroll) { coachSteps() } ?: tutorial
@@ -492,6 +489,52 @@ class DayJobHomeActivity : AppCompatActivity() {
         runCatching { unregisterReceiver(newWork) }
         runCatching { unregisterReceiver(changed) }
         super.onStop()
+    }
+
+    /** "आज काम चाहिए?": the chosen answer is gold, the other glass. */
+    private fun showTodayChoice(yes: Boolean) {
+        listOf(binding.dayJobYesToday to yes, binding.dayJobNoToday to !yes).forEach { (button, on) ->
+            button.setBackgroundResource(R.drawable.bg_royal_choice_glass)
+            button.isSelected = on
+            button.setTextColor(if (on) ContextCompat.getColor(this, R.color.royal_on_gold) else android.graphics.Color.WHITE)
+        }
+    }
+
+    /** Alerts come from the worker's own place (their distance); a chowk is extra. */
+    private fun alertPlaceText(meta: com.srijeesolution.rojgaarwaala.data.remote.model.DayJobMeta): String {
+        val km = meta.worker.alertRadiusKm ?: DEFAULT_ALERT_KM
+        val chowk = if (meta.myZones.isEmpty()) Lang.t("चौक नहीं", "no chowk") else meta.myZones.joinToString(", ") { it.name }
+        return Lang.t("ख़बर: मेरी जगह के $km km · $chowk", "Alerts: $km km of my place · $chowk")
+    }
+
+    private fun chooseAlertPlace() {
+        val meta = meta ?: return
+        val now = meta.worker.alertRadiusKm ?: DEFAULT_ALERT_KM
+        val radii = listOf(3, 5, 10)
+        val options = radii.map { km -> (if (km == now) "✓  " else "     ") + Lang.t("मेरी जगह के $km km", "$km km of my place") } +
+            Lang.t("📍  लेबर चौक जोड़ें / बदलें (ज़रूरी नहीं)", "📍  Add / change labour chowk (optional)")
+        AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
+            .setTitle(Lang.t("काम की ख़बर कहाँ से?", "Job alerts from where?"))
+            .setItems(options.toTypedArray()) { _, which ->
+                if (which < radii.size) saveAlertRadius(radii[which]) else openZones()
+            }
+            .show()
+    }
+
+    private fun openZones() {
+        val lat = if (prefs.contains("lat")) prefs.getFloat("lat", 0f).toDouble() else null
+        val lng = if (prefs.contains("lng")) prefs.getFloat("lng", 0f).toDouble() else null
+        returnRefresh.launch(DayJobZoneActivity.intent(this, lat, lng, meta?.myZones.orEmpty().map { it.id }))
+    }
+
+    private fun saveAlertRadius(km: Int) {
+        val meta = meta ?: return
+        lifecycleScope.launch {
+            when (val result = repository.saveWorker(meta.worker.trades, meta.worker.isAvailable, alertRadiusKm = km)) {
+                is DayJobOutcome.Ok -> { DayJobUi.toast(this@DayJobHomeActivity, Lang.t("अब $km km तक के काम की ख़बर आएगी", "You will get work within $km km")); refresh() }
+                is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobHomeActivity, result.message)
+            }
+        }
     }
 
     private fun chooseAlertHours() {

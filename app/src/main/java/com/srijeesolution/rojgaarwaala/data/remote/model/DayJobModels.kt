@@ -39,6 +39,8 @@ data class DayJobWorker(
     @SerializedName("registered") val registered: Boolean = false,
     @SerializedName("alert_from") val alertFrom: String? = null,
     @SerializedName("alert_to") val alertTo: String? = null,
+    /** How far from their place the worker wants work (3/5/10 km); null: the job's reach. */
+    @SerializedName("alert_radius_km") val alertRadiusKm: Int? = null,
     @SerializedName("held_back_until") val heldBackUntil: String? = null,
     // No new bookings until then (no-show or too many cancels), with the reason in Hindi.
     @SerializedName("booking_blocked_until") val bookingBlockedUntil: String? = null,
@@ -314,6 +316,7 @@ data class DayJobWorkerRequest(
     @SerializedName("is_available") val isAvailable: Boolean,
     @SerializedName("alert_from") val alertFrom: String? = null,
     @SerializedName("alert_to") val alertTo: String? = null,
+    @SerializedName("alert_radius_km") val alertRadiusKm: Int? = null,
     @SerializedName("accept_terms") val acceptTerms: Boolean? = null,
 )
 

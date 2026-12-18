@@ -121,7 +121,7 @@
     <string name="ui_8940aa8d">Choose my place</string>
     <string name="ui_ec2adb82">Jobs near you</string>
     <string name="ui_120320d0">See all jobs ›</string>
-    <string name="ui_bea72800">No work nearby right now. Keep \'Ready for work\' on and we will alert you.</string>
+    <string name="ui_bea72800">No work nearby right now. Keep \"Need work today?\" on Yes and we will alert you.</string>
     <string name="ui_3b4cdb0e">Need workers for a day?</string>
     <string name="ui_452695ac">Add your company once. Then post work and workers near your site get an alert.</string>
     <string name="ui_d423c056">+ Post work</string>
@@ -321,4 +321,7 @@
     <string name="dj_my_jobs">My jobs</string>
     <string name="dj_my_team">My team</string>
     <string name="dj_speak">Read new jobs aloud</string>
+    <string name="dj_need_work_today">Need work today?</string>
+    <string name="dj_yes_today">✅ Yes</string>
+    <string name="dj_no_today">Not today</string>
 </resources>
