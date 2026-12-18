@@ -356,8 +356,12 @@ class DayJobHomeActivity : AppCompatActivity() {
             return
         }
         lifecycleScope.launch {
+            val firstTime = !meta.worker.registered
             when (val result = repository.saveWorker(chosen, available, acceptTerms = if (agreed) true else null)) {
                 is DayJobOutcome.Ok -> {
+                    lastTrades = chosen
+                    // First time: the second question is how far to get work from.
+                    if (firstTime) chooseAlertPlace()
                     DayJobUi.toast(this@DayJobHomeActivity, if (available) Lang.t("पास के काम की ख़बर आपको मिलेगी", "You will get alerts for nearby work") else Lang.t("काम की ख़बर बंद", "Job alerts off"))
                     refresh()
                 }
@@ -507,6 +511,9 @@ class DayJobHomeActivity : AppCompatActivity() {
         return Lang.t("ख़बर: मेरी जगह के $km km · $chowk", "Alerts: $km km of my place · $chowk")
     }
 
+    /** The trades just saved, until meta is fetched again. */
+    private var lastTrades: List<String> = emptyList()
+
     private fun chooseAlertPlace() {
         val meta = meta ?: return
         val now = meta.worker.alertRadiusKm ?: DEFAULT_ALERT_KM
@@ -530,7 +537,7 @@ class DayJobHomeActivity : AppCompatActivity() {
     private fun saveAlertRadius(km: Int) {
         val meta = meta ?: return
         lifecycleScope.launch {
-            when (val result = repository.saveWorker(meta.worker.trades, meta.worker.isAvailable, alertRadiusKm = km)) {
+            when (val result = repository.saveWorker(meta.worker.trades.ifEmpty { lastTrades }, meta.worker.isAvailable || lastTrades.isNotEmpty(), alertRadiusKm = km)) {
                 is DayJobOutcome.Ok -> { DayJobUi.toast(this@DayJobHomeActivity, Lang.t("अब $km km तक के काम की ख़बर आएगी", "You will get work within $km km")); refresh() }
                 is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobHomeActivity, result.message)
             }
