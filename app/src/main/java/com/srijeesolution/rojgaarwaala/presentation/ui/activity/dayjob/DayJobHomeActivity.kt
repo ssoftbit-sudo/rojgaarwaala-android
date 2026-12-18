@@ -85,21 +85,12 @@ class DayJobHomeActivity : AppCompatActivity() {
         loadNearby()
     }
 
-    private var profileLine: android.widget.TextView? = null
-
     /** A reminder only: an unfinished profile never stops the worker from taking work. */
     private fun showProfileLine(worker: com.srijeesolution.rojgaarwaala.data.remote.model.DayJobWorker) {
-        val line = profileLine ?: android.widget.TextView(this).apply {
-            textSize = 14f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.brand_color_yellow))
-            setPadding(0, DayJobUi.dp(context, 8), 0, 0)
-            val zone = binding.dayJobMyZone
-            val parent = zone.parent as android.view.ViewGroup
-            parent.addView(this, parent.indexOfChild(zone) + 1)
-            profileLine = this
-        }
+        val line = binding.dayJobProfileLine
+        line.visibility = View.VISIBLE
         line.text = if (worker.profileReady) Lang.t("👤 मेरी प्रोफ़ाइल (${worker.profilePercent}%) ›", "👤 My profile (${worker.profilePercent}%) ›") else Lang.t("⚠️ काम लेने के लिए प्रोफ़ाइल पूरी करें ›", "⚠️ Complete your profile to take work ›")
+        line.setBackgroundResource(if (worker.profileReady) R.drawable.bg_royal_pill_soft else R.drawable.bg_royal_pill_gold)
         line.setOnClickListener {
             returnRefresh.launch(Intent(this, com.srijeesolution.rojgaarwaala.presentation.ui.activity.ProfileActivity::class.java)
                 .putExtra(com.srijeesolution.rojgaarwaala.presentation.ui.activity.ProfileFragment.EXTRA_SHOW_WORK_DETAILS, true))
@@ -139,8 +130,11 @@ class DayJobHomeActivity : AppCompatActivity() {
             startActivity(Intent(this, DayJobMyJobsActivity::class.java))
         }
         binding.dayJobMyTeam.setOnClickListener { startActivity(Intent(this, DayJobTeamActivity::class.java)) }
-        binding.dayJobAlertHours.setOnClickListener { chooseAlertHours() }
-        binding.dayJobMyZone.setOnClickListener {
+        binding.dayJobSpeakLabel.text = getString(R.string.dj_speak)
+        binding.dayJobMyTradesRow.setOnClickListener { showWorkerSetup(true) }
+        binding.dayJobSpeakLabelRow.setOnClickListener { binding.dayJobSpeak.toggle() }
+        binding.dayJobAlertHoursRow.setOnClickListener { chooseAlertHours() }
+        binding.dayJobMyZoneRow.setOnClickListener {
             val lat = if (prefs.contains("lat")) prefs.getFloat("lat", 0f).toDouble() else null
             val lng = if (prefs.contains("lng")) prefs.getFloat("lng", 0f).toDouble() else null
             returnRefresh.launch(DayJobZoneActivity.intent(this, lat, lng, meta?.myZones.orEmpty().map { it.id }))
@@ -211,16 +205,18 @@ class DayJobHomeActivity : AppCompatActivity() {
             showWorkerSetup(!registered)
             binding.dayJobWorkerStatus.visibility = if (registered) View.VISIBLE else View.GONE
             binding.dayJobAvailable.isChecked = meta.worker.isAvailable
-            binding.dayJobMyTrades.text = Lang.t("आपका काम: ", "Your work: ") + meta.worker.trades.joinToString(", ") { key ->
+            binding.dayJobMyTrades.text = Lang.t("मेरा काम: ", "My work: ") + meta.worker.trades.joinToString(", ") { key ->
                 meta.trades.firstOrNull { it.key == key }?.label ?: key
             }
-            binding.dayJobAlertHours.text = Lang.t("ख़बर कब: ", "Alerts: ") + DayJobFormat.alertHoursText(meta.worker.alertFrom, meta.worker.alertTo) + " ›"
-            binding.dayJobMyZone.text = if (meta.myZones.isEmpty()) Lang.t("📍 अपना चौक (ज़ोन) चुनें ›", "📍 Choose your chowk (zone) ›")
-            else Lang.t("📍 ज़ोन: ", "📍 Zone: ") + meta.myZones.joinToString(", ") { it.name } + " ›"
+            binding.dayJobAlertHours.text = Lang.t("ख़बर कब: ", "Alerts: ") + DayJobFormat.alertHoursText(meta.worker.alertFrom, meta.worker.alertTo)
+            binding.dayJobMyZone.text = if (meta.myZones.isEmpty()) Lang.t("अपना चौक चुनें", "Choose your chowk")
+            else Lang.t("मेरा चौक: ", "My chowk: ") + meta.myZones.joinToString(", ") { it.name }
+            binding.dayJobReadyNote.text = if (meta.worker.isAvailable) Lang.t("चालू है · पास का काम आते ही ख़बर", "On · alert as soon as work comes")
+            else Lang.t("बंद है · चालू करें तो काम की ख़बर आएगी", "Off · turn on to get job alerts")
             showProfileLine(meta.worker)
             val heldUntil = meta.worker.heldBackUntil
             val rating = DayJobUi.ratingText(meta.worker.ratingAvg, meta.worker.ratingCount)
-            if (rating.isNotBlank()) binding.dayJobMyTrades.append("  ·  $rating")
+            if (rating.isNotBlank()) binding.dayJobMyTrades.append("\n$rating")
             // One yellow line for whatever stops new work right now; tapping a Job Done opens it.
             val warning = listOfNotNull(
                 meta.pendingDone.takeIf { it.isNotEmpty() }?.let { Lang.t("${it.size} काम का Job Done बाक़ी है। यहाँ दबाकर पूरा करें, तभी नया काम ले पाएँगे।", "Job Done is pending for ${it.size} jobs. Tap here to finish them before taking new work.") },

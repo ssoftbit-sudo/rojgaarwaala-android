@@ -319,4 +319,7 @@
     <string name="ui_ec14630a">रोज़गारवाला</string>
     <string name="ui_980e0e10">काम आपके पास, रोज़</string>
     <string name="ui_cce99c59">प्रोफ़ाइल</string>
+    <string name="dj_my_jobs">मेरे काम</string>
+    <string name="dj_my_team">मेरी टीम</string>
+    <string name="dj_speak">नया काम बोलकर सुनाएँ</string>
 </resources>

@@ -318,4 +318,7 @@
     <string name="ui_ec14630a">Rojgaarwaala logo</string>
     <string name="ui_980e0e10">Work near you, every day</string>
     <string name="ui_cce99c59">Profile</string>
+    <string name="dj_my_jobs">My jobs</string>
+    <string name="dj_my_team">My team</string>
+    <string name="dj_speak">Read new jobs aloud</string>
 </resources>
