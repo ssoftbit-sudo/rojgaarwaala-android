@@ -110,7 +110,10 @@ class DayJobHomeActivity : AppCompatActivity() {
         binding.dayJobModeWork.setOnClickListener { setMode(MODE_WORK) }
         binding.dayJobModeHire.setOnClickListener { setMode(MODE_HIRE) }
         binding.dayJobRefresh.setOnRefreshListener { refresh() }
-        binding.dayJobHelp.setOnClickListener { tutorial = DayJobTutorial.show(this, forCompany = mode == MODE_HIRE) }
+        binding.dayJobHelp.setOnClickListener {
+            tutorial = if (mode == MODE_HIRE) DayJobTutorial.show(this, forCompany = true)
+            else DayJobCoachTour.show(this, binding.dayJobScroll, coachSteps())
+        }
         binding.dayJobSeeAll.setOnClickListener {
             returnRefresh.launch(DayJobNearbyActivity.intent(this, center?.latitude, center?.longitude))
         }
@@ -170,10 +173,43 @@ class DayJobHomeActivity : AppCompatActivity() {
         binding.dayJobCompanyPanel.visibility = if (work) View.GONE else View.VISIBLE
         if (meta == null) loadMeta() else render()
         // First visit to each side: how it works, end to end.
-        if (tutorial?.isShowing != true) tutorial = DayJobTutorial.showOnce(this, forCompany = !work) ?: tutorial
+        // Worker side gets the on-screen guide once the rows are drawn (see render).
+        if (!work && tutorial?.isShowing != true) tutorial = DayJobTutorial.showOnce(this, forCompany = true) ?: tutorial
     }
 
     private var tutorial: android.app.Dialog? = null
+
+    /** What each button on काम ढूँढें does, and what happens after. */
+    private fun coachSteps() = listOf(
+        DayJobCoachTour.Step(null, Lang.t("काम ऐसे मिलेगा", "How you get work"),
+            Lang.t("1. 'काम के लिए तैयार' चालू रखें।\n2. पास में काम आते ही फ़ोन बजेगा, ✅ हाँ दबाएँ।\n3. 4 मिनट में Book करें और समय पर पहुँचें।",
+                "1. Keep 'Ready for work' on.\n2. When work comes up nearby your phone rings; tap ✅ Yes.\n3. Book within 4 minutes and reach on time."),
+            Lang.t("आगे हर बटन का काम बताते हैं।", "Next we show what each button does.")),
+        DayJobCoachTour.Step(binding.dayJobReadyCard, Lang.t("काम के लिए तैयार", "Ready for work"),
+            Lang.t("यह बटन बताता है कि आप आज काम लेना चाहते हैं।", "This switch says you want work today."),
+            Lang.t("चालू: पास का काम आते ही ख़बर आएगी। बंद: कोई ख़बर नहीं आएगी।", "On: you get alerts for nearby work. Off: no alerts.")),
+        DayJobCoachTour.Step(binding.dayJobProfileLine, Lang.t("प्रोफ़ाइल", "Profile"),
+            Lang.t("यहाँ उम्र, अनुभव, पता और घर वालों का नंबर भरें।", "Fill in age, experience, address and a family number."),
+            Lang.t("प्रोफ़ाइल पूरी होने पर ही आप काम Book कर पाएँगे।", "You can book work only after the profile is complete.")),
+        DayJobCoachTour.Step(binding.dayJobMyTradesRow, Lang.t("मेरा काम", "My work"),
+            Lang.t("आप कौन सा काम करते हैं: हेल्पर, मिस्त्री, लोडिंग… 'बदलें' से चुनें।", "Which work you do: helper, mistri, loading… pick with 'Change'."),
+            Lang.t("सिर्फ़ इन्हीं कामों की ख़बर आपको आएगी।", "You get alerts only for these kinds of work.")),
+        DayJobCoachTour.Step(binding.dayJobAlertHoursRow, Lang.t("ख़बर कब", "Alert time"),
+            Lang.t("किस समय काम की ख़बर चाहिए, वह चुनें।", "Choose when you want job alerts."),
+            Lang.t("बाकी समय फ़ोन शांत रहेगा।", "The rest of the time your phone stays quiet.")),
+        DayJobCoachTour.Step(binding.dayJobMyZoneRow, Lang.t("मेरा चौक", "My chowk"),
+            Lang.t("जिस लेबर चौक पर आप रोज़ खड़े होते हैं, वह चुनें।", "Choose the labour chowk where you wait every day."),
+            Lang.t("घर दूर हो तब भी चौक के पास का काम आपको मिलेगा।", "You get work near the chowk even if home is far.")),
+        DayJobCoachTour.Step(binding.dayJobSpeakLabelRow, Lang.t("बोलकर सुनाएँ", "Read aloud"),
+            Lang.t("नया काम आने पर फ़ोन उसे बोलकर सुनाएगा।", "When new work comes, the phone reads it out."),
+            Lang.t("पढ़ना ज़रूरी नहीं, सुनकर ही हाँ या ना कर सकते हैं।", "No need to read; listen and say yes or no.")),
+        DayJobCoachTour.Step(binding.dayJobMyJobs, Lang.t("मेरे काम", "My jobs"),
+            Lang.t("जिन कामों पर आपने हाँ कहा, वे यहाँ हैं।", "Jobs you said yes to are here."),
+            Lang.t("यहीं से रास्ता, हाज़िरी का कोड और Job Done मिलेगा।", "Here you get directions, the attendance code and Job Done.")),
+        DayJobCoachTour.Step(binding.dayJobMyTeam, Lang.t("मेरी टीम", "My team"),
+            Lang.t("ठेकेदार या मुखिया अपनी टीम बना सकते हैं।", "A contractor or leader can make a team."),
+            Lang.t("टीम में हों तो लीडर आपके लिए काम पक्का कर सकता है।", "In a team, the leader can confirm work for you.")),
+    )
 
     private fun styleToggle(view: android.widget.TextView, on: Boolean) {
         view.setBackgroundResource(if (on) R.drawable.bg_day_job_toggle_on else android.R.color.transparent)
@@ -214,6 +250,9 @@ class DayJobHomeActivity : AppCompatActivity() {
             binding.dayJobReadyNote.text = if (meta.worker.isAvailable) Lang.t("चालू है · पास का काम आते ही ख़बर", "On · alert as soon as work comes")
             else Lang.t("बंद है · चालू करें तो काम की ख़बर आएगी", "Off · turn on to get job alerts")
             showProfileLine(meta.worker)
+            if (registered && tutorial?.isShowing != true) binding.root.post {
+                if (!isFinishing) tutorial = DayJobCoachTour.showOnce(this, binding.dayJobScroll) { coachSteps() } ?: tutorial
+            }
             val heldUntil = meta.worker.heldBackUntil
             val rating = DayJobUi.ratingText(meta.worker.ratingAvg, meta.worker.ratingCount)
             if (rating.isNotBlank()) binding.dayJobMyTrades.append("\n$rating")
