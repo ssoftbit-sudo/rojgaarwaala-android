@@ -53,6 +53,33 @@ class NotificationsFragment : Fragment() {
     private var empty: View? = null
     private val adapter = Adapter()
 
+    // WhatsApp-style 24h stories, as on the old Stories tab.
+    private var storyRow: RecyclerView? = null
+    private var circleAdapter: com.srijeesolution.rojgaarwaala.presentation.adaptor.StoriesCircleAdapter? = null
+    private var circleStories: List<com.srijeesolution.rojgaarwaala.data.remote.model.CircleStory> = emptyList()
+    private val homeVm by lazy {
+        androidx.lifecycle.ViewModelProvider(requireActivity())[com.srijeesolution.rojgaarwaala.presentation.viewmodel.HomePageViewModel::class.java]
+    }
+    private val storyViewerLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { loadStories() }
+
+    private fun loadStories() {
+        homeVm.getActiveStories(com.srijeesolution.rojgaarwaala.utils.DeviceKeyUtils.getOrCreateDeviceKey(sharedPrefs), forceRefresh = true)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        homeVm.activeStoriesLiveData.observe(viewLifecycleOwner) { r ->
+            if (r is com.srijeesolution.rojgaarwaala.network.handler.ApiResult.Success) {
+                circleStories = r.data?.data?.stories.orEmpty()
+                circleAdapter?.updateStories(circleStories)
+                storyRow?.visibility = if (circleStories.isEmpty()) View.GONE else View.VISIBLE
+            }
+        }
+        loadStories()
+    }
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val ctx = requireContext()
         val root = LinearLayout(ctx).apply {
@@ -60,6 +87,22 @@ class NotificationsFragment : Fragment() {
             setBackgroundColor(color(R.color.app_background))
         }
         root.addView(hero())
+        storyRow = RecyclerView(ctx).apply {
+            layoutManager = LinearLayoutManager(ctx, LinearLayoutManager.HORIZONTAL, false)
+            clipToPadding = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            setPadding(dp(12), dp(12), dp(12), 0)
+            visibility = View.GONE
+            circleAdapter = com.srijeesolution.rojgaarwaala.presentation.adaptor.StoriesCircleAdapter(emptyList()) { _, index ->
+                storyViewerLauncher.launch(
+                    android.content.Intent(ctx, StoryViewerActivity::class.java)
+                        .putParcelableArrayListExtra(StoryViewerActivity.EXTRA_STORIES, ArrayList(circleStories))
+                        .putExtra(StoryViewerActivity.EXTRA_START_INDEX, index),
+                )
+            }
+            adapter = circleAdapter
+        }
+        root.addView(storyRow)
         root.addView(HorizontalScrollView(ctx).apply {
             isHorizontalScrollBarEnabled = false
             clipToPadding = false
