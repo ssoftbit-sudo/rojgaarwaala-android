@@ -357,7 +357,7 @@ data class DayJobRatingRequest(@SerializedName("rating") val rating: Int, @Seria
 data class DayJobConfirmRequest(@SerializedName("coming") val coming: Boolean)
 data class DayJobPaidRequest(@SerializedName("paid") val paid: Boolean)
 
-data class DayJobAcceptRequest(@SerializedName("trade") val trade: String, @SerializedName("hold") val hold: Boolean = true)
+data class DayJobAcceptRequest(@SerializedName("trade") val trade: String, @SerializedName("hold") val hold: Boolean = false)
 
 data class DayJobRepostRequest(
     @SerializedName("work_date") val workDate: String,

@@ -179,8 +179,8 @@ class DayJobHomeActivity : AppCompatActivity() {
     /** What each button on काम ढूँढें does, and what happens after. */
     private fun coachSteps() = listOf(
         DayJobCoachTour.Step(null, Lang.t("काम ऐसे मिलेगा", "How you get work"),
-            Lang.t("1. 'आज काम चाहिए?' पर ✅ हाँ दबाएँ।\n2. पास में काम आते ही फ़ोन बजेगा, ✅ हाँ दबाएँ।\n3. 4 मिनट में Book करें और समय पर पहुँचें।",
-                "1. Under 'Need work today?' tap ✅ Yes.\n2. When work comes up nearby your phone rings; tap ✅ Yes.\n3. Book within 4 minutes and reach on time."),
+            Lang.t("1. 'आज काम चाहिए?' पर ✅ हाँ दबाएँ।\n2. पास में काम आते ही फ़ोन बजेगा, ✅ हाँ दबाएँ।\n3. हाँ दबाते ही काम पक्का। समय पर पहुँचें।",
+                "1. Under 'Need work today?' tap ✅ Yes.\n2. When work comes up nearby your phone rings; tap ✅ Yes.\n3. Yes books the job at once. Reach on time."),
             Lang.t("आगे हर बटन का काम बताते हैं।", "Next we show what each button does.")),
         DayJobCoachTour.Step(binding.dayJobReadyCard, Lang.t("आज काम चाहिए?", "Need work today?"),
             Lang.t("हाँ दबाएँ तो बताते हैं कि आप आज काम लेना चाहते हैं।", "Press Yes to say you want work today."),
