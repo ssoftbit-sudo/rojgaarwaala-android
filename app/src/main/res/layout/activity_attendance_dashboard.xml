@@ -96,6 +96,7 @@
 
                 <!-- Royal hero: greeting and today in one green card -->
                 <LinearLayout
+                    android:id="@+id/todayHero"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_royal_tile_green"
@@ -315,8 +316,8 @@
                     android:id="@+id/geofenceCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_royal_tile"
+                    android:layout_marginTop="0dp"
+                    android:background="@drawable/bg_royal_tile_bottom"
                     android:orientation="vertical"
                     android:padding="14dp"
                     android:visibility="gone">

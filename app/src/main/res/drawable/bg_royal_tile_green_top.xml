@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Green top half of the joined today + map card on मेरी हाज़िरी. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient android:angle="315" android:startColor="#0A2E22" android:endColor="#177A5A" />
+            <corners android:topLeftRadius="22dp" android:topRightRadius="22dp" android:bottomLeftRadius="0dp" android:bottomRightRadius="0dp" />
+        </shape>
+    </item>
+    <item android:width="130dp" android:height="130dp" android:gravity="top|end" android:right="-50dp" android:top="-50dp">
+        <shape android:shape="oval">
+            <solid android:color="#1AF6D27A" />
+        </shape>
+    </item>
+</layer-list>

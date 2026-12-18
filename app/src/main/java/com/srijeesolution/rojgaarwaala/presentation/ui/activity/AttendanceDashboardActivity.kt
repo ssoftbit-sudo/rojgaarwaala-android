@@ -503,6 +503,8 @@ class AttendanceDashboardActivity : AppCompatActivity() {
             !employeeInactive && !punchBlockedByError
 
         binding.geofenceCard.visibility = if (showCard) View.VISIBLE else View.GONE
+        // Today and the map read as one card: green on top, the map below it.
+        binding.todayHero.setBackgroundResource(if (showCard) R.drawable.bg_royal_tile_green_top else R.drawable.bg_royal_tile_green)
         if (showCard) bindGeofenceCard(evaluation)
 
         updatePunchButtons(evaluation)
