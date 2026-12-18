@@ -235,6 +235,16 @@ class DayJobHomeActivity : AppCompatActivity() {
             binding.dayJobReadyNote.text = if (meta.worker.isAvailable) Lang.t("हाँ चुना है · पास का काम आते ही ख़बर", "Yes · alert as soon as work comes")
             else Lang.t("आज नहीं · हाँ दबाएँ तो काम की ख़बर आएगी", "Not today · press Yes to get job alerts")
             showTodayChoice(meta.worker.isAvailable)
+            showSteps(if (!meta.worker.isAvailable) 1 else 2)
+            lifecycleScope.launch {
+                // Booked: step 3 (reach), started: step 4 (get paid).
+                val mine = (repository.myBookings() as? DayJobOutcome.Ok)?.data.orEmpty().mapNotNull { it.myBooking }
+                    .filter { it.status == "accepted" && !it.doneByMe }
+                when {
+                    mine.any { it.started } -> showSteps(4)
+                    mine.isNotEmpty() -> showSteps(3)
+                }
+            }
             showProfileLine(meta.worker)
             if (registered && tutorial?.isShowing != true) binding.root.post {
                 if (!isFinishing) tutorial = DayJobCoachTour.showOnce(this, binding.dayJobScroll) { coachSteps() } ?: tutorial
@@ -319,7 +329,7 @@ class DayJobHomeActivity : AppCompatActivity() {
         binding.dayJobWorkerSetup.visibility = if (show) View.VISIBLE else View.GONE
         // While choosing work only the question shows; the rest comes back after.
         val panel = binding.dayJobWorkerPanel
-        (0 until panel.childCount).map { panel.getChildAt(it) }.filter { it != binding.dayJobWorkerSetup }.forEach { child ->
+        (0 until panel.childCount).map { panel.getChildAt(it) }.filter { it != binding.dayJobWorkerSetup && it != binding.dayJobSteps }.forEach { child ->
             if (show) {
                 if (hiddenForSetup[child] == null) hiddenForSetup[child] = child.visibility
                 child.visibility = View.GONE
@@ -348,6 +358,7 @@ class DayJobHomeActivity : AppCompatActivity() {
                 checkedIconTint = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
             })
         }
+        if (!meta.worker.registered) showSteps(1)
         binding.dayJobWorkerSave.text = if (meta.worker.registered) Lang.t("सेव करें", "Save") else Lang.t("आगे ›", "Next ›")
         // While choosing work, only the question shows (design 8m ①).
         binding.dayJobWorkerStatus.visibility = View.GONE
@@ -511,6 +522,46 @@ class DayJobHomeActivity : AppCompatActivity() {
         runCatching { unregisterReceiver(newWork) }
         runCatching { unregisterReceiver(changed) }
         super.onStop()
+    }
+
+    /** The 4 steps strip; [now] is gold, done ones get ✓. */
+    private fun showSteps(now: Int) {
+        val dp = { v: Int -> DayJobUi.dp(this, v) }
+        val steps = listOf(
+            Lang.t("तैयार", "Ready") to Lang.t("काम + दूरी चुनें · आज काम चाहिए? → हाँ", "Pick work + distance · Need work today? → Yes"),
+            Lang.t("हाँ दबाएँ", "Tap Yes") to Lang.t("काम आते ही फ़ोन बजेगा · एक टैप में पक्का", "Phone rings when work comes · one tap books"),
+            Lang.t("पहुँचें", "Reach") to Lang.t("घर से निकलें · साइट पर कोड बताएँ", "Leave home · tell the code on site"),
+            Lang.t("पैसा लें", "Get paid") to Lang.t("पैसा मिला → Job Done · स्टार दें", "Paid → Job Done · give stars"),
+        )
+        val box = binding.dayJobSteps
+        box.removeAllViews()
+        steps.forEachIndexed { i, (title, hint) ->
+            val n = i + 1
+            box.addView(android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                setPadding(dp(8), dp(8), dp(8), dp(8))
+                background = if (n == now) android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, intArrayOf(0xFFF6D27A.toInt(), 0xFFC98F2A.toInt())).apply { cornerRadius = dp(12).toFloat() }
+                else android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(12).toFloat(); setColor(android.graphics.Color.WHITE) }
+                val dark = ContextCompat.getColor(context, if (n == now) R.color.royal_on_gold else R.color.text_primary)
+                addView(android.widget.TextView(context).apply {
+                    text = (if (n < now) "✓ " else "") + Lang.t("कदम $n", "Step $n")
+                    textSize = 10f
+                    setTextColor(if (n == now) dark else ContextCompat.getColor(context, R.color.royal_gold_deep))
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                })
+                addView(android.widget.TextView(context).apply {
+                    text = title; textSize = 13f; setTextColor(dark); setTypeface(typeface, android.graphics.Typeface.BOLD)
+                })
+                addView(android.widget.TextView(context).apply {
+                    text = hint; textSize = 9.5f
+                    setTextColor(if (n == now) dark else ContextCompat.getColor(context, R.color.search_hint))
+                })
+                alpha = if (n < now) 0.7f else 1f
+                layoutParams = android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { if (n < 4) marginEnd = dp(6) }
+                setOnClickListener { DayJobUi.toast(this@DayJobHomeActivity, "$title: $hint") }
+            })
+        }
+        box.visibility = View.VISIBLE
     }
 
     /** "आज काम चाहिए?": the chosen answer is gold, the other glass. */

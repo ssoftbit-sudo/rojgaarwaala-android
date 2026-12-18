@@ -100,6 +100,13 @@
                     android:orientation="vertical"
                     android:padding="16dp">
 
+                    <!-- The four steps of design 8m; the one the worker is on is gold. -->
+                    <LinearLayout
+                        android:id="@+id/dayJobSteps"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+
                     <!-- First time: what work can you do? -->
                     <LinearLayout
                         android:id="@+id/dayJobWorkerSetup"
