@@ -354,11 +354,16 @@ class AttendanceDashboardActivity : AppCompatActivity() {
         binding.employeeCodeText.text = if (code.isBlank()) "" else Lang.t("कर्मचारी कोड: $code", "Employee code: $code")
         binding.employeeCodeText.visibility = if (code.isBlank()) View.GONE else View.VISIBLE
         // Header: who is signed in, so the worker sees their ID at the top.
-        val headerUser = listOf(binding.employeeNameText.text.toString().takeIf { it.isNotBlank() && it != "-" }, code.takeIf { it.isNotBlank() })
-            .filterNotNull().joinToString(" · ")
+        val headerUser = listOf(binding.greetingText.text.toString().takeIf { it.isNotBlank() }?.let { g ->
+            binding.employeeNameText.text.toString().takeIf { it.isNotBlank() && it != "-" }?.let { "$g, $it" } ?: g
+        }).filterNotNull().joinToString(" · ")
         binding.headerUserText.text = headerUser
         binding.headerUserText.visibility = if (headerUser.isBlank()) View.GONE else View.VISIBLE
         binding.headerUserText.post { binding.headerUserText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.royal_gold)) }
+        binding.headerCodeText.text = if (code.isBlank()) "" else Lang.t("कर्मचारी कोड: $code", "Employee code: $code")
+        binding.headerCodeText.visibility = if (code.isBlank()) View.GONE else View.VISIBLE
+        binding.headerCodeText.post { binding.headerCodeText.setTextColor(0xCCFFFFFF.toInt()) }
+        binding.refreshButton.post { binding.refreshButton.setTextColor(android.graphics.Color.WHITE) }
 
         binding.todayDateText.text = today?.dateLabel ?: today?.date ?: Lang.t("आज", "Today")
         binding.todayStatusChip.text = when {
