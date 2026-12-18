@@ -753,9 +753,11 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
                     startActivity(videoIntent)
                 }
                 "vdp", "video_published" -> {
-                    val videoIntent = Intent(this, VideoPlayerActivity::class.java)
-                    videoIntent.putExtra("video_id", notificationId)
-                    startActivity(videoIntent)
+                    // Opens in Reels (the old player is no longer used for this).
+                    val id = notificationId?.toIntOrNull()
+                    com.srijeesolution.rojgaarwaala.utils.ReelsPin.openVideoId = id
+                    com.srijeesolution.rojgaarwaala.utils.ReelsPin.startId = id
+                    selectTab(MainTabs.REELS)
                 }
                 "clp" -> {
                     val categoryIntent = Intent(this, CategoryVideosActivity::class.java)

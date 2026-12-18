@@ -31,12 +31,29 @@ class ReelsViewModel @Inject constructor(
 
     private var feed = ReelsFeed()
     private var job: Job? = null
+    /** The notification's video, kept first for this screen. */
+    private var pinned: ReelItem? = null
 
     /** Pull-to-refresh and category change: a new seed means a new order. */
     fun refresh(categoryId: Int? = _state.value?.categoryId) {
         feed = ReelsFeed()
         _state.value = State(loading = true, categoryId = categoryId)
-        load(1)
+        val openId = com.srijeesolution.rojgaarwaala.utils.ReelsPin.openVideoId
+        com.srijeesolution.rojgaarwaala.utils.ReelsPin.openVideoId = null
+        if (openId == null) { load(1); return }
+        viewModelScope.launch {
+            repository.getVideoDetails(openId).collectLatest { r ->
+                when (r) {
+                    is ApiResult.Success -> {
+                        pinned = r.data?.data?.takeIf { !it.videoUrl.isNullOrBlank() || !it.stream_url.isNullOrBlank() }
+                            ?.let(com.srijeesolution.rojgaarwaala.utils.ReelsPin::fromDetails)
+                        load(1)
+                    }
+                    is ApiResult.Error -> load(1)
+                    is ApiResult.Loading -> Unit
+                }
+            }
+        }
     }
 
     fun loadMoreIfNeeded(position: Int) {
@@ -56,7 +73,8 @@ class ReelsViewModel @Inject constructor(
                         feed.accept(page, data?.items.orEmpty(), data?.pagination?.hasMore == true)
                         // सब: home's टॉप वीडियो lead, same order as on home.
                         val top = if (categoryId == null) com.srijeesolution.rojgaarwaala.utils.ReelsPin.topVideos else emptyList()
-                        _state.postValue(State(items = com.srijeesolution.rojgaarwaala.utils.ReelsPin.merge(top, feed.items), categoryId = categoryId))
+                        val lead = listOfNotNull(pinned).filter { categoryId == null || it.categoryId == categoryId } + top.filter { it.id != pinned?.id }
+                        _state.postValue(State(items = com.srijeesolution.rojgaarwaala.utils.ReelsPin.merge(lead, feed.items), categoryId = categoryId))
                     }
                     is ApiResult.Error -> _state.postValue(_state.value?.copy(loading = false, error = true))
                     is ApiResult.Loading -> Unit
