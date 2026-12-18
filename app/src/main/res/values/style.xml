@@ -2,9 +2,11 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Android 12+ Splash Screen Theme -->
     <style name="Theme.Rojgaarwaala.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#0A2E22</item>
+        <!-- Same middle green as bg_royal_splash, so the system splash and ours read as one screen. -->
+        <item name="windowSplashScreenBackground">#0F4D3A</item>
+        <item name="android:windowBackground">@drawable/bg_royal_splash</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
-        <item name="windowSplashScreenIconBackgroundColor">@color/app_background</item>
+        <item name="windowSplashScreenIconBackgroundColor">#0F4D3A</item>
         <item name="windowSplashScreenAnimationDuration">400</item>
         <!-- No action bar: the branded splash layout fills the screen. -->
         <item name="postSplashScreenTheme">@style/AppTheme.NoSplash</item>

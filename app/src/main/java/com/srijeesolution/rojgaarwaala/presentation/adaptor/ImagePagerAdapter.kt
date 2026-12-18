@@ -18,6 +18,7 @@ class ImagePagerAdapter(private val imageUrls: ArrayList<BannerList>?) : Recycle
 
     inner class ImageViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val imageView: ImageView = itemView.findViewById(R.id.imageView)
+        val shimmer: View = itemView.findViewById(R.id.imageShimmer)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ImageViewHolder {
@@ -26,12 +27,11 @@ class ImagePagerAdapter(private val imageUrls: ArrayList<BannerList>?) : Recycle
     }
 
     override fun onBindViewHolder(holder: ImageViewHolder, position: Int) {
-        // Load image using Glide or any other image loading library
+        holder.shimmer.visibility = View.VISIBLE
         if (!TextUtils.isEmpty(imageUrls?.get(position)?.imageUrl)) {
             Glide.with(holder.imageView.context)
                 .asBitmap()
                 .load(imageUrls?.get(position)?.imageUrl)
-                .placeholder(R.drawable.no_image_placeholder)
                 .into(object : BitmapImageViewTarget(holder.imageView) {
                     override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
                         val aspectRatio = resource.width.toFloat() / resource.height.toFloat()
@@ -44,6 +44,7 @@ class ImagePagerAdapter(private val imageUrls: ArrayList<BannerList>?) : Recycle
 
                         // Set the image
                         holder.imageView.setImageBitmap(resource)
+                        holder.shimmer.visibility = View.GONE
                     }
                 })
         }
