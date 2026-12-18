@@ -52,7 +52,7 @@ class SettingsFragment : Fragment() {
     private lateinit var homePageViewModel: HomePageViewModel
     private var nameView: TextView? = null
     private var subView: TextView? = null
-    private var avatarView: TextView? = null
+    private var avatarView: android.widget.ImageView? = null
     private var progressView: ProgressBar? = null
     private var progressText: TextView? = null
     private var resumeBadge: TextView? = null
@@ -134,10 +134,18 @@ class SettingsFragment : Fragment() {
             .show()
     }
 
+    /** Resume selfie if the user has one, else the Rojgaarwaala logo. */
+    private fun showAvatar() {
+        val v = avatarView ?: return
+        val file = com.srijeesolution.rojgaarwaala.utils.resume.ResumeStore.photoFile(requireContext())
+        val photo = file.takeIf { it.exists() }?.let { android.graphics.BitmapFactory.decodeFile(it.path) }
+        if (photo != null) v.setImageBitmap(photo) else v.setImageResource(R.drawable.app_logo_circle)
+    }
+
     private fun bindUser(user: UserData) {
         val name = user.name?.trim()?.takeIf { it.isNotEmpty() }
         nameView?.text = name ?: Lang.t("मेरी प्रोफ़ाइल", "My profile")
-        avatarView?.text = name?.takeIf { !it.startsWith("User_") }?.first()?.uppercase() ?: "👤"
+        showAvatar()
         val place = listOfNotNull(user.colony, user.district ?: user.city).filter { it.isNotBlank() }.joinToString(", ")
         subView?.text = listOfNotNull(user.mobile?.takeIf { it.isNotBlank() }, place.ifBlank { null }).joinToString(" · ")
         val percent = profilePercent(user)
@@ -182,12 +190,10 @@ class SettingsFragment : Fragment() {
             setPadding(0, dp(16), 0, 0)
             isClickable = true
             setOnClickListener { main?.selectTabFromFragment(MainTabs.PROFILE) }
-            avatarView = TextView(ctx).apply {
-                text = "👤"
-                textSize = 24f
-                gravity = Gravity.CENTER
-                setTypeface(typeface, Typeface.BOLD)
-                setTextColor(color(R.color.on_brand))
+            avatarView = android.widget.ImageView(ctx).apply {
+                scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                clipToOutline = true
+                setPadding(dp(3), dp(3), dp(3), dp(3))
                 background = GradientDrawable(
                     GradientDrawable.Orientation.TL_BR,
                     intArrayOf(gold, color(R.color.royal_gold_deep)),
@@ -195,6 +201,7 @@ class SettingsFragment : Fragment() {
                 layoutParams = LinearLayout.LayoutParams(dp(62), dp(62))
             }
             addView(avatarView)
+            showAvatar()
             addView(LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(14), 0, dp(8), 0)
