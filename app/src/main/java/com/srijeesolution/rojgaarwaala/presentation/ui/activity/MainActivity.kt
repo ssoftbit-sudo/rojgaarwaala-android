@@ -207,6 +207,12 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         textHome = findViewById(R.id.textHome)
         textNotifications = findViewById(R.id.textNotifications)
         textSettings = findViewById(R.id.textSettings)
+        // Labels follow the app's language (as the screen titles do), not the phone's.
+        textReels.text = Lang.t("जॉब रील्स", "Job Reels")
+        textFreeJob.text = Lang.t("फ्री जॉब", "Free Job")
+        textHome.text = Lang.t("होम", "Home")
+        textNotifications.text = Lang.t("सूचनाएँ", "Alerts")
+        textSettings.text = Lang.t("सेटिंग्स", "More")
 
         pillHome = findViewById(R.id.pillHome)
         reelsNavBadge = findViewById(R.id.reelsNavBadge)

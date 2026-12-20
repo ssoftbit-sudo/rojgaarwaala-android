@@ -168,7 +168,7 @@ class NotificationsFragment : Fragment() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             addView(TextView(ctx).apply {
-                text = Lang.t("सूचनाएँ", "Notifications")
+                text = Lang.t("सूचनाएँ", "Alerts")
                 textSize = 22f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(Color.WHITE)
