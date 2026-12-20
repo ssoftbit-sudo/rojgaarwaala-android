@@ -11,7 +11,7 @@
         android:layout_height="121dp"
         android:layout_centerInParent="true"
         android:contentDescription="@string/app_name"
-        android:src="@drawable/rojgaarwaala_logo_rounded" />
+        android:src="@drawable/rojgaarwaala_logo_round_circle" />
 
     <LinearLayout
         android:id="@+id/splashCaption"

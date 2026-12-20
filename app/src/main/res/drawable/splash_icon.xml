@@ -5,5 +5,5 @@
     between the two is invisible.
 -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/rojgaarwaala_logo_rounded"
+    android:drawable="@drawable/rojgaarwaala_logo_round_circle"
     android:inset="29%" />
