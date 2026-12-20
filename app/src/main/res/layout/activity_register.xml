@@ -46,14 +46,15 @@
                     <androidx.cardview.widget.CardView
                         android:layout_width="120dp"
                         android:layout_height="120dp"
-                        app:cardCornerRadius="6dp"
+                        app:cardBackgroundColor="@android:color/transparent"
+                        app:cardCornerRadius="60dp"
                         android:layout_marginBottom="10dp">
                         <ImageView
                             android:id="@+id/logoImageView"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:contentDescription="@string/app_name"
-                            android:src="@drawable/rojgaarwaala_logo_new_v" />
+                            android:src="@drawable/rojgaarwaala_logo_round_circle" />
                     </androidx.cardview.widget.CardView>
 
                     <TextView

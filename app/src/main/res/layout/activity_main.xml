@@ -24,8 +24,8 @@
         <androidx.cardview.widget.CardView
             android:layout_width="42dp"
             android:layout_height="42dp"
-            app:cardBackgroundColor="@color/brand_color_yellow"
-            app:cardCornerRadius="11dp"
+            app:cardBackgroundColor="@android:color/transparent"
+            app:cardCornerRadius="21dp"
             app:cardElevation="0dp">
 
             <ImageView
@@ -33,8 +33,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:contentDescription="@string/app_name"
-                android:scaleType="centerCrop"
-                android:src="@drawable/rojgaarwaala_logo_new_v" />
+                android:scaleType="fitCenter"
+                android:src="@drawable/rojgaarwaala_logo_round_circle" />
         </androidx.cardview.widget.CardView>
 
         <LinearLayout

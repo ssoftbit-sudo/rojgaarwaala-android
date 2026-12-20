@@ -139,7 +139,7 @@ class SettingsFragment : Fragment() {
         val v = avatarView ?: return
         val file = com.srijeesolution.rojgaarwaala.utils.resume.ResumeStore.photoFile(requireContext())
         val photo = file.takeIf { it.exists() }?.let { android.graphics.BitmapFactory.decodeFile(it.path) }
-        if (photo != null) v.setImageBitmap(photo) else v.setImageResource(R.drawable.rojgaarwaala_logo_rounded)
+        if (photo != null) v.setImageBitmap(photo) else v.setImageResource(R.drawable.rojgaarwaala_logo_round_circle)
     }
 
     private fun bindUser(user: UserData) {
