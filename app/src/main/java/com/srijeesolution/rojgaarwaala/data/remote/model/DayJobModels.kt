@@ -197,6 +197,10 @@ data class DayJobBooking(
     @SerializedName("hourly_rate") val hourlyRate: Int = 0,
     @SerializedName("held_until") val heldUntil: String? = null,
     @SerializedName("can_rebook") val canRebook: Boolean = false,
+    /** This side's coins for the booking and a plain line on what happens to them. */
+    @SerializedName("coins") val coins: Int = 0,
+    @SerializedName("coin_status") val coinStatus: String? = null,
+    @SerializedName("coin_text") val coinText: String? = null,
 )
 
 data class DayJobTeamTurn(
@@ -269,6 +273,9 @@ data class DayJob(
     @SerializedName("filled_total") val filledTotal: Int = 0,
     @SerializedName("my_booking") val myBooking: DayJobBooking? = null,
     @SerializedName("bookings") val bookings: List<DayJobBooking>? = null,
+    @SerializedName("worker_coin_cost") val workerCoinCost: Int = 0,
+    @SerializedName("company_coin_rate") val companyCoinRate: Int = 0,
+    @SerializedName("coins_held") val coinsHeld: Int = 0,
 ) {
     val place: String get() = areaName?.takeIf { it.isNotBlank() } ?: location.orEmpty()
 }
@@ -480,3 +487,42 @@ data class DayJobStartRequest(@SerializedName("code") val code: String)
 data class DayJobFinishRequest(@SerializedName("code") val code: String, @SerializedName("rating") val rating: Int)
 
 data class DayJobCompanyCancelRequest(@SerializedName("reason") val reason: String)
+
+/** The 1 Day Job coin wallet. */
+data class CoinWallet(
+    @SerializedName("balance") val balance: Int = 0,
+    @SerializedName("held") val held: Int = 0,
+    @SerializedName("available") val available: Int = 0,
+    @SerializedName("company_rate") val companyRate: Int = 1,
+    @SerializedName("worker_rate") val workerRate: Int = 1,
+    @SerializedName("packs") val packs: List<CoinPack> = emptyList(),
+    @SerializedName("history") val history: List<CoinMove> = emptyList(),
+)
+
+data class CoinPack(@SerializedName("coins") val coins: Int = 0, @SerializedName("rupees") val rupees: Int = 0)
+
+data class CoinMove(
+    @SerializedName("id") val id: Int = 0,
+    @SerializedName("change") val change: Int = 0,
+    @SerializedName("balance_after") val balanceAfter: Int = 0,
+    @SerializedName("reason") val reason: String = "",
+    @SerializedName("text") val text: String = "",
+    @SerializedName("at") val at: String? = null,
+)
+
+data class CoinOrderRequest(@SerializedName("coins") val coins: Int)
+data class CoinVerifyRequest(@SerializedName("order_id") val orderId: String)
+
+data class CoinOrder(
+    @SerializedName("order_id") val orderId: String = "",
+    @SerializedName("payment_link") val paymentLink: String? = null,
+    @SerializedName("amount_paise") val amountPaise: Int = 0,
+    @SerializedName("coins") val coins: Int = 0,
+)
+
+data class CoinVerify(
+    @SerializedName("paid") val paid: Boolean = false,
+    @SerializedName("pending") val pending: Boolean = false,
+    @SerializedName("coins") val coins: Int = 0,
+    @SerializedName("balance") val balance: Int = 0,
+)

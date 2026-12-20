@@ -30,7 +30,8 @@ import javax.inject.Singleton
 /** Result of a 1 Day Job call: the data and server message, or a message to show. */
 sealed class DayJobOutcome<out T> {
     data class Ok<T>(val data: T, val message: String?) : DayJobOutcome<T>()
-    data class Fail(val message: String) : DayJobOutcome<Nothing>()
+    /** [needCoins]: (need, have) when the step was refused for too few coins. */
+    data class Fail(val message: String, val needCoins: Pair<Int, Int>? = null) : DayJobOutcome<Nothing>()
 }
 
 /** What a company fills in to post a job. */
@@ -261,7 +262,8 @@ class DayJobRepository @Inject constructor() {
                     @Suppress("UNCHECKED_CAST")
                     DayJobOutcome.Ok(body.data as T, body.message)
                 } else {
-                    DayJobOutcome.Fail(errorMessage(response.errorBody()?.string(), body?.message))
+                    val error = response.errorBody()?.string()
+                    DayJobOutcome.Fail(errorMessage(error, body?.message), needCoins(error))
                 }
             } catch (e: Exception) {
                 DayJobOutcome.Fail("इंटरनेट नहीं है। आपका भरा हुआ सब सुरक्षित है, नेट आने पर फिर दबाएँ।")
@@ -289,6 +291,15 @@ class DayJobRepository @Inject constructor() {
     private companion object {
         const val NETWORK_WAIT_MS = 60_000L
     }
+
+    private fun needCoins(errorBody: String?): Pair<Int, Int>? = runCatching {
+        val need = JSONObject(errorBody.orEmpty()).optJSONObject("data")?.optJSONObject("need_coins") ?: return null
+        need.optInt("need") to need.optInt("have")
+    }.getOrNull()
+
+    suspend fun coins() = call { api.coins() }
+    suspend fun coinOrder(coins: Int) = call { api.coinOrder(com.srijeesolution.rojgaarwaala.data.remote.model.CoinOrderRequest(coins)) }
+    suspend fun coinVerify(orderId: String) = call { api.coinVerify(com.srijeesolution.rojgaarwaala.data.remote.model.CoinVerifyRequest(orderId)) }
 
     private fun errorMessage(errorBody: String?, fallback: String?): String {
         val fromBody = runCatching { JSONObject(errorBody.orEmpty()).optString("message") }.getOrNull()

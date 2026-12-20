@@ -27,6 +27,15 @@ import retrofit2.http.Query
 
 /** 1 Day Job endpoints (backend: routes/api.php, prefix day-jobs). */
 interface DayJobApi {
+    @GET("coins")
+    suspend fun coins(): Response<DayJobEnvelope<com.srijeesolution.rojgaarwaala.data.remote.model.CoinWallet>>
+
+    @POST("coins/order")
+    suspend fun coinOrder(@Body body: com.srijeesolution.rojgaarwaala.data.remote.model.CoinOrderRequest): Response<DayJobEnvelope<com.srijeesolution.rojgaarwaala.data.remote.model.CoinOrder>>
+
+    @POST("coins/verify")
+    suspend fun coinVerify(@Body body: com.srijeesolution.rojgaarwaala.data.remote.model.CoinVerifyRequest): Response<DayJobEnvelope<com.srijeesolution.rojgaarwaala.data.remote.model.CoinVerify>>
+
     @GET("day-jobs/meta")
     suspend fun meta(): Response<DayJobEnvelope<DayJobMeta>>
 

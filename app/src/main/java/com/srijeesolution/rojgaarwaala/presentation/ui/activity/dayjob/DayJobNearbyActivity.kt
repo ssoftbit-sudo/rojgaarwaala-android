@@ -165,7 +165,7 @@ class DayJobNearbyActivity : AppCompatActivity() {
         lifecycleScope.launch {
             when (val result = block()) {
                 is DayJobOutcome.Ok -> DayJobUi.toast(this@DayJobNearbyActivity, result.message)
-                is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobNearbyActivity, result.message)
+                is DayJobOutcome.Fail -> DayJobUi.failed(this@DayJobNearbyActivity, result)
             }
             load()
         }

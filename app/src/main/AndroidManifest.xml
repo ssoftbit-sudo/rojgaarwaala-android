@@ -214,6 +214,10 @@
             android:exported="false"
             android:theme="@style/AppTheme.NoSplash"/>
         <activity
+            android:name=".presentation.ui.activity.dayjob.CoinWalletActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme.NoSplash"/>
+        <activity
             android:name=".presentation.ui.activity.dayjob.DayJobMyJobsActivity"
             android:exported="false"
             android:theme="@style/AppTheme.NoSplash"/>

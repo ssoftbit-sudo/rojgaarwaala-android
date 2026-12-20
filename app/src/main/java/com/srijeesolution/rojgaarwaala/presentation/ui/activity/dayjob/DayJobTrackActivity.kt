@@ -107,7 +107,7 @@ class DayJobTrackActivity : AppCompatActivity() {
             while (isActive) {
                 when (val result = repository.tracking(intent.getIntExtra(EXTRA_ID, 0))) {
                     is DayJobOutcome.Ok -> render(result.data)
-                    is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobTrackActivity, result.message)
+                    is DayJobOutcome.Fail -> DayJobUi.failed(this@DayJobTrackActivity, result)
                 }
                 delay(REFRESH_MS)
             }

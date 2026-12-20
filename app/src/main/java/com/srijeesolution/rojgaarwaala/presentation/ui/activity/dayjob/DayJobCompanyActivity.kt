@@ -53,7 +53,7 @@ class DayJobCompanyActivity : AppCompatActivity() {
         lifecycleScope.launch {
             when (val result = repository.meta()) {
                 is DayJobOutcome.Ok -> fill(result.data)
-                is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobCompanyActivity, result.message)
+                is DayJobOutcome.Fail -> DayJobUi.failed(this@DayJobCompanyActivity, result)
             }
         }
     }
@@ -111,7 +111,7 @@ class DayJobCompanyActivity : AppCompatActivity() {
                     setResult(RESULT_OK)
                     finish()
                 }
-                is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobCompanyActivity, result.message)
+                is DayJobOutcome.Fail -> DayJobUi.failed(this@DayJobCompanyActivity, result)
             }
         }
     }

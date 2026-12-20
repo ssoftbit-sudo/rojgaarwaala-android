@@ -155,6 +155,9 @@ class DayJobPostActivity : AppCompatActivity() {
         binding.postTime.setOnClickListener { pickTime() }
         binding.postZones.setOnClickListener { pickZones() }
         binding.postSubmit.setOnClickListener { preview() }
+        lifecycleScope.launch {
+            (repository.coins() as? DayJobOutcome.Ok)?.data?.let { coinRate = it.companyRate; coinsAvailable = it.available }
+        }
         binding.postHours.adapter = ArrayAdapter(this, R.layout.item_day_job_spinner, (1..12).map { Lang.t("$it घंटे", "$it hours") })
         binding.postHours.setSelection(7)
         setupDates()
@@ -176,7 +179,7 @@ class DayJobPostActivity : AppCompatActivity() {
                     renderSlots()
                     renderWages()
                 }
-                is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobPostActivity, result.message)
+                is DayJobOutcome.Fail -> DayJobUi.failed(this@DayJobPostActivity, result)
             }
             val from = intent.getIntExtra(EXTRA_FROM_JOB, 0)
             if (from > 0) (repository.show(from) as? DayJobOutcome.Ok)?.data?.let { fillFrom(it) }
@@ -370,7 +373,7 @@ class DayJobPostActivity : AppCompatActivity() {
                     d.areaName?.let { if (siteName.isBlank()) binding.postSite.text = Lang.t("$it — नक्शे पर जगह लगाएँ", "$it — pin the place on map") }
                     DayJobUi.toast(this@DayJobPostActivity, result.message)
                 }
-                is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobPostActivity, result.message)
+                is DayJobOutcome.Fail -> DayJobUi.failed(this@DayJobPostActivity, result)
             }
         }
     }
@@ -656,10 +659,24 @@ class DayJobPostActivity : AppCompatActivity() {
             .joinToString("\n")
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
             .setTitle(Lang.t("यह काम डालें?", "Post this job?"))
-            .setMessage(summary + Lang.t("\n\nपास के मज़दूरों को ख़बर जाएगी", "\n\nNearby workers will be alerted") + if (pickedZones.isEmpty()) "।" else Lang.t(", और चुने हुए चौक के लेबर को भी।", ", and workers at the chosen chowks too."))
+            .setMessage(summary + Lang.t("\n\nपास के मज़दूरों को ख़बर जाएगी", "\n\nNearby workers will be alerted") + (if (pickedZones.isEmpty()) "।" else Lang.t(", और चुने हुए चौक के लेबर को भी।", ", and workers at the chosen chowks too.")) + coinLine(draft.slots.values.sum()))
             .setPositiveButton(Lang.t("काम डालें", "Post job")) { _, _ -> publish(draft) }
             .setNegativeButton(Lang.t("बदलें", "Edit"), null)
             .show()
+    }
+
+    /** Coins per worker and what the company can use now; the post confirm says what will be held. */
+    private var coinRate = 1
+    private var coinsAvailable: Int? = null
+
+    private fun coinLine(seats: Int): String {
+        val need = coinRate * seats
+        if (need <= 0) return ""
+        val have = coinsAvailable?.let { Lang.t(" (आपके पास $it)", " (you have $it)") }.orEmpty()
+        return Lang.t(
+            "\n\n🪙 इस काम पर $need coin लगेंगे$have। हर मज़दूर पर $coinRate coin, काम पूरा होने पर ही कटेंगे। काम रद्द हुआ तो नहीं कटेंगे।",
+            "\n\n🪙 This job holds $need coins$have: $coinRate per worker, cut only when the work is done. Not cut if the job is cancelled.",
+        )
     }
 
     private fun callBackAll(draft: DayJobDraft) {
@@ -675,7 +692,7 @@ class DayJobPostActivity : AppCompatActivity() {
             binding.postSubmit.text = Lang.t("कल वाले लेबर बुलाएँ", "Call yesterday's workers")
             val failed = results.firstOrNull { it is DayJobOutcome.Fail } as? DayJobOutcome.Fail
             if (failed != null) {
-                DayJobUi.toast(this@DayJobPostActivity, failed.message)
+                DayJobUi.failed(this@DayJobPostActivity, failed)
                 if (results.none { it is DayJobOutcome.Ok }) return@launch
             } else {
                 DayJobUi.toast(this@DayJobPostActivity, Lang.t("${results.size} लेबर को ख़बर भेजी। 1 घंटे तक काम उन्हीं के लिए है।", "Alert sent to ${results.size} workers. The job is theirs for 1 hour."))
@@ -705,7 +722,7 @@ class DayJobPostActivity : AppCompatActivity() {
                     setResult(RESULT_OK)
                     finish()
                 }
-                is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobPostActivity, result.message)
+                is DayJobOutcome.Fail -> DayJobUi.failed(this@DayJobPostActivity, result)
             }
         }
     }

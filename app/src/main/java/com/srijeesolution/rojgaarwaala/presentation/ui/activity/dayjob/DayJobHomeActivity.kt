@@ -114,6 +114,9 @@ class DayJobHomeActivity : AppCompatActivity() {
         binding.dayJobModeWork.setOnClickListener { setMode(MODE_WORK) }
         binding.dayJobModeHire.setOnClickListener { setMode(MODE_HIRE) }
         binding.dayJobRefresh.setOnRefreshListener { refresh() }
+        binding.dayJobCoins.contentDescription = Lang.t("मेरे coin", "My coins")
+        binding.dayJobCoins.setOnClickListener { startActivity(CoinWalletActivity.intent(this)) }
+        loadCoins()
         binding.dayJobHelp.setOnClickListener {
             tutorial = if (mode == MODE_HIRE) DayJobTutorial.show(this, forCompany = true)
             else DayJobCoachTour.show(this, binding.dayJobScroll, coachSteps())
@@ -150,6 +153,15 @@ class DayJobHomeActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (meta != null) refresh()
+        loadCoins()
+    }
+
+    /** The coin chip shows what can be used now (coins held for work not done yet are left out). */
+    private fun loadCoins() {
+        lifecycleScope.launch {
+            val result = repository.coins()
+            if (result is DayJobOutcome.Ok) binding.dayJobCoins.text = "🪙 ${result.data.available}"
+        }
     }
 
     private fun setMode(newMode: String) {
@@ -214,7 +226,7 @@ class DayJobHomeActivity : AppCompatActivity() {
             binding.dayJobRefresh.isRefreshing = false
             when (result) {
                 is DayJobOutcome.Ok -> { meta = result.data; render() }
-                is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobHomeActivity, result.message)
+                is DayJobOutcome.Fail -> DayJobUi.failed(this@DayJobHomeActivity, result)
             }
         }
     }
@@ -494,7 +506,7 @@ class DayJobHomeActivity : AppCompatActivity() {
         lifecycleScope.launch {
             when (val result = block()) {
                 is DayJobOutcome.Ok -> DayJobUi.toast(this@DayJobHomeActivity, result.message)
-                is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobHomeActivity, result.message)
+                is DayJobOutcome.Fail -> DayJobUi.failed(this@DayJobHomeActivity, result)
             }
             loadNearby()
         }
@@ -681,7 +693,7 @@ class DayJobHomeActivity : AppCompatActivity() {
                                         refresh()
                                     }
                                 }
-                                is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobHomeActivity, r.message)
+                                is DayJobOutcome.Fail -> DayJobUi.failed(this@DayJobHomeActivity, r)
                             }
                         }
                     }
@@ -816,7 +828,7 @@ class DayJobHomeActivity : AppCompatActivity() {
         lifecycleScope.launch {
             when (val result = repository.saveWorker(meta.worker.trades.ifEmpty { lastTrades }, meta.worker.isAvailable || lastTrades.isNotEmpty(), alertRadiusKm = km)) {
                 is DayJobOutcome.Ok -> { if (!quiet) DayJobUi.toast(this@DayJobHomeActivity, Lang.t("अब $km km तक के काम की ख़बर आएगी", "You will get work within $km km")); refresh() }
-                is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobHomeActivity, result.message)
+                is DayJobOutcome.Fail -> DayJobUi.failed(this@DayJobHomeActivity, result)
             }
         }
     }
@@ -852,7 +864,7 @@ class DayJobHomeActivity : AppCompatActivity() {
             // Empty strings clear the hours on the server ("any time").
             when (val result = repository.saveWorker(meta.worker.trades, meta.worker.isAvailable, from ?: "", to ?: "")) {
                 is DayJobOutcome.Ok -> { DayJobUi.toast(this@DayJobHomeActivity, Lang.t("ख़बर का समय सेव हो गया", "Alert time saved")); refresh() }
-                is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobHomeActivity, result.message)
+                is DayJobOutcome.Fail -> DayJobUi.failed(this@DayJobHomeActivity, result)
             }
         }
     }
@@ -865,7 +877,7 @@ class DayJobHomeActivity : AppCompatActivity() {
                     binding.dayJobCompanyEmpty.visibility = if (result.data.isEmpty()) View.VISIBLE else View.GONE
                     binding.dayJobCompanyEmpty.text = Lang.t("अभी कोई काम नहीं। मज़दूर चाहिए तो '+ काम डालें' दबाएँ।", "No jobs yet. Tap '+ Post work' to hire workers.")
                 }
-                is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobHomeActivity, result.message)
+                is DayJobOutcome.Fail -> DayJobUi.failed(this@DayJobHomeActivity, result)
             }
             showRebookBox((repository.rebookOptions() as? DayJobOutcome.Ok)?.data.orEmpty())
         }

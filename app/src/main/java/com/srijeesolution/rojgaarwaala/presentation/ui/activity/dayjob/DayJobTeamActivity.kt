@@ -208,7 +208,7 @@ class DayJobTeamActivity : AppCompatActivity() {
             loading.visibility = View.GONE
             when (result) {
                 is DayJobOutcome.Ok -> { DayJobUi.toast(this@DayJobTeamActivity, result.message); load() }
-                is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobTeamActivity, result.message)
+                is DayJobOutcome.Fail -> DayJobUi.failed(this@DayJobTeamActivity, result)
             }
         }
     }

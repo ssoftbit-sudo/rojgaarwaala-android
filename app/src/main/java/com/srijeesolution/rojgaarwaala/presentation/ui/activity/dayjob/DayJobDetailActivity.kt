@@ -332,6 +332,10 @@ class DayJobDetailActivity : AppCompatActivity() {
         if (!job.isAccepting) {
             actions.addView(note(Lang.t("इस काम के लिए अब मज़दूर नहीं लिए जा रहे।", "This job is no longer taking workers.")))
         } else {
+            if (job.workerCoinCost > 0) actions.addView(coinNote(Lang.t(
+                "🪙 ${job.workerCoinCost} coin लगेगा · काम पूरा होने पर ही कटेगा",
+                "🪙 ${job.workerCoinCost} coin · cut only when the work is done",
+            )))
             job.slots.filter { it.left > 0 }.forEach { slot ->
                 if (slot.trade in myTrades) {
                     actions.addView(button("", 0) { confirmAccept(job, slot.trade, slot.label) }.apply {
@@ -377,6 +381,7 @@ class DayJobDetailActivity : AppCompatActivity() {
             return
         }
         holdTimer = null
+        booking.coinText?.let { actions.addView(coinNote("🪙 $it", warn = booking.coinStatus == "auto_tonight")) }
         when (booking.otStatus) {
             "asked" -> {
                 actions.addView(note(Lang.t("कंपनी पूछ रही है: ${otHoursText(booking.otHours)} और रुक सकते हैं? ₹${booking.otAmount ?: 0} extra मिलेंगे।", "The company asks: can you stay ${otHoursText(booking.otHours)} more? You get ₹${booking.otAmount ?: 0} extra."), R.color.brand_color_yellow))
@@ -677,6 +682,13 @@ class DayJobDetailActivity : AppCompatActivity() {
         if (job.canAskOvertime && job.bookings.orEmpty().any { it.started && !it.companyDone }) {
             actions.addView(button(Lang.t("⏱  OT माँगें (ज़्यादा देर रुकें)", "⏱  Ask for OT (stay longer)"), 0) { askOvertime(job) })
         }
+        // Coins: what this job still holds, and a warning for work nobody marked done.
+        val autoCut = job.bookings.orEmpty().filter { it.coinStatus == "auto_tonight" }
+        if (autoCut.isNotEmpty()) {
+            autoCut.first().coinText?.let { actions.addView(coinNote("🪙 " + (if (autoCut.size > 1) Lang.t("${autoCut.size} मज़दूर: ", "${autoCut.size} workers: ") else "") + it, warn = true)) }
+        } else if (job.coinsHeld > 0) {
+            actions.addView(coinNote(Lang.t("🪙 ${job.coinsHeld} coin रुके हैं · काम पूरा होने पर ही कटेंगे", "🪙 ${job.coinsHeld} coins held · cut only when the work is done")))
+        }
         val waitingDone = job.bookings.orEmpty().filter { it.canPlainDone }
         if (waitingDone.isNotEmpty()) {
             actions.addView(note(Lang.t("काम पूरा हुआ? मज़दूरों को स्टार देकर Job Done दबाएँ। तभी नया काम डाल पाएँगे।", "Work finished? Rate workers and tap Job Done. Then you can post new work."), R.color.text_primary))
@@ -962,6 +974,20 @@ class DayJobDetailActivity : AppCompatActivity() {
         }
     }
 
+    /** A coin line: pale gold, or pale red when coins will be cut tonight unless the work is marked done. */
+    private fun coinNote(text: String, warn: Boolean = false) = TextView(this).apply {
+        this.text = text
+        textSize = 14f
+        setTextColor(android.graphics.Color.parseColor(if (warn) "#791F1F" else "#6B4A06"))
+        val pad = DayJobUi.dp(context, 12)
+        setPadding(pad, pad * 2 / 3, pad, pad * 2 / 3)
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(android.graphics.Color.parseColor(if (warn) "#FCEBEB" else "#FFF8E6"))
+            cornerRadius = DayJobUi.dp(context, 10).toFloat()
+        }
+        layoutParams = android.widget.LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = DayJobUi.dp(context, 12) }
+    }
+
     private fun note(text: String, color: Int = R.color.search_hint) = TextView(this).apply {
         this.text = text
         setTextColor(ContextCompat.getColor(context, color))
@@ -1079,7 +1105,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                         com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.speak(this@DayJobDetailActivity,
                             Lang.t("बधाई हो! काम बुक हो गया है। घर से निकलते समय, घर से निकल पड़ा दबाइए।", "Congratulations! The job is booked. Tap Left home when you leave."))
                     }
-                    is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobDetailActivity, result.message)
+                    is DayJobOutcome.Fail -> DayJobUi.failed(this@DayJobDetailActivity, result)
                 }
                 load()
             }
@@ -1124,7 +1150,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                         com.srijeesolution.rojgaarwaala.utils.DayJobSpeaker.speak(this@DayJobDetailActivity,
                             Lang.t("बधाई हो! काम बुक हो गया है। घर से निकलते समय, घर से निकल पड़ा दबाइए।", "Congratulations! The job is booked. Tap Left home when you leave."))
                     }
-                    is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobDetailActivity, result.message)
+                    is DayJobOutcome.Fail -> DayJobUi.failed(this@DayJobDetailActivity, result)
                 }
                 load()
             }
@@ -1324,7 +1350,9 @@ class DayJobDetailActivity : AppCompatActivity() {
                     }
                     then?.invoke()
                 }
-                is DayJobOutcome.Fail -> if (failAsDialog) {
+                is DayJobOutcome.Fail -> if (result.needCoins != null) {
+                    DayJobUi.failed(this@DayJobDetailActivity, result)
+                } else if (failAsDialog) {
                     // Refused for an unfilled profile: the button takes them straight there.
                     val needsProfile = result.message.contains("प्रोफ़ाइल पूरी करें")
                     AlertDialog.Builder(this@DayJobDetailActivity, R.style.Theme_Rojgaarwaala_AlertDialog)

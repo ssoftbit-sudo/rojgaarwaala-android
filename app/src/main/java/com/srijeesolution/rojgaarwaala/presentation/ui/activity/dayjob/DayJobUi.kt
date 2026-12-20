@@ -159,6 +159,30 @@ internal object DayJobUi {
         runCatching { context.startActivity(intent) }.onFailure { runCatching { context.startActivity(fallback) } }
     }
 
+    /** A refused step: the "coin कम हैं" sheet when coins were short, otherwise the message. */
+    fun failed(context: Context, fail: com.srijeesolution.rojgaarwaala.data.repository.DayJobOutcome.Fail) {
+        val need = fail.needCoins
+        if (need == null) {
+            toast(context, fail.message)
+            return
+        }
+        needCoins(context, need.first, need.second)
+    }
+
+    fun needCoins(context: Context, need: Int, have: Int) {
+        androidx.appcompat.app.AlertDialog.Builder(context, com.srijeesolution.rojgaarwaala.R.style.Theme_Rojgaarwaala_AlertDialog)
+            .setTitle(com.srijeesolution.rojgaarwaala.utils.Lang.t("coin कम हैं", "Not enough coins"))
+            .setMessage(com.srijeesolution.rojgaarwaala.utils.Lang.t(
+                "इसके लिए $need coin चाहिए, आपके पास $have coin हैं।\n\ncoin सिर्फ़ काम पूरा होने पर कटेंगे।",
+                "This needs $need coins; you have $have.\n\nCoins are cut only when the work is done.",
+            ))
+            .setPositiveButton(com.srijeesolution.rojgaarwaala.utils.Lang.t("coin खरीदें", "Buy coins")) { _, _ ->
+                context.startActivity(CoinWalletActivity.intent(context))
+            }
+            .setNegativeButton(com.srijeesolution.rojgaarwaala.utils.Lang.t("अभी नहीं", "Not now"), null)
+            .show()
+    }
+
     fun toast(context: Context, message: String?) {
         if (!message.isNullOrBlank()) Toast.makeText(context, message, Toast.LENGTH_LONG).show()
     }

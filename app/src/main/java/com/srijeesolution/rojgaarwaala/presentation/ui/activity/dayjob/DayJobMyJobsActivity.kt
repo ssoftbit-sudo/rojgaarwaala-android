@@ -56,7 +56,7 @@ class DayJobMyJobsActivity : AppCompatActivity() {
                     all = result.data
                     show()
                 }
-                is DayJobOutcome.Fail -> DayJobUi.toast(this@DayJobMyJobsActivity, result.message)
+                is DayJobOutcome.Fail -> DayJobUi.failed(this@DayJobMyJobsActivity, result)
             }
         }
     }
