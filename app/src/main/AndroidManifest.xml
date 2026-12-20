@@ -113,6 +113,11 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".presentation.ui.activity.LanguageActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppTheme.NoSplash" />
+        <activity
             android:name=".presentation.ui.activity.LocationPickerActivity"
             android:exported="false"
             android:theme="@style/AppTheme.NoSplash" />

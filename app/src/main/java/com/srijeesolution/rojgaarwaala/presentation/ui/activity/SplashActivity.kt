@@ -61,6 +61,10 @@ class SplashActivity : AppCompatActivity(),
             loggedIn -> {
                 Intent(this, MainActivity::class.java)
             }
+            // Fresh install: language first, then login.
+            !LanguageActivity.isChosen(this) -> {
+                Intent(this, LanguageActivity::class.java)
+            }
             else -> {
                 Intent(this, LoginActivity::class.java)
             }
