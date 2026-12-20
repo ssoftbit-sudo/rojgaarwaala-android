@@ -16,7 +16,7 @@ class RojgaarwalaApplication : Application(), DefaultLifecycleObserver {
     override fun onCreate() {
         super<Application>.onCreate()
         instance = this
-        Lang.ensureDefault()
+        Lang.ensureDefault(this)
 
         try {
             FirebaseApp.initializeApp(this)

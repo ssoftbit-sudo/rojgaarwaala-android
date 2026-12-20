@@ -1,5 +1,9 @@
 package com.srijeesolution.rojgaarwaala.utils
 
+import android.app.LocaleManager
+import android.content.Context
+import android.os.Build
+import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 
@@ -25,8 +29,20 @@ object Lang {
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language))
     }
 
-    /** First launch: Hindi, even on an English phone. */
-    fun ensureDefault() {
+    /**
+     * First launch: Hindi, even on an English phone.
+     * On Android 13+ AppCompat cannot reach the system store from Application.onCreate
+     * (no activity yet), so the empty list was never filled: code-built text read Hindi
+     * while XML text followed an English phone. Ask the system directly there.
+     */
+    fun ensureDefault(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val manager = context.getSystemService(LocaleManager::class.java) ?: return
+            if (manager.applicationLocales.isEmpty) {
+                manager.applicationLocales = LocaleList.forLanguageTags(HINDI)
+            }
+            return
+        }
         if (AppCompatDelegate.getApplicationLocales().isEmpty) set(HINDI)
     }
 }
