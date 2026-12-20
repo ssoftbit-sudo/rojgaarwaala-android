@@ -73,7 +73,7 @@ class ReelsViewModel @Inject constructor(
                         feed.accept(page, data?.items.orEmpty(), data?.pagination?.hasMore == true)
                         // सब: home's टॉप वीडियो lead, same order as on home.
                         val top = if (categoryId == null) com.srijeesolution.rojgaarwaala.utils.ReelsPin.topVideos else emptyList()
-                        val lead = listOfNotNull(pinned).filter { categoryId == null || it.categoryId == categoryId } + top.filter { it.id != pinned?.id }
+                        val lead = listOfNotNull(pinned).filter { categoryId == null || it.categoryId == categoryId } + top.filter { it.id != pinned?.id && isRecent(it.createdAt) }
                         _state.postValue(State(items = com.srijeesolution.rojgaarwaala.utils.ReelsPin.merge(lead, feed.items), categoryId = categoryId))
                     }
                     is ApiResult.Error -> _state.postValue(_state.value?.copy(loading = false, error = true))
@@ -82,4 +82,13 @@ class ReelsViewModel @Inject constructor(
             }
         }
     }
+
+    /** Reels show job videos from the last 50 days only, the same rule as the server's feed. */
+    private fun isRecent(createdAt: String?): Boolean {
+        val day = createdAt?.take(10) ?: return false
+        val date = runCatching { java.time.LocalDate.parse(day) }.getOrNull() ?: return false
+        return !date.isBefore(java.time.LocalDate.now().minusDays(MAX_AGE_DAYS))
+    }
+
+    private companion object { const val MAX_AGE_DAYS = 50L }
 }
