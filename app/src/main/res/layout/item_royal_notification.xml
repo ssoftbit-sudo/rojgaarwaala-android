@@ -22,10 +22,11 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
+        <!-- Title and the action button share the top line, so the card is one line shorter. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
+            android:gravity="top"
             android:orientation="horizontal">
 
             <TextView
@@ -39,10 +40,29 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/royalNotifAction"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_royal_button_green"
+                android:gravity="center"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
                 android:id="@+id/royalNotifTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
 
@@ -50,7 +70,7 @@
                 android:id="@+id/royalNotifDot"
                 android:layout_width="8dp"
                 android:layout_height="8dp"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="6dp"
                 android:background="@drawable/bg_reel_badge" />
         </LinearLayout>
 
@@ -62,18 +82,5 @@
             android:maxLines="3"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/royalNotifAction"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_royal_button_green"
-            android:gravity="center"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:textColor="@color/white"
-            android:textSize="13sp"
-            android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>
