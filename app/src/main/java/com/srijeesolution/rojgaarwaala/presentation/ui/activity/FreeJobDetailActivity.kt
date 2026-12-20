@@ -33,6 +33,8 @@ class FreeJobDetailActivity : AppCompatActivity(), ManualEdgeToEdge {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_free_job_detail)
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+        // Light page under the status bar: dark icons.
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true
         val job = readJob() ?: run { finish(); return }
         this.job = job
         val category = intent.getStringExtra(EXTRA_CATEGORY).orEmpty()

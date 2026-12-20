@@ -52,18 +52,11 @@ object RoyalChrome {
         }
     }
 
-    /** Green under the status bar, the page colour below it. */
+    /** No green strip any more: the page colour runs under the status bar, with dark icons. */
     private fun greenStatusStrip(root: View) {
-        val ctx = root.context
-        val page = (root.background as? ColorDrawable)?.color ?: ContextCompat.getColor(ctx, R.color.app_background)
-        val green = ContextCompat.getColor(ctx, R.color.royal_green_dark)
-        val layers = LayerDrawable(arrayOf(ColorDrawable(page), ColorDrawable(green)))
-        root.background = layers
-        root.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
-            val top = ViewCompat.getRootWindowInsets(v)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
-            layers.setLayerHeight(1, top)
-            layers.setLayerGravity(1, android.view.Gravity.TOP)
-        }
+        val activity = root.context as? Activity ?: return
+        androidx.core.view.WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+            .isAppearanceLightStatusBars = true
     }
 
     private fun findHeader(activity: Activity, root: View): Pair<ViewGroup, View?>? {
@@ -98,81 +91,82 @@ object RoyalChrome {
         ViewCompat.requestApplyInsets(header)
     }
 
+    /**
+     * Design "bina header": no green bar. The page colour shows through, the back
+     * button is a white circle with a green arrow, the title is big and green and
+     * the lines under it are grey.
+     */
     private fun styleHeader(header: ViewGroup, back: View?) {
         val ctx = header.context
         val dp = ctx.resources.displayMetrics.density
         fun px(v: Int) = (v * dp).toInt()
-        val white = Color.WHITE
+        val green = ContextCompat.getColor(ctx, R.color.royal_green)
 
-        // Reach the screen edges even when the parent has side padding.
         val parent = header.parent as? ViewGroup
         (header.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
-            val padL = parent?.paddingLeft ?: 0
-            val padR = parent?.paddingRight ?: 0
-            lp.leftMargin = -padL
-            lp.rightMargin = -padR
-            lp.bottomMargin = lp.bottomMargin + px(8)
-            // A fixed-height bar (56dp, actionBarSize) would clip the taller hero.
+            lp.leftMargin = -(parent?.paddingLeft ?: 0)
+            lp.rightMargin = -(parent?.paddingRight ?: 0)
             if (lp.height > 0) lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
             header.layoutParams = lp
         }
-        header.background = ContextCompat.getDrawable(ctx, R.drawable.bg_royal_hero)
-        header.setPadding(
-            maxOf(header.paddingLeft, px(16)),
-            maxOf(header.paddingTop, px(14)),
-            maxOf(header.paddingRight, px(16)),
-            maxOf(header.paddingBottom, px(20)),
-        )
-        header.minimumHeight = px(72)
+        header.background = null
+        header.setPadding(maxOf(header.paddingLeft, px(16)), maxOf(header.paddingTop, px(10)),
+            maxOf(header.paddingRight, px(16)), maxOf(header.paddingBottom, px(8)))
         header.elevation = 0f
         (header as? Toolbar)?.apply {
-            setTitleTextColor(white)
-            setSubtitleTextColor(0xCCFFFFFF.toInt())
-            navigationIcon?.mutate()?.setTint(white)
-            // The up arrow is added after setSupportActionBar, so style it a frame later:
-            // white arrow in the same glass circle as the other screens.
+            setTitleTextColor(green)
+            setSubtitleTextColor(SUB_GREY)
+            navigationIcon?.mutate()?.setTint(green)
             post {
-                navigationIcon?.mutate()?.setTint(white)
+                navigationIcon?.mutate()?.setTint(green)
                 for (i in 0 until childCount) {
-                    val b = getChildAt(i) as? ImageButton ?: continue
-                    if (b.drawable == null || b.drawable !== navigationIcon) continue
-                    val inset = px(9)
-                    b.background = android.graphics.drawable.InsetDrawable(GradientDrawable().apply {
-                        shape = GradientDrawable.OVAL
-                        setColor(0x26FFFFFF)
-                        setStroke(px(1), 0x33FFFFFF)
-                    }, inset)
+                    val c = getChildAt(i)
+                    if (c is ImageButton && c.drawable != null && c.drawable === navigationIcon) {
+                        c.background = android.graphics.drawable.InsetDrawable(backCircle(px(1)), px(9))
+                    }
+                    if (c is TextView) { c.textSize = 22f; c.setTypeface(c.typeface, android.graphics.Typeface.BOLD) }
                 }
             }
         }
 
         if (back is ImageView) {
             back.setImageResource(R.drawable.ic_arrow_back_white)
-            back.imageTintList = ColorStateList.valueOf(white)
+            back.imageTintList = ColorStateList.valueOf(green)
             back.clearColorFilter()
-            back.background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(0x26FFFFFF)
-                setStroke(px(1), 0x33FFFFFF)
-            }
+            back.background = backCircle(px(1))
             back.setPadding(px(8), px(8), px(8), px(8))
             back.layoutParams = back.layoutParams.apply { width = px(38); height = px(38) }
         } else if (back is TextView) {
-            back.setTextColor(white)
+            back.setTextColor(green)
         }
-        header.whitenText(skip = back)
+        header.greenText(skip = back, green = green)
     }
 
-    /** Titles and plain lines turn white; chips and buttons with their own background keep theirs. */
-    private fun View.whitenText(skip: View?) {
+    private fun backCircle(stroke: Int) = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setColor(Color.WHITE)
+        setStroke(stroke, LINE)
+    }
+
+    /** Big titles turn green and bold; small lines grey. Chips and buttons with their own background keep theirs. */
+    private fun View.greenText(skip: View?, green: Int) {
         if (this === skip) return
         when (this) {
             is TextView -> if (background == null) {
                 val big = textSize >= 16 * resources.displayMetrics.scaledDensity
-                setTextColor(if (big) Color.WHITE else 0xD9FFFFFF.toInt())
+                if (big) {
+                    setTextColor(green)
+                    if (textSize < 22 * resources.displayMetrics.scaledDensity) textSize = 22f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                } else {
+                    setTextColor(SUB_GREY)
+                }
             }
-            is ImageView -> if (background == null) imageTintList = ColorStateList.valueOf(Color.WHITE)
-            is ViewGroup -> for (i in 0 until childCount) getChildAt(i).whitenText(skip)
+            is ImageView -> if (background == null) imageTintList = ColorStateList.valueOf(green)
+            is ViewGroup -> for (i in 0 until childCount) getChildAt(i).greenText(skip, green)
         }
     }
+
+    private const val SUB_GREY = 0xFF7A7363.toInt()
+    private const val LINE = 0xFFE6E1D5.toInt()
 }

@@ -695,14 +695,14 @@ class DayJobHomeActivity : AppCompatActivity() {
             setBackgroundColor(0xFFF6F4EF.toInt())
             addView(android.widget.LinearLayout(context).apply {
                 orientation = android.widget.LinearLayout.VERTICAL
-                setBackgroundResource(R.drawable.bg_royal_hero)
-                setPadding(dp(18), dp(60), dp(18), dp(24))
-                addView(tv(Lang.t("1 दिन का काम", "1 Day Job"), 22f, android.graphics.Color.WHITE, bold = true))
-                addView(tv(if (changeOnly) Lang.t("अपना काम बदलें", "Change your work") else Lang.t("पहली बार · बस 3 सवाल", "First time · just 3 questions"), 13f, ContextCompat.getColor(context, R.color.royal_gold)))
+                setPadding(dp(18), dp(60), dp(18), dp(10))
+                addView(tv(Lang.t("1 दिन का काम", "1 Day Job"), 24f, ContextCompat.getColor(context, R.color.royal_green), bold = true))
+                addView(tv(if (changeOnly) Lang.t("अपना काम बदलें", "Change your work") else Lang.t("पहली बार · बस 3 सवाल", "First time · just 3 questions"), 13f, 0xFF7A7363.toInt()))
             })
             addView(android.widget.ScrollView(context).apply { addView(body) }, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
         }
         dialog.setContentView(page)
+        dialog.window?.let { androidx.core.view.WindowCompat.getInsetsController(it, it.decorView).isAppearanceLightStatusBars = true }
         // Back on the first screen leaves 1 दिन का काम, like the home tile was never tapped.
         dialog.setOnCancelListener { if (!changeOnly && !meta.worker.registered) finish() }
         dialog.show()
@@ -794,14 +794,14 @@ class DayJobHomeActivity : AppCompatActivity() {
             setBackgroundColor(0xFFF6F4EF.toInt())
             addView(android.widget.LinearLayout(context).apply {
                 orientation = android.widget.LinearLayout.VERTICAL
-                setBackgroundResource(R.drawable.bg_royal_hero)
-                setPadding(dp(18), dp(60), dp(18), dp(24))
-                addView(label(Lang.t("काम की ख़बर कहाँ से?", "Job alerts from where?"), 22f, white, bold = true))
-                addView(label(Lang.t("आपके चुने काम ($tradeNames) की ही ख़बर", "Only for your work ($tradeNames)"), 13f, ContextCompat.getColor(context, R.color.royal_gold)))
+                setPadding(dp(18), dp(60), dp(18), dp(10))
+                addView(label(Lang.t("काम की ख़बर कहाँ से?", "Job alerts from where?"), 24f, ContextCompat.getColor(context, R.color.royal_green), bold = true))
+                addView(label(Lang.t("आपके चुने काम ($tradeNames) की ही ख़बर", "Only for your work ($tradeNames)"), 13f, 0xFF7A7363.toInt()))
             })
             addView(android.widget.ScrollView(context).apply { addView(root) }, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
         }
         dialog.setContentView(page)
+        dialog.window?.let { androidx.core.view.WindowCompat.getInsetsController(it, it.decorView).isAppearanceLightStatusBars = true }
         dialog.show()
     }
 

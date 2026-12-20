@@ -19,19 +19,18 @@
                 android:id="@+id/detailRoyalHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_royal_hero"
-                android:gravity="center_vertical"
+                                android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="16dp"
                 android:paddingTop="44dp"
-                android:paddingBottom="22dp"
+                android:paddingBottom="8dp"
                 android:visibility="gone">
 
                 <ImageButton
                     android:id="@+id/detailRoyalBack"
                     android:layout_width="44dp"
                     android:layout_height="44dp"
-                    android:background="@drawable/bg_royal_icon_glass"
+                    android:background="@drawable/bg_plain_back_circle"
                     android:contentDescription="@string/ui_0557fa92"
                     android:src="@drawable/ic_arrow_back_royal" />
 
@@ -46,15 +45,15 @@
                         android:id="@+id/detailRoyalTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@android:color/white"
-                        android:textSize="21sp"
+                        android:textColor="@color/royal_green"
+                        android:textSize="23sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/detailRoyalSub"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/royal_gold"
+                        android:textColor="#7A7363"
                         android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>

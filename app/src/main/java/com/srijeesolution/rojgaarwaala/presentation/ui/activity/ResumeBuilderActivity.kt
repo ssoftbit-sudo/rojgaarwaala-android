@@ -229,8 +229,13 @@ class ResumeBuilderActivity : AppCompatActivity() {
                 textSize = 12f
                 gravity = android.view.Gravity.CENTER
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
-                setBackgroundResource(if (idx <= n) R.drawable.bg_resume_step_on else R.drawable.bg_royal_chip_glass)
-                setTextColor(if (idx <= n) 0xFF3A2600.toInt() else 0xFFFFFFFF.toInt())
+                // No green header any more: done/current steps are green pills, the rest white.
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = 16 * d
+                    setColor(if (idx <= n) getColor(R.color.royal_green) else 0xFFFFFFFF.toInt())
+                    if (idx > n) setStroke(d.toInt().coerceAtLeast(1), 0xFFE6E1D5.toInt())
+                }
+                setTextColor(if (idx <= n) 0xFFFFFFFF.toInt() else 0xFF7A7363.toInt())
                 alpha = if (idx < n) 0.75f else 1f
                 layoutParams = android.widget.LinearLayout.LayoutParams(0, (32 * d).toInt(), 1f).apply {
                     if (i > 0) marginStart = (6 * d).toInt()
