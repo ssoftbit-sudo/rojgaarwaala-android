@@ -63,7 +63,7 @@ class DayJobSearchingActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val white = ContextCompat.getColor(this, R.color.text_primary)
+        val white = ContextCompat.getColor(this, R.color.day_job_card_2)
         val yellow = ContextCompat.getColor(this, R.color.brand_color_yellow)
         val pad = DayJobUi.dp(this, 20)
         val page = LinearLayout(this).apply {
@@ -202,7 +202,7 @@ class DayJobSearchingActivity : AppCompatActivity() {
         row.addView(TextView(this).apply {
             text = "✅ ${b.name ?: "मज़दूर"} ने काम ले लिया\n$facts"
             textSize = 15f
-            setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+            setTextColor(ContextCompat.getColor(context, R.color.day_job_card_2))
         })
         if (!first) {
             row.scaleX = 0.6f
