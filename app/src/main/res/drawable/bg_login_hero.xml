@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Login hero: deep green with soft gold glow and rings. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient android:angle="300" android:startColor="#06251B" android:centerColor="#0F4D3A" android:endColor="#1A8060" />
+            <corners android:bottomLeftRadius="36dp" android:bottomRightRadius="36dp" />
+        </shape>
+    </item>
+    <item android:width="320dp" android:height="320dp" android:gravity="top|center_horizontal" android:top="-40dp">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="160dp" android:startColor="#40F6D27A" android:endColor="#00F6D27A" />
+        </shape>
+    </item>
+    <item android:width="240dp" android:height="240dp" android:gravity="top|end" android:right="-110dp" android:top="-70dp">
+        <shape android:shape="oval">
+            <stroke android:width="2dp" android:color="#22F6D27A" />
+        </shape>
+    </item>
+    <item android:width="180dp" android:height="180dp" android:gravity="bottom|start" android:left="-80dp" android:bottom="-40dp">
+        <shape android:shape="oval">
+            <solid android:color="#0FFFFFFF" />
+        </shape>
+    </item>
+</layer-list>

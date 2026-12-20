@@ -52,6 +52,11 @@
     <string name="login_send_otp">OTP भेजें</string>
     <string name="login_sending">भेज रहे हैं...</string>
     <string name="login_sms_note">OTP आपके नंबर पर SMS से आएगा</string>
+    <string name="login_mobile_label">मोबाइल नंबर</string>
+    <string name="login_chip_near">📍 पास की नौकरी</string>
+    <string name="login_chip_day">⚡ 1 दिन का काम</string>
+    <string name="login_chip_video">▶ वीडियो जॉब</string>
+    <string name="login_safe_note">आपका नंबर सुरक्षित है, किसी को नहीं दिखेगा</string>
     <string name="login_invalid_mobile">सही 10 अंकों का मोबाइल नंबर डालें</string>
     <string name="otp_title">OTP डालें</string>
     <string name="otp_sent_to">+91 %1$s पर भेजा गया</string>
