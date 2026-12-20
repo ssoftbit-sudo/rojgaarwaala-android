@@ -83,12 +83,12 @@ class ReelsViewModel @Inject constructor(
         }
     }
 
-    /** Reels show job videos from the last 50 days only, the same rule as the server's feed. */
+    /** Home top videos lead the reels only while new (7 days); older ones come in the feed by age. */
     private fun isRecent(createdAt: String?): Boolean {
         val day = createdAt?.take(10) ?: return false
         val date = runCatching { java.time.LocalDate.parse(day) }.getOrNull() ?: return false
         return !date.isBefore(java.time.LocalDate.now().minusDays(MAX_AGE_DAYS))
     }
 
-    private companion object { const val MAX_AGE_DAYS = 50L }
+    private companion object { const val MAX_AGE_DAYS = 7L }
 }
