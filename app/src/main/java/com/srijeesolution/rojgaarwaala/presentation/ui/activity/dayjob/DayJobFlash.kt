@@ -255,6 +255,11 @@ object DayJobFlash {
                     alpha = 0.85f
                     setPadding(0, dp(8), 0, 0)
                 })
+                val coins = job.workerCoinCost ?: 0
+                if (coins > 0) into.addView(text(context, Lang.t("🪙 $coins coin लगेगा · काम पूरा होने पर ही कटेगा", "🪙 $coins coin · cut only when the work is done"), 13f, R.color.royal_gold, bold = true).apply {
+                    gravity = Gravity.CENTER
+                    setPadding(0, dp(6), 0, 0)
+                })
             }
         }
     }
