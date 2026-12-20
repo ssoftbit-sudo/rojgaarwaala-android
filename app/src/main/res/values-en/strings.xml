@@ -58,6 +58,8 @@
     <string name="login_sending">Sending...</string>
     <string name="login_sms_note">OTP will come by SMS to your number</string>
     <string name="login_invalid_mobile">Enter a valid 10-digit mobile number</string>
+    <string name="otp_box_label">6-digit code</string>
+    <string name="otp_safe_note">Never share your OTP with anyone</string>
     <string name="otp_title">Enter OTP</string>
     <string name="otp_sent_to">Sent to +91 %1$s</string>
     <string name="otp_verify">Verify</string>
