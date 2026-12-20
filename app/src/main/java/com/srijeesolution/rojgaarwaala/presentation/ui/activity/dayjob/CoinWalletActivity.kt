@@ -58,6 +58,7 @@ class CoinWalletActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true
         pendingOrder = savedInstanceState?.getString(STATE_ORDER)
+        pageOpened = savedInstanceState?.getBoolean(STATE_PAGE_OPENED) ?: false
         val root = FrameLayout(this).apply { setBackgroundColor(ContextCompat.getColor(context, R.color.app_background)) }
         val scroll = ScrollView(this).apply { isFillViewport = true }
         body = LinearLayout(this).apply {
@@ -75,11 +76,28 @@ class CoinWalletActivity : AppCompatActivity() {
             insets
         }
         load()
+        if (savedInstanceState == null) handleReturn(intent)
+    }
+
+    /** Back from the gateway's receipt page (forwarded by PaymentActivity). */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleReturn(intent)
+    }
+
+    private fun handleReturn(intent: Intent?) {
+        val order = intent?.getStringExtra(EXTRA_RETURN_ORDER) ?: return
+        intent.removeExtra(EXTRA_RETURN_ORDER)
+        pageOpened = false
+        pendingOrder = order
+        verify(order)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(STATE_ORDER, pendingOrder)
+        outState.putBoolean(STATE_PAGE_OPENED, pageOpened)
     }
 
     override fun onResume() {
@@ -235,9 +253,14 @@ class CoinWalletActivity : AppCompatActivity() {
     }
 
     /** Asks a few times: a UPI payment can take a moment to be confirmed. */
+    private var verifying = false
+
     private fun verify(orderId: String) {
+        if (verifying) return
+        verifying = true
         loading.visibility = View.VISIBLE
         lifecycleScope.launch {
+          try {
             repeat(4) { attempt ->
                 val result = repository.coinVerify(orderId)
                 if (result is DayJobOutcome.Ok && result.data.paid) {
@@ -246,6 +269,12 @@ class CoinWalletActivity : AppCompatActivity() {
                     DayJobUi.toast(this@CoinWalletActivity, Lang.t("✅ ${result.data.coins} coin जुड़ गए। अब ${result.data.balance} coin हैं।", "✅ ${result.data.coins} coins added. You now have ${result.data.balance}."))
                     setResult(RESULT_OK)
                     load()
+                    return@launch
+                }
+                if (result is DayJobOutcome.Ok && result.data.cancelled) {
+                    loading.visibility = View.GONE
+                    pendingOrder = null
+                    DayJobUi.toast(this@CoinWalletActivity, Lang.t("पेमेंट नहीं हुआ, coin नहीं जुड़े। अगर फिर भी पैसे कटे हैं तो coin अपने आप जुड़ जाएँगे।", "Payment not done, no coins added. If money was still taken, coins will be added automatically."))
                     return@launch
                 }
                 if (result is DayJobOutcome.Ok && !result.data.pending) {
@@ -259,6 +288,9 @@ class CoinWalletActivity : AppCompatActivity() {
             loading.visibility = View.GONE
             DayJobUi.toast(this@CoinWalletActivity, Lang.t("पेमेंट पक्का हो रहा है। पैसे कटे हैं तो coin थोड़ी देर में अपने आप जुड़ जाएँगे।", "Confirming the payment. If money was taken, coins will be added shortly."))
             load()
+          } finally {
+            verifying = false
+          }
         }
     }
 
@@ -285,6 +317,8 @@ class CoinWalletActivity : AppCompatActivity() {
 
     companion object {
         private const val STATE_ORDER = "coin_order"
+        private const val STATE_PAGE_OPENED = "coin_page_opened"
+        const val EXTRA_RETURN_ORDER = "coin_return_order"
         fun intent(context: Context) = Intent(context, CoinWalletActivity::class.java)
     }
 }

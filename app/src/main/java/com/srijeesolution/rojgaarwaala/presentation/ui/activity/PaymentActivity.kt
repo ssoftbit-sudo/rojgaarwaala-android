@@ -45,6 +45,10 @@ class PaymentActivity : AppCompatActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    if (forwardCoinReturn(intent)) {
+      finish()
+      return
+    }
     binding = ActivityPaymentBinding.inflate(layoutInflater)
     setContentView(binding.root)
 
@@ -88,6 +92,7 @@ class PaymentActivity : AppCompatActivity() {
 
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
+    if (forwardCoinReturn(intent)) return
     setIntent(intent)
 
     // singleTask: a fresh launch from Apply arrives here when the screen exists.
@@ -98,6 +103,23 @@ class PaymentActivity : AppCompatActivity() {
     // Arrived back from the gateway's receipt page. The status in the deep link
     // is only a hint — the server is the one that decides.
     handleReturn(intent)
+  }
+
+  /**
+   * The gateway sends every payment back to rojgaarwaala://payment. Coin packs
+   * (order ids starting with COIN) belong to the coin wallet, not this screen.
+   */
+  private fun forwardCoinReturn(intent: Intent?): Boolean {
+    val data = intent?.data ?: return false
+    if (data.scheme != RETURN_SCHEME) return false
+    val orderId = data.getQueryParameter("order_id") ?: return false
+    if (!orderId.startsWith("COIN")) return false
+    startActivity(
+      Intent(this, com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob.CoinWalletActivity::class.java)
+        .putExtra(com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob.CoinWalletActivity.EXTRA_RETURN_ORDER, orderId)
+        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+    )
+    return true
   }
 
   private fun handleReturn(intent: Intent?) {

@@ -522,6 +522,7 @@ data class CoinOrder(
 
 data class CoinVerify(
     @SerializedName("paid") val paid: Boolean = false,
+    @SerializedName("cancelled") val cancelled: Boolean = false,
     @SerializedName("pending") val pending: Boolean = false,
     @SerializedName("coins") val coins: Int = 0,
     @SerializedName("balance") val balance: Int = 0,
