@@ -340,8 +340,7 @@ class DayJobDetailActivity : AppCompatActivity() {
                         text = android.text.SpannableStringBuilder(Lang.t("✓  हाँ, ", "✓  Yes, ")).apply {
                             val from = length
                             append(label)
-                            setSpan(android.text.style.BackgroundColorSpan(0xFF1E1E1E.toInt()), from, length, 0)
-                            setSpan(android.text.style.ForegroundColorSpan(android.graphics.Color.WHITE), from, length, 0)
+                            setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), from, length, 0)
                             setSpan(android.text.style.RelativeSizeSpan(1.2f), from, length, 0)
                             append(Lang.t(" बनकर आऊँगा", " — I will come"))
                             if (job.slots.mapNotNull { it.wagePerDay }.distinct().size > 1) slot.wagePerDay?.let { append(" · ₹$it") }

@@ -29,7 +29,7 @@ object RoyalChrome {
 
     /** Back buttons used by the app's screens, in the order they are tried. */
     private val BACK_IDS = listOf(
-        "backButton", "companyBack", "detailBack", "dayJobBack", "myJobsBack", "postBack",
+        "backButton", "companyBack", "dayJobBack", "myJobsBack", "postBack",
         "helpDeskBackButton", "locationBackButton", "mapPinBackButton", "profileBackButton", "resumeBack", "teamBack",
     )
 
