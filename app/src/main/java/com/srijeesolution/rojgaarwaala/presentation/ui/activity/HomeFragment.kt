@@ -664,7 +664,10 @@ class HomeFragment : Fragment() {
         }
         binding.bannerViewPager.visibility = View.VISIBLE
         binding.bannerIndicator.visibility = View.VISIBLE
-        val bannerAdapter = ImagePagerAdapter(ArrayList(bannerList))
+        val bannerAdapter = ImagePagerAdapter(ArrayList(bannerList)) { hold ->
+            // Paused or full screen: stop sliding to the next banner until the user lets go.
+            if (hold) bannerHandler?.removeCallbacksAndMessages(null) else startBannerAutoSlide()
+        }
         binding.bannerViewPager.adapter = bannerAdapter
         setupBannerIndicator()
         startBannerAutoSlide()

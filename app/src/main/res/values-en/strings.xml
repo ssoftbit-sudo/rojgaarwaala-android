@@ -194,4 +194,8 @@
         <item>Account / login issue</item>
         <item>Other complaint</item>
     </string-array>
+    <string name="banner_pause">Pause banner</string>
+    <string name="banner_play">Play banner</string>
+    <string name="banner_full_screen">View full screen</string>
+    <string name="banner_close">Close</string>
 </resources>

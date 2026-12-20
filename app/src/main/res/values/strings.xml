@@ -206,4 +206,8 @@
     <string name="nav_home">होम</string>
     <string name="nav_notifications">सूचनाएँ</string>
     <string name="nav_settings">सेटिंग्स</string>
+    <string name="banner_pause">बैनर रोकें</string>
+    <string name="banner_play">बैनर चलाएँ</string>
+    <string name="banner_full_screen">पूरी स्क्रीन पर देखें</string>
+    <string name="banner_close">बंद करें</string>
 </resources>
