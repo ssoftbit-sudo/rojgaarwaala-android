@@ -155,8 +155,8 @@ class NotificationsFragment : Fragment() {
         val ctx = requireContext()
         val hero = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            // "Bina header" design: no green bar, the page colour shows through.
-            setPadding(dp(18), dp(14), dp(18), dp(6))
+            setBackgroundResource(R.drawable.bg_royal_hero)
+            setPadding(dp(18), dp(14), dp(18), dp(20))
         }
         val baseTop = dp(14)
         ViewCompat.setOnApplyWindowInsetsListener(hero) { v, insets ->
@@ -169,16 +169,16 @@ class NotificationsFragment : Fragment() {
             gravity = Gravity.CENTER_VERTICAL
             addView(TextView(ctx).apply {
                 text = Lang.t("सूचनाएँ", "Notifications")
-                textSize = 24f
+                textSize = 22f
                 setTypeface(typeface, Typeface.BOLD)
-                setTextColor(color(R.color.royal_green))
+                setTextColor(Color.WHITE)
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             })
             addView(TextView(ctx).apply {
                 text = Lang.t("✓ सब पढ़ लिया", "✓ Mark all read")
                 textSize = 13f
                 setTypeface(typeface, Typeface.BOLD)
-                setTextColor(color(R.color.royal_gold_deep))
+                setTextColor(color(R.color.royal_gold))
                 setPadding(dp(8), dp(6), 0, dp(6))
                 setOnClickListener {
                     InAppNotificationStore.markAllRead(sharedPrefs)
@@ -188,7 +188,7 @@ class NotificationsFragment : Fragment() {
         })
         subtitle = TextView(ctx).apply {
             textSize = 13f
-            setTextColor(0xFF7A7363.toInt())
+            setTextColor(0xCCFFFFFF.toInt())
             setPadding(0, dp(4), 0, 0)
         }
         hero.addView(subtitle)

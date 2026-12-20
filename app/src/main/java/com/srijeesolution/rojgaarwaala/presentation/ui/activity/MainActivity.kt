@@ -406,7 +406,7 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         mainToolbar.visibility = if (index in setOf(MainTabs.REELS, MainTabs.HOME, MainTabs.SETTINGS, MainTabs.NOTIFICATIONS, MainTabs.PROFILE, MainTabs.FREE_JOB, MainTabs.ADD_JOB)) View.GONE else View.VISIBLE
         // Profile and Post a job have no green header: dark status-bar icons on the light page.
         androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars =
-            index == MainTabs.PROFILE || index == MainTabs.ADD_JOB || index == MainTabs.NOTIFICATIONS
+            index == MainTabs.PROFILE || index == MainTabs.ADD_JOB
         // Screens opened from More (Profile, Post a job) have a back arrow, not the bottom bar.
         (bottomNav.parent as? View)?.visibility = if (index in MainTabs.bottomOrder) View.VISIBLE else View.GONE
         // Search left the home header in the Royal design.
