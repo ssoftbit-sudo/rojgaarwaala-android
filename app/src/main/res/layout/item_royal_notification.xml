@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One notification card (design 8k). Unread: pale gold with a red dot. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
@@ -22,7 +23,6 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <!-- Title and the action button share the top line, so the card is one line shorter. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -39,18 +39,6 @@
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/royalNotifAction"
-                android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/bg_royal_button_green"
-                android:gravity="center"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
-                android:textColor="@color/white"
-                android:textSize="13sp"
-                android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
@@ -83,4 +71,14 @@
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
     </LinearLayout>
+
+    <!-- A quiet › on the right; the whole card opens the alert. -->
+    <ImageView
+        android:id="@+id/royalNotifAction"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="8dp"
+        android:src="@drawable/ic_chevron_right_settings"
+        app:tint="@color/royal_green" />
 </LinearLayout>

@@ -329,8 +329,8 @@ class NotificationsFragment : Fragment() {
             }
             v.findViewById<TextView>(R.id.royalNotifTime).visibility = View.GONE
             v.findViewById<View>(R.id.royalNotifDot).visibility = View.GONE
-            v.findViewById<TextView>(R.id.royalNotifAction).apply {
-                text = action
+            v.findViewById<View>(R.id.royalNotifAction).apply {
+                contentDescription = action
                 visibility = if (item.type.isBlank()) View.GONE else View.VISIBLE
                 setOnClickListener { open(item) }
             }
