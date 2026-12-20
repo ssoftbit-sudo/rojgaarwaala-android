@@ -404,6 +404,8 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         // Reels run edge to edge like the design; every other tab keeps the header.
         // Reels run edge to edge; Home has its own Royal hero.
         mainToolbar.visibility = if (index in setOf(MainTabs.REELS, MainTabs.HOME, MainTabs.SETTINGS, MainTabs.NOTIFICATIONS, MainTabs.PROFILE, MainTabs.FREE_JOB, MainTabs.ADD_JOB)) View.GONE else View.VISIBLE
+        // Screens opened from More (Profile, Post a job) have a back arrow, not the bottom bar.
+        (bottomNav.parent as? View)?.visibility = if (index in MainTabs.bottomOrder) View.VISIBLE else View.GONE
         // Search left the home header in the Royal design.
         mainSearchRow.visibility = View.GONE
         toolbarTitle.alpha = if (isHome) 1f else 0.92f
