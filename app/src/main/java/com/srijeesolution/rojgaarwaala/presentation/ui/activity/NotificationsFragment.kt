@@ -314,12 +314,21 @@ class NotificationsFragment : Fragment() {
                 background = GradientDrawable().apply { cornerRadius = dp(14).toFloat(); setColor(tint) }
             }
             v.findViewById<TextView>(R.id.royalNotifTitle).text = item.title.ifBlank { getString(R.string.app_name) }
-            v.findViewById<TextView>(R.id.royalNotifBody).apply {
-                text = item.body
-                visibility = if (item.body.isBlank()) View.GONE else View.VISIBLE
+            // "2 दिन · message" on one line: the time leads the message, a red dot if unread.
+            v.findViewById<TextView>(R.id.royalNotifBody).text = android.text.SpannableStringBuilder().apply {
+                val ago = NotificationGroups.shortAgo(item.receivedAt)
+                append(ago)
+                setSpan(android.text.style.RelativeSizeSpan(0.85f), 0, length, 0)
+                setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, length, 0)
+                if (!item.read) {
+                    val at = length
+                    append(" ●")
+                    setSpan(android.text.style.ForegroundColorSpan(0xFFD32F2F.toInt()), at, length, 0)
+                }
+                if (item.body.isNotBlank()) append("  ·  ").append(item.body)
             }
-            v.findViewById<TextView>(R.id.royalNotifTime).text = NotificationGroups.shortAgo(item.receivedAt)
-            v.findViewById<View>(R.id.royalNotifDot).visibility = if (item.read) View.GONE else View.VISIBLE
+            v.findViewById<TextView>(R.id.royalNotifTime).visibility = View.GONE
+            v.findViewById<View>(R.id.royalNotifDot).visibility = View.GONE
             v.findViewById<TextView>(R.id.royalNotifAction).apply {
                 text = action
                 visibility = if (item.type.isBlank()) View.GONE else View.VISIBLE
