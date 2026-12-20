@@ -95,6 +95,40 @@ class AddJobFragment : Fragment() {
         uri?.let { handleLogoSelection(it) }
     }
 
+    /** Which slot ("image" or "logo") the camera photo is for, and where it is written. */
+    private var cameraTarget: String? = null
+    private var cameraUri: Uri? = null
+
+    private val cameraLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
+        val uri = cameraUri
+        if (taken && uri != null) {
+            if (cameraTarget == "logo") handleLogoSelection(uri) else handleImageSelection(uri)
+        }
+    }
+
+    private fun takePhoto(target: String) {
+        // A sub-folder, so copying the photo into cacheDir afterwards never writes onto itself.
+        val dir = File(requireContext().cacheDir, "job_camera").apply { mkdirs() }
+        val file = File(dir, "job_${target}_${System.currentTimeMillis()}.jpg")
+        val uri = androidx.core.content.FileProvider.getUriForFile(
+            requireContext(), "${requireContext().packageName}.fileprovider", file
+        )
+        cameraTarget = target
+        cameraUri = uri
+        runCatching { cameraLauncher.launch(uri) }.onFailure {
+            Toast.makeText(requireContext(), Lang.t("कैमरा नहीं खुला", "Could not open the camera"), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Lets the poster take a fresh photo or pick one they already have. */
+    private fun askPhotoSource(target: String, pickFromGallery: () -> Unit) {
+        val options = arrayOf(Lang.t("📷 कैमरा से फ़ोटो लें", "📷 Take a photo"), Lang.t("🖼️ गैलरी से चुनें", "🖼️ Choose from gallery"))
+        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle(if (target == "logo") Lang.t("कंपनी का लोगो", "Company logo") else Lang.t("काम की जगह की फ़ोटो", "Workplace photo"))
+            .setItems(options) { _, which -> if (which == 0) takePhoto(target) else pickFromGallery() }
+            .show()
+    }
+
     private val jobMapPinLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -218,9 +252,7 @@ class AddJobFragment : Fragment() {
             jobMapPinLauncher.launch(intent)
         }
         binding.publishAllChhattisgarhBtn.setOnClickListener {
-            jobPinLat = null
-            jobPinLng = null
-            jobPinAddress = null
+            // The map pin is the company's own place, so it stays even when the job shows everywhere.
             companyJobLocations.clear()
             companyJobLocations.add(HomeLocationDefaults.ALL_CHHATTISGARH)
             renderCompanyLocationChips()
@@ -420,6 +452,11 @@ class AddJobFragment : Fragment() {
             errors.add(getString(R.string.field_is_required, Lang.t("कम से कम एक जगह", "At least one location")))
         }
 
+        // New jobs must carry the company's place on the map. Old jobs being edited may not have one.
+        if (updateJobId == null && (jobPinLat == null || jobPinLng == null)) {
+            errors.add(Lang.t("नक्शे पर काम की जगह का पिन लगाएँ", "Put the job's place pin on the map"))
+        }
+
         if (errors.isNotEmpty()) {
             showValidationErrors(errors)
             binding.scrollView.post {
@@ -548,19 +585,23 @@ class AddJobFragment : Fragment() {
         }
         
         binding.uploadImageBtn.setOnClickListener {
-            imageLauncher.launch(
-                androidx.activity.result.PickVisualMediaRequest(
-                    ActivityResultContracts.PickVisualMedia.ImageOnly
+            askPhotoSource("image") {
+                imageLauncher.launch(
+                    androidx.activity.result.PickVisualMediaRequest(
+                        ActivityResultContracts.PickVisualMedia.ImageOnly
+                    )
                 )
-            )
+            }
         }
         
         binding.uploadLogoBtn.setOnClickListener {
-            logoLauncher.launch(
-                androidx.activity.result.PickVisualMediaRequest(
-                    ActivityResultContracts.PickVisualMedia.ImageOnly
+            askPhotoSource("logo") {
+                logoLauncher.launch(
+                    androidx.activity.result.PickVisualMediaRequest(
+                        ActivityResultContracts.PickVisualMedia.ImageOnly
+                    )
                 )
-            )
+            }
         }
     }
 
