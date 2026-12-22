@@ -114,11 +114,11 @@ class DayJobHomeActivity : AppCompatActivity() {
         })
     }
 
-    /** ⭐ rating · jobs done · profile % · coins (tap: wallet). */
+    /** ⭐ rating · jobs done · profile %. No coins: 1 Day Job is free for workers. */
     private fun buildStats(meta: DayJobMeta, coins: Int? = lastCoins) {
         val box = binding.dayJobStats
         box.removeAllViews()
-        box.visibility = View.VISIBLE
+        box.visibility = if (hasBooked) View.GONE else View.VISIBLE
         val dp = { v: Int -> DayJobUi.dp(this, v) }
         box.background = android.graphics.drawable.GradientDrawable().apply {
             cornerRadius = dp(16).toFloat(); setColor(android.graphics.Color.WHITE); setStroke(dp(1), 0xFFEAD9A8.toInt())
@@ -126,10 +126,9 @@ class DayJobHomeActivity : AppCompatActivity() {
         val w = meta.worker
         val rating = w.ratingAvg?.takeIf { w.ratingCount > 0 }?.let { "⭐ " + String.format(java.util.Locale.US, "%.1f", it) } ?: "⭐ –"
         listOf(
-            Triple(rating, Lang.t("रेटिंग", "Rating"), null),
+            Triple<String, String, (() -> Unit)?>(rating, Lang.t("रेटिंग", "Rating"), null),
             Triple("$jobsDone", Lang.t("कुल काम", "Jobs done"), null),
             Triple("${w.profilePercent}%", Lang.t("प्रोफ़ाइल", "Profile"), null),
-            Triple("🪙 ${coins ?: "–"}", "coin", { startActivity(CoinWalletActivity.intent(this)) }),
         ).forEachIndexed { i, (value, label, go) ->
             if (i > 0) box.addView(View(this).apply {
                 setBackgroundColor(0xFFEFE6CC.toInt())
@@ -603,7 +602,7 @@ class DayJobHomeActivity : AppCompatActivity() {
         val group = binding.dayJobWorkerTrades
         group.removeAllViews()
         meta.trades.forEach { trade ->
-            group.addView(DayJobUi.chip(this, trade.label, trade.key in meta.worker.trades).apply {
+            group.addView(DayJobUi.chip(this, trade.label, meta.worker.registered && trade.key in meta.worker.trades).apply {
                 tag = trade.key
                 // Big Royal tiles: green when picked.
                 val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
@@ -847,14 +846,16 @@ class DayJobHomeActivity : AppCompatActivity() {
     private fun isYesToday() = meta?.worker?.isAvailable == true
 
     /** Map, new work and the "said no" list show only while the worker is free today. */
-    private fun showFindArea(yes: Boolean) {
+    private fun showFindArea(want: Boolean) {
+        // A booked worker sees only that job's steps; the map comes back once it is done or cancelled.
+        val yes = want && !hasBooked
         val show = if (yes) View.VISIBLE else View.GONE
         binding.dayJobMap.visibility = show
         binding.dayJobMapNote.visibility = show
         binding.dayJobListTitle.visibility = show
         binding.dayJobWorkerList.visibility = show
         showWaitNote(yes)
-        restNote?.visibility = if (yes) View.GONE else View.VISIBLE
+        restNote?.visibility = if (yes || hasBooked) View.GONE else View.VISIBLE
         if (!yes) {
             binding.dayJobSeeAll.visibility = View.GONE
             binding.dayJobWorkerEmpty.visibility = View.GONE
@@ -870,7 +871,7 @@ class DayJobHomeActivity : AppCompatActivity() {
     private fun showAlertBar(yes: Boolean) {
         val bar = binding.dayJobAlertBar
         shine?.cancel(); blink?.cancel()
-        bar.visibility = View.VISIBLE
+        bar.visibility = if (hasBooked) View.GONE else View.VISIBLE
         if (!yes) {
             bar.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
                 intArrayOf(0xFF5B6660.toInt(), 0xFF454D49.toInt())).apply { cornerRadius = DayJobUi.dp(this@DayJobHomeActivity, 14).toFloat() }
@@ -961,12 +962,23 @@ class DayJobHomeActivity : AppCompatActivity() {
     }
 
     /** Booked work: the whole way from yes to Job Done + stars, step by step, on this screen. */
+    /** Booked: only the header and the job's steps. Not booked: duty strip, menu, map, stats. */
+    private fun bookedLook() {
+        if (mode != MODE_WORK) return
+        val free = if (hasBooked) View.GONE else View.VISIBLE
+        binding.dayJobAlertBar.visibility = free
+        binding.dayJobMenu.visibility = free
+        binding.dayJobStats.visibility = free
+        showFindArea(isYesToday())
+    }
+
     private fun showActive(live: List<DayJob>) {
         val box = binding.dayJobActiveBox
         box.removeAllViews()
         box.visibility = if (live.isEmpty()) View.GONE else View.VISIBLE
         hasBooked = live.isNotEmpty()
         if (hasBooked) waitNote?.visibility = View.GONE
+        bookedLook()
         val dp = { v: Int -> DayJobUi.dp(this, v) }
         val green = ContextCompat.getColor(this, R.color.royal_green)
         val grey = 0xFFA89F88.toInt()
@@ -1121,7 +1133,8 @@ class DayJobHomeActivity : AppCompatActivity() {
         val meta = meta ?: return
         if (wizard?.isShowing == true || isFinishing) return
         val dp = { v: Int -> DayJobUi.dp(this, v) }
-        val chosen = meta.worker.trades.toMutableSet()
+        // Setting up: nothing is picked, the worker picks. Changing work: start from what is saved.
+        val chosen = (if (changeOnly) meta.worker.trades else emptyList()).toMutableSet()
         val dialog = android.app.Dialog(this, android.R.style.Theme_Material_Light_NoActionBar)
         wizard = dialog
         fun tv(text: String, size: Float, color: Int, bold: Boolean = false) = android.widget.TextView(this).apply {
