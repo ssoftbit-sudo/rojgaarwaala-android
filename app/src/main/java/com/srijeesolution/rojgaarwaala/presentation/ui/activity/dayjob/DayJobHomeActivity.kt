@@ -187,9 +187,22 @@ class DayJobHomeActivity : AppCompatActivity() {
             cornerRadius = dp(20).toFloat(); setStroke(dp(1), 0x99E8C672.toInt()); setColor(0x14FFFFFF)
         } else ContextCompat.getDrawable(this, R.drawable.bg_free_job_map_button)
         binding.dayJobHelp.setTextColor(if (work) 0xFFF7D886.toInt() else ContextCompat.getColor(this, R.color.accent))
-        binding.dayJobHelp.textSize = if (work) 13f else 14f
+        binding.dayJobHelp.textSize = if (work) 18f else 14f
+        // Work side: the name sits in the header and help is a small "?" circle.
+        binding.dayJobHelp.text = if (work) "?" else getString(R.string.ui_2e04b3ca)
+        binding.dayJobHelp.contentDescription = getString(R.string.ui_2e04b3ca)
+        binding.dayJobHelp.layoutParams = binding.dayJobHelp.layoutParams.apply { width = if (work) dp(40) else android.view.ViewGroup.LayoutParams.WRAP_CONTENT }
+        binding.dayJobHelp.setPadding(if (work) 0 else dp(12), 0, if (work) 0 else dp(12), 0)
+        if (work) (binding.dayJobHelp.background as? android.graphics.drawable.GradientDrawable)?.shape = android.graphics.drawable.GradientDrawable.OVAL
+        binding.dayJobTitle.visibility = if (work) View.GONE else View.VISIBLE
+        binding.dayJobHero.visibility = if (work) View.VISIBLE else View.GONE
         if (!work || lookDone) return
         lookDone = true
+        // The name row moves from the card up into the header, in place of the title.
+        val hero = binding.dayJobHero
+        (hero.parent as android.view.ViewGroup).removeView(hero)
+        val header = bar as android.view.ViewGroup
+        header.addView(hero, header.indexOfChild(binding.dayJobTitle), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(10) })
         // Name card: full width, joined to the green bar, round only at the bottom.
         val panel = binding.dayJobWorkerPanel
         (binding.dayJobWorkerStatus.layoutParams as LinearLayout.LayoutParams).topMargin = 0
@@ -212,7 +225,9 @@ class DayJobHomeActivity : AppCompatActivity() {
         }
         card.setPadding(dp(16), dp(4), dp(16), dp(16))
         // Only the strip remains: hide the big question and its note.
-        (card.getChildAt(1) as? View)?.visibility = View.GONE
+        (0 until card.childCount).map { card.getChildAt(it) }
+            .firstOrNull { it is android.widget.TextView && it.text?.toString() == getString(R.string.dj_need_work_today) }
+            ?.visibility = View.GONE
         binding.dayJobReadyNote.visibility = View.GONE
         // Move the two answers into the strip as a small switch.
         val row = binding.dayJobYesToday.parent as LinearLayout
