@@ -118,7 +118,8 @@
                         android:id="@+id/dayJobSteps"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal" />
+                        android:orientation="horizontal"
+                        android:visibility="gone" />
 
                     <!-- First time: what work can you do? -->
                     <LinearLayout
@@ -195,6 +196,15 @@
                             android:orientation="vertical"
                             android:padding="18dp">
 
+                            <!-- Name, work and area of the worker. -->
+                            <LinearLayout
+                                android:id="@+id/dayJobHero"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="12dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal" />
+
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -245,7 +255,43 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:visibility="gone" />
+
+                            <!-- Yes: a bar that keeps moving, "free today". -->
+                            <FrameLayout
+                                android:id="@+id/dayJobAlertBar"
+                                android:layout_width="match_parent"
+                                android:layout_height="40dp"
+                                android:layout_marginTop="14dp"
+                                android:background="@drawable/bg_royal_pill_gold"
+                                android:clipChildren="true"
+                                android:clipToOutline="true"
+                                android:visibility="gone">
+
+                                <View
+                                    android:id="@+id/dayJobAlertShine"
+                                    android:layout_width="70dp"
+                                    android:layout_height="match_parent" />
+
+                                <TextView
+                                    android:id="@+id/dayJobAlertText"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:gravity="center"
+                                    android:textColor="@color/royal_on_gold"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold" />
+                            </FrameLayout>
                         </LinearLayout>
+
+                        <!-- One small box for profile, distance, steps, work, team, my jobs. -->
+                        <LinearLayout
+                            android:id="@+id/dayJobMenu"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/bg_royal_tile"
+                            android:orientation="vertical"
+                            android:padding="8dp" />
 
                         <TextView
                             android:id="@+id/dayJobProfileLine"
@@ -263,6 +309,7 @@
                         <!-- ख़बर कहाँ से: own place distance, chowk optional -->
                         <LinearLayout
                             android:id="@+id/dayJobMyZoneRow"
+                            android:visibility="gone"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -323,6 +370,7 @@
                         <!-- What happens next -->
                         <TextView
                             android:id="@+id/dayJobWaitSteps"
+                            android:visibility="gone"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -336,6 +384,7 @@
                         <!-- My work + settings -->
                         <LinearLayout
                             android:id="@+id/dayJobMyTradesRow"
+                            android:visibility="gone"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -389,6 +438,8 @@
                     </LinearLayout>
 
                     <LinearLayout
+                        android:id="@+id/dayJobJobsTeamRow"
+                        android:visibility="gone"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
@@ -429,8 +480,8 @@
                     <FrameLayout
                         android:id="@+id/dayJobMap"
                         android:layout_width="match_parent"
-                        android:layout_height="190dp"
-                        android:layout_marginTop="14dp"
+                        android:layout_height="240dp"
+                        android:layout_marginTop="2dp"
                         android:background="@drawable/bg_royal_tile"
                         android:clipToOutline="true" />
 
@@ -442,6 +493,23 @@
                         android:textColor="@color/day_job_green"
                         android:textSize="13sp"
                         android:textStyle="bold" />
+
+                    <!-- Rating, jobs done, profile, coins. -->
+                    <LinearLayout
+                        android:id="@+id/dayJobStats"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal"
+                        android:visibility="gone" />
+
+                    <!-- Booked work: every step from yes to Job Done, right here. -->
+                    <LinearLayout
+                        android:id="@+id/dayJobActiveBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
 
                     <TextView
                         android:id="@+id/dayJobHeldBack"
@@ -467,6 +535,7 @@
                         android:visibility="gone" />
 
                     <TextView
+                        android:id="@+id/dayJobListTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="20dp"
@@ -507,6 +576,15 @@
                         android:padding="24dp"
                         android:text="@string/ui_bea72800"
                         android:textColor="@color/text_secondary"
+                        android:visibility="gone" />
+
+                    <!-- Work the worker said no to. -->
+                    <LinearLayout
+                        android:id="@+id/dayJobRejectedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:orientation="vertical"
                         android:visibility="gone" />
                 </LinearLayout>
 

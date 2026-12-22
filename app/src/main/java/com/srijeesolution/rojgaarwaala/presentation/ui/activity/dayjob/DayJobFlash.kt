@@ -218,6 +218,11 @@ object DayJobFlash {
         dialog.setOnDismissListener { DayJobSpeaker.stop() }
         dialog.show()
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        // Green under the status bar too, not a black band.
+        dialog.window?.let { w ->
+            androidx.core.view.WindowCompat.setDecorFitsSystemWindows(w, false)
+            androidx.core.view.WindowCompat.getInsetsController(w, w.decorView).isAppearanceLightStatusBars = false
+        }
         show(0)
         // Read the first card aloud, like the alert does.
         if (remember) DayJobSpeaker.speak(context, spokenIntro(list[0], list.size))

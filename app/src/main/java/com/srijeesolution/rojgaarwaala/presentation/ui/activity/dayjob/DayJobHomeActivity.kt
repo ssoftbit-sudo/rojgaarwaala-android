@@ -59,6 +59,218 @@ class DayJobHomeActivity : AppCompatActivity() {
 
     @Inject lateinit var repository: DayJobRepository
 
+    @Inject lateinit var homeRepository: com.srijeesolution.rojgaarwaala.domain.repository.HomePageRepository
+    private var myName: String? = null
+    private var myArea: String? = null
+    private var jobsDone = 0
+
+    /** The worker's name and area for the green card; asked once per visit. */
+    private fun loadMyName() {
+        if (myName != null) return
+        lifecycleScope.launch {
+            runCatching {
+                homeRepository.getProfileData().collect { r ->
+                    if (r is com.srijeesolution.rojgaarwaala.network.handler.ApiResult.Success) {
+                        val u = r.data?.dataObj?.userDetails
+                        myName = u?.name?.trim()?.takeIf { it.isNotEmpty() }
+                        myArea = listOfNotNull(u?.colony, u?.district, u?.city).firstOrNull { it.isNotBlank() }
+                        meta?.let { buildHero(it) }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Avatar letter, name, and "work · area" on top of the green card. */
+    private fun buildHero(meta: DayJobMeta) {
+        val box = binding.dayJobHero
+        box.removeAllViews()
+        val dp = { v: Int -> DayJobUi.dp(this, v) }
+        val name = myName ?: Lang.t("मेरा काम", "My work")
+        val trades = meta.worker.trades.take(2).joinToString(", ") { key -> meta.trades.firstOrNull { it.key == key }?.label ?: key }
+        box.addView(android.widget.TextView(this).apply {
+            text = name.first().uppercase()
+            gravity = android.view.Gravity.CENTER
+            textSize = 18f; setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(context, R.color.royal_on_gold))
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xFFF7D886.toInt(), 0xFFC9922B.toInt())).apply { shape = android.graphics.drawable.GradientDrawable.OVAL }
+            layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+        })
+        box.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), 0, 0, 0)
+            addView(android.widget.TextView(context).apply {
+                text = name; textSize = 18f; maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setTextColor(android.graphics.Color.WHITE); setTypeface(typeface, android.graphics.Typeface.BOLD)
+            })
+            addView(android.widget.TextView(context).apply {
+                text = listOfNotNull(trades.ifBlank { null }, myArea).joinToString(" · ")
+                textSize = 12.5f; maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setTextColor(ContextCompat.getColor(context, R.color.royal_gold))
+            })
+        })
+    }
+
+    /** ⭐ rating · jobs done · profile % · coins (tap: wallet). */
+    private fun buildStats(meta: DayJobMeta, coins: Int? = lastCoins) {
+        val box = binding.dayJobStats
+        box.removeAllViews()
+        box.visibility = View.VISIBLE
+        val dp = { v: Int -> DayJobUi.dp(this, v) }
+        box.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(16).toFloat(); setColor(android.graphics.Color.WHITE); setStroke(dp(1), 0xFFEAD9A8.toInt())
+        }
+        val w = meta.worker
+        val rating = w.ratingAvg?.takeIf { w.ratingCount > 0 }?.let { "⭐ " + String.format(java.util.Locale.US, "%.1f", it) } ?: "⭐ –"
+        listOf(
+            Triple(rating, Lang.t("रेटिंग", "Rating"), null),
+            Triple("$jobsDone", Lang.t("कुल काम", "Jobs done"), null),
+            Triple("${w.profilePercent}%", Lang.t("प्रोफ़ाइल", "Profile"), null),
+            Triple("🪙 ${coins ?: "–"}", "coin", { startActivity(CoinWalletActivity.intent(this)) }),
+        ).forEachIndexed { i, (value, label, go) ->
+            if (i > 0) box.addView(View(this).apply {
+                setBackgroundColor(0xFFEFE6CC.toInt())
+                layoutParams = LinearLayout.LayoutParams(dp(1), LinearLayout.LayoutParams.MATCH_PARENT).apply { topMargin = dp(10); bottomMargin = dp(10) }
+            })
+            box.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER
+                setPadding(0, dp(8), 0, dp(8))
+                addView(android.widget.TextView(context).apply {
+                    gravity = android.view.Gravity.CENTER
+                    text = value; textSize = 15f; setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setTextColor(ContextCompat.getColor(context, R.color.royal_green))
+                })
+                addView(android.widget.TextView(context).apply {
+                    gravity = android.view.Gravity.CENTER
+                    text = label; textSize = 11f; setTextColor(0xFF9A8F72.toInt())
+                })
+                go?.let { g -> isClickable = true; setOnClickListener { g() } }
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+        }
+    }
+
+
+    private var lookDone = false
+    private var restNote: android.widget.TextView? = null
+
+    /**
+     * Work side look (design v3): green from the status bar down through the name card,
+     * then cream. "हाँ / आज नहीं" sit as a small switch inside the duty strip.
+     */
+    private fun applyWorkLook() {
+        val dp = { v: Int -> DayJobUi.dp(this, v) }
+        val green = 0xFF0B2E22.toInt()
+        val work = mode == MODE_WORK
+        val cream = ContextCompat.getColor(this, R.color.app_background)
+        val bar = binding.dayJobBack.parent as View
+        bar.setBackgroundColor(if (work) green else android.graphics.Color.TRANSPARENT)
+        binding.dayJobTitle.setTextColor(if (work) android.graphics.Color.WHITE else ContextCompat.getColor(this, R.color.royal_green))
+        binding.dayJobBack.imageTintList = android.content.res.ColorStateList.valueOf(if (work) android.graphics.Color.WHITE else ContextCompat.getColor(this, R.color.royal_green))
+        binding.dayJobBack.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(if (work) 0x1FFFFFFF else android.graphics.Color.WHITE)
+            setStroke(dp(1), if (work) 0x33FFFFFF else 0xFFE6DCC2.toInt())
+        }
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !work
+        // Green under the status bar: the root's top padding is the status bar.
+        binding.root.background = if (work) android.graphics.drawable.LayerDrawable(arrayOf(
+            android.graphics.drawable.ColorDrawable(cream), android.graphics.drawable.ColorDrawable(green))).apply {
+            setLayerGravity(1, android.view.Gravity.TOP)
+            setLayerHeight(1, maxOf(binding.root.paddingTop, 1) + dp(2))
+        } else android.graphics.drawable.ColorDrawable(cream)
+        binding.dayJobHelp.background = if (work) android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(20).toFloat(); setStroke(dp(1), 0x99E8C672.toInt()); setColor(0x14FFFFFF)
+        } else ContextCompat.getDrawable(this, R.drawable.bg_free_job_map_button)
+        binding.dayJobHelp.setTextColor(if (work) 0xFFF7D886.toInt() else ContextCompat.getColor(this, R.color.accent))
+        binding.dayJobHelp.textSize = if (work) 13f else 14f
+        if (!work || lookDone) return
+        lookDone = true
+        // Name card: full width, joined to the green bar, round only at the bottom.
+        val panel = binding.dayJobWorkerPanel
+        (binding.dayJobWorkerStatus.layoutParams as LinearLayout.LayoutParams).topMargin = 0
+        binding.dayJobWorkerStatus.clipChildren = false
+        panel.clipChildren = false
+        (panel.parent as? android.view.ViewGroup)?.clipChildren = false
+        val card = binding.dayJobReadyCard
+        // Scroll views clip, so instead of pulling the card out, the panel loses its side
+        // padding and every other block gets it back as margins.
+        val side = panel.paddingLeft
+        panel.setPadding(0, 0, 0, panel.paddingBottom)
+        fun inset(v: View) { (v.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { lp ->
+            lp.leftMargin += side; lp.rightMargin += side; v.layoutParams = lp } }
+        (0 until panel.childCount).map { panel.getChildAt(it) }.filter { it !== binding.dayJobWorkerStatus }.forEach { inset(it) }
+        val status = binding.dayJobWorkerStatus
+        (0 until status.childCount).map { status.getChildAt(it) }.filter { it !== card }.forEach { inset(it) }
+        card.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(green, 0xFF134A37.toInt())).apply {
+            cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, dp(24).toFloat(), dp(24).toFloat(), dp(24).toFloat(), dp(24).toFloat())
+        }
+        card.setPadding(dp(16), dp(4), dp(16), dp(16))
+        // Only the strip remains: hide the big question and its note.
+        (card.getChildAt(1) as? View)?.visibility = View.GONE
+        binding.dayJobReadyNote.visibility = View.GONE
+        // Move the two answers into the strip as a small switch.
+        val row = binding.dayJobYesToday.parent as LinearLayout
+        (row.parent as android.view.ViewGroup).removeView(row)
+        val strip = binding.dayJobAlertBar
+        (strip.layoutParams as LinearLayout.LayoutParams).apply { height = dp(56); topMargin = 0 }
+        row.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(0x40000000) }
+        row.setPadding(dp(3), dp(3), dp(3), dp(3))
+        listOf(binding.dayJobYesToday, binding.dayJobNoToday).forEach { b ->
+            b.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT)
+            b.setPadding(dp(12), 0, dp(12), 0)
+            b.textSize = 13f
+        }
+        binding.dayJobYesToday.text = Lang.t("हाँ", "Yes")
+        binding.dayJobNoToday.text = Lang.t("आज नहीं", "Not today")
+        strip.addView(row, android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+            dp(40), android.view.Gravity.END or android.view.Gravity.CENTER_VERTICAL).apply { marginEnd = dp(8) })
+        binding.dayJobAlertText.gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
+        binding.dayJobAlertText.setPadding(dp(14), 0, dp(170), 0)
+        binding.dayJobAlertText.textSize = 13f
+        // "आज नहीं": a quiet rest note in place of the map.
+        restNote = android.widget.TextView(this).apply {
+            text = Lang.t("🌙\nआज आराम करें\nहाँ दबाएँ तो नक्शा और काम फिर दिखेंगे", "🌙\nRest today\nTap Yes to see the map and work again")
+            gravity = android.view.Gravity.CENTER
+            textSize = 14f; setLineSpacing(dp(4).toFloat(), 1f)
+            setTextColor(0xFF9A8F72.toInt())
+            setPadding(0, dp(40), 0, dp(40))
+            visibility = View.GONE
+        }
+        panel.addView(restNote, panel.indexOfChild(binding.dayJobActiveBox))
+    }
+
+    private var lastCoins: Int? = null
+    private var waitNote: android.widget.TextView? = null
+    private var hasBooked = false
+
+    /** "नए काम का इंतज़ार…" over the bottom of the map while free today. */
+    private fun showWaitNote(show: Boolean) {
+        val note = waitNote ?: android.widget.TextView(this).apply {
+            text = Lang.t("नए काम का इंतज़ार हो रहा है…\nकाम आते ही घंटी बजेगी और बोलकर बताएगा", "Waiting for new work…\nThe phone rings and reads it out when work comes")
+            gravity = android.view.Gravity.CENTER
+            textSize = 12f; setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(0xFFF7D886.toInt())
+            setShadowLayer(6f, 0f, 1f, 0xCC000000.toInt())
+            val dp = { v: Int -> DayJobUi.dp(this@DayJobHomeActivity, v) }
+            setPadding(dp(8), dp(6), dp(8), dp(8))
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xCC0B2E22.toInt(), 0x000B2E22))
+            layoutParams = android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP)
+            isClickable = false
+            binding.dayJobMap.addView(this)
+            waitNote = this
+        }
+        note.visibility = if (show && !hasBooked) View.VISIBLE else View.GONE
+        note.bringToFront()
+    }
+
     private lateinit var binding: ActivityDayJobHomeBinding
     private var mode = MODE_WORK
     private var meta: DayJobMeta? = null
@@ -152,6 +364,8 @@ class DayJobHomeActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // After the shared Royal header styling, put the work side's green look back.
+        binding.root.post { if (!isFinishing) applyWorkLook() }
         if (meta != null) refresh()
         loadCoins()
     }
@@ -160,7 +374,11 @@ class DayJobHomeActivity : AppCompatActivity() {
     private fun loadCoins() {
         lifecycleScope.launch {
             val result = repository.coins()
-            if (result is DayJobOutcome.Ok) binding.dayJobCoins.text = "🪙 ${result.data.available}"
+            if (result is DayJobOutcome.Ok) {
+                binding.dayJobCoins.text = "🪙 ${result.data.available}"
+                lastCoins = result.data.available
+                if (mode == MODE_WORK) meta?.let { buildStats(it) }
+            }
         }
     }
 
@@ -171,7 +389,10 @@ class DayJobHomeActivity : AppCompatActivity() {
         styleToggle(binding.dayJobModeWork, work)
         styleToggle(binding.dayJobModeHire, !work)
         // Separate screens: काम ढूँढें shows only the worker side, मज़दूर चाहिए only the company side.
-        binding.dayJobTitle.text = if (work) Lang.t("1 दिन का काम ढूँढें", "Find 1 Day Job") else Lang.t("मज़दूर चाहिए", "Hire workers")
+        binding.dayJobTitle.text = if (work) Lang.t("1 दिन का काम", "1 Day Job") else Lang.t("मज़दूर चाहिए", "Hire workers")
+        // Work side: coins sit in the stats line, so "कैसे काम करता है" fits up here.
+        binding.dayJobCoins.visibility = if (work) View.GONE else View.VISIBLE
+        applyWorkLook()
         binding.dayJobWorkerPanel.visibility = if (work) View.VISIBLE else View.GONE
         binding.dayJobCompanyPanel.visibility = if (work) View.GONE else View.VISIBLE
         if (meta == null) loadMeta() else render()
@@ -188,6 +409,9 @@ class DayJobHomeActivity : AppCompatActivity() {
             Lang.t("1. 'आज काम चाहिए?' पर ✅ हाँ दबाएँ।\n2. पास में काम आते ही फ़ोन बजेगा, ✅ हाँ दबाएँ।\n3. हाँ दबाते ही काम पक्का। समय पर पहुँचें।",
                 "1. Under 'Need work today?' tap ✅ Yes.\n2. When work comes up nearby your phone rings; tap ✅ Yes.\n3. Yes books the job at once. Reach on time."),
             Lang.t("आगे हर बटन का काम बताते हैं।", "Next we show what each button does.")),
+        DayJobCoachTour.Step(binding.dayJobMenu, Lang.t("आपका सब कुछ यहाँ", "Everything of yours here"),
+            Lang.t("प्रोफ़ाइल, आपका काम, ख़बर कहाँ से, टीम और मेरे काम: सब इसी डिब्बे में।", "Profile, your work, alerts from where, team and my jobs: all in this box."),
+            Lang.t("किसी भी खाने को दबाकर बदलें या देखें।", "Tap any box to see or change it.")),
         DayJobCoachTour.Step(binding.dayJobReadyCard, Lang.t("आज काम चाहिए?", "Need work today?"),
             Lang.t("हाँ दबाएँ तो बताते हैं कि आप आज काम लेना चाहते हैं।", "Press Yes to say you want work today."),
             Lang.t("हाँ: पास का काम आते ही ख़बर आएगी। आज नहीं: कोई ख़बर नहीं आएगी।", "Yes: you get alerts for nearby work. Not today: no alerts.")),
@@ -250,18 +474,26 @@ class DayJobHomeActivity : AppCompatActivity() {
             else Lang.t("लेबर चौक: ", "Labour chowk: ") + meta.myZones.joinToString(", ") { it.name }
             binding.dayJobReadyNote.text = if (meta.worker.isAvailable) Lang.t("हाँ चुना है · पास का काम आते ही ख़बर", "Yes · alert as soon as work comes")
             else Lang.t("आज नहीं · हाँ दबाएँ तो काम की ख़बर आएगी", "Not today · press Yes to get job alerts")
+            buildMenu(meta)
+            buildHero(meta)
+            buildStats(meta)
+            loadMyName()
             showTodayChoice(meta.worker.isAvailable)
             showSteps(if (!meta.worker.isAvailable) 1 else 2)
             lifecycleScope.launch {
                 // Booked: step 3 (reach), started: step 4 (get paid).
-                val mine = (repository.myBookings() as? DayJobOutcome.Ok)?.data.orEmpty().mapNotNull { it.myBooking }
-                    .filter { it.status == "accepted" && !it.doneByMe }
+                val jobs = (repository.myBookings() as? DayJobOutcome.Ok)?.data.orEmpty()
+                val live = jobs.filter { j -> j.myBooking?.let { it.status == "accepted" && !it.doneByMe } == true &&
+                    DayJobFormat.myTab(j.status, j.myBooking?.status) == DayJobFormat.MyTab.LIVE }
+                val mine = live.mapNotNull { it.myBooking }
                 when {
                     mine.any { it.started } -> showSteps(4)
                     mine.isNotEmpty() -> showSteps(3)
                 }
+                showActive(live)
+                jobsDone = jobs.count { DayJobFormat.myTab(it.status, it.myBooking?.status) == DayJobFormat.MyTab.DONE }
+                buildStats(meta)
             }
-            showProfileLine(meta.worker)
             if (registered && tutorial?.isShowing != true) binding.root.post {
                 if (!isFinishing) tutorial = DayJobCoachTour.showOnce(this, binding.dayJobScroll) { coachSteps() } ?: tutorial
             }
@@ -462,7 +694,9 @@ class DayJobHomeActivity : AppCompatActivity() {
                     binding.dayJobSetLocation.visibility = View.GONE
                     val from = result.data
                     center = if (from.latitude != null && from.longitude != null) LatLng(from.latitude, from.longitude) else null
-                    val jobs = from.jobs
+                    val all = from.jobs
+                    val jobs = all.filter { !it.rejectedByMe }
+                    showRejected(all.filter { it.rejectedByMe })
                     // Home shows a few; "सब काम देखें" opens them all as swipe cards.
                     workerAdapter.submit(jobs.take(HOME_JOBS))
                     binding.dayJobWorkerEmpty.visibility = if (jobs.isEmpty()) View.VISIBLE else View.GONE
@@ -471,7 +705,8 @@ class DayJobHomeActivity : AppCompatActivity() {
                     binding.dayJobSeeAll.text = Lang.t("सब काम देखें (${jobs.size}) ›", "See all jobs (${jobs.size}) ›")
                     binding.dayJobMapNote.text = if (jobs.isEmpty()) "" else Lang.t("● 10 km में ${jobs.size} काम", "● ${jobs.size} jobs within 10 km")
                     showOnMap(jobs)
-                    flashNew(jobs)
+                    showFindArea(isYesToday())
+                    flashNew(all)
                 }
                 is DayJobOutcome.Fail -> {
                     workerAdapter.submit(emptyList())
@@ -577,17 +812,263 @@ class DayJobHomeActivity : AppCompatActivity() {
                 setOnClickListener { DayJobUi.toast(this@DayJobHomeActivity, "$title: $hint") }
             })
         }
-        box.visibility = View.VISIBLE
+        // The step strip is gone from this screen; "?" explains the steps.
+        box.visibility = View.GONE
     }
 
-    /** "आज काम चाहिए?": the chosen answer is gold, the other glass. */
+    /** "आज काम चाहिए?": the chosen answer is gold, the other glass. Yes: moving bar + map. No: both go. */
     private fun showTodayChoice(yes: Boolean) {
         listOf(binding.dayJobYesToday to yes, binding.dayJobNoToday to !yes).forEach { (button, on) ->
-            button.setBackgroundResource(R.drawable.bg_royal_choice_glass)
+            button.background = if (on) android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = DayJobUi.dp(this@DayJobHomeActivity, 8).toFloat(); setColor(android.graphics.Color.WHITE)
+            } else null
             button.isSelected = on
-            button.setTextColor(if (on) ContextCompat.getColor(this, R.color.royal_on_gold) else android.graphics.Color.WHITE)
+            button.setTextColor(if (on) (if (yes) 0xFF16824F.toInt() else 0xFF454D49.toInt()) else android.graphics.Color.WHITE)
+        }
+        showAlertBar(yes)
+        showFindArea(yes)
+    }
+
+    private fun isYesToday() = meta?.worker?.isAvailable == true
+
+    /** Map, new work and the "said no" list show only while the worker is free today. */
+    private fun showFindArea(yes: Boolean) {
+        val show = if (yes) View.VISIBLE else View.GONE
+        binding.dayJobMap.visibility = show
+        binding.dayJobMapNote.visibility = show
+        binding.dayJobListTitle.visibility = show
+        binding.dayJobWorkerList.visibility = show
+        showWaitNote(yes)
+        restNote?.visibility = if (yes) View.GONE else View.VISIBLE
+        if (!yes) {
+            binding.dayJobSeeAll.visibility = View.GONE
+            binding.dayJobWorkerEmpty.visibility = View.GONE
+            binding.dayJobRejectedBox.visibility = View.GONE
+            stopRipple()
+        } else map?.let { m -> center?.let { startRipple(m, it, meta?.worker?.alertRadiusKm ?: DEFAULT_ALERT_KM) } }
+    }
+
+    private var shine: android.animation.ObjectAnimator? = null
+    private var blink: android.animation.ObjectAnimator? = null
+
+    /** Yes: a bar that keeps shining with a beating green dot, "free for work today". */
+    private fun showAlertBar(yes: Boolean) {
+        val bar = binding.dayJobAlertBar
+        shine?.cancel(); blink?.cancel()
+        bar.visibility = View.VISIBLE
+        if (!yes) {
+            bar.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(0xFF5B6660.toInt(), 0xFF454D49.toInt())).apply { cornerRadius = DayJobUi.dp(this@DayJobHomeActivity, 14).toFloat() }
+            binding.dayJobAlertText.alpha = 1f
+            binding.dayJobAlertText.setTextColor(android.graphics.Color.WHITE)
+            binding.dayJobAlertText.text = Lang.t("🌙  ड्यूटी बंद · आज कोई ख़बर नहीं", "🌙  Off duty · no alerts today")
+            binding.dayJobAlertShine.visibility = View.GONE
+            return
+        }
+        binding.dayJobAlertShine.visibility = View.VISIBLE
+        bar.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = DayJobUi.dp(this@DayJobHomeActivity, 12).toFloat()
+            setColor(0x29E8C672)
+        }
+        bar.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(0xFF1FA463.toInt(), 0xFF16824F.toInt())).apply { cornerRadius = DayJobUi.dp(this@DayJobHomeActivity, 14).toFloat() }
+        binding.dayJobAlertText.setTextColor(android.graphics.Color.WHITE)
+        binding.dayJobAlertText.text = Lang.t("🟢  ड्यूटी चालू है · काम के लिए तैयार", "🟢  On duty · ready for work")
+        val glow = binding.dayJobAlertShine
+        glow.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(0x00FFFFFF, 0x4DFFFFFF, 0x00FFFFFF))
+        bar.post {
+            val w = bar.width.toFloat().takeIf { it > 0 } ?: resources.displayMetrics.widthPixels.toFloat()
+            shine = android.animation.ObjectAnimator.ofFloat(glow, View.TRANSLATION_X, -DayJobUi.dp(this, 70).toFloat(), w).apply {
+                duration = 2000; repeatCount = android.animation.ValueAnimator.INFINITE
+                interpolator = android.view.animation.AccelerateDecelerateInterpolator(); start()
+            }
+            blink = android.animation.ObjectAnimator.ofFloat(binding.dayJobAlertText, View.ALPHA, 1f, 0.6f).apply {
+                duration = 900; repeatCount = android.animation.ValueAnimator.INFINITE
+                repeatMode = android.animation.ValueAnimator.REVERSE; start()
+            }
         }
     }
+
+    /** One slim white line: profile, my work, alerts from, team, my jobs. */
+    private fun buildMenu(meta: DayJobMeta) {
+        val w = meta.worker
+        val dp = { v: Int -> DayJobUi.dp(this, v) }
+        val km = w.alertRadiusKm ?: DEFAULT_ALERT_KM
+        data class Cell(val icon: Int, val label: String, val warn: Boolean = false, val go: () -> Unit)
+        val cells = listOf(
+            Cell(R.drawable.ic_royal_user, if (w.profileReady) Lang.t("प्रोफ़ाइल", "Profile") else Lang.t("प्रोफ़ाइल ⚠", "Profile ⚠"), warn = !w.profileReady) {
+                returnRefresh.launch(Intent(this, com.srijeesolution.rojgaarwaala.presentation.ui.activity.ProfileActivity::class.java)
+                    .putExtra(com.srijeesolution.rojgaarwaala.presentation.ui.activity.ProfileFragment.EXTRA_SHOW_WORK_DETAILS, true))
+            },
+            Cell(R.drawable.ic_royal_bricks_dark, Lang.t("मेरा काम", "My work")) { openSettings() },
+            Cell(R.drawable.ic_royal_pin, "$km km") { chooseAlertPlace() },
+            Cell(R.drawable.ic_royal_people, Lang.t("टीम", "Team")) { startActivity(Intent(this, DayJobTeamActivity::class.java)) },
+            Cell(R.drawable.ic_royal_list, Lang.t("मेरे काम", "My jobs")) { startActivity(Intent(this, DayJobMyJobsActivity::class.java)) },
+        )
+        val box = binding.dayJobMenu
+        box.removeAllViews()
+        box.orientation = LinearLayout.HORIZONTAL
+        box.setPadding(dp(4), dp(6), dp(4), dp(6))
+        box.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(16).toFloat(); setColor(android.graphics.Color.WHITE)
+            setStroke(dp(1), 0xFFEAD9A8.toInt())
+        }
+        box.elevation = dp(4).toFloat()
+        cells.forEach { c ->
+            box.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER_HORIZONTAL
+                setPadding(0, dp(2), 0, dp(2))
+                addView(android.widget.ImageView(context).apply {
+                    setImageResource(c.icon)
+                    setPadding(dp(6), dp(6), dp(6), dp(6))
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        cornerRadius = dp(10).toFloat(); setColor(if (c.warn) 0xFFFBE7B0.toInt() else 0xFFEEF4EF.toInt())
+                    }
+                    layoutParams = LinearLayout.LayoutParams(dp(32), dp(32))
+                })
+                addView(android.widget.TextView(context).apply {
+                    text = c.label; textSize = 11.5f; maxLines = 1
+                    gravity = android.view.Gravity.CENTER
+                    setTextColor(ContextCompat.getColor(context, if (c.warn) R.color.royal_gold_deep else R.color.text_primary))
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setPadding(0, dp(3), 0, 0)
+                })
+                contentDescription = c.label
+                isClickable = true
+                foreground = ContextCompat.getDrawable(context, android.R.drawable.list_selector_background)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                setOnClickListener { c.go() }
+            })
+        }
+    }
+
+    /** Booked work: the whole way from yes to Job Done + stars, step by step, on this screen. */
+    private fun showActive(live: List<DayJob>) {
+        val box = binding.dayJobActiveBox
+        box.removeAllViews()
+        box.visibility = if (live.isEmpty()) View.GONE else View.VISIBLE
+        hasBooked = live.isNotEmpty()
+        if (hasBooked) waitNote?.visibility = View.GONE
+        val dp = { v: Int -> DayJobUi.dp(this, v) }
+        val green = ContextCompat.getColor(this, R.color.royal_green)
+        val grey = 0xFFA89F88.toInt()
+        val dark = ContextCompat.getColor(this, R.color.text_primary)
+        live.forEach { job ->
+            val b = job.myBooking ?: return@forEach
+            val paidStep = b.doneByCompany || b.companyDone || b.canMarkDone
+            val steps = listOf(
+                Triple(Lang.t("काम पक्का", "Job booked"), Lang.t("आपने हाँ कहा, काम आपका है।", "You said yes, the job is yours."), true),
+                Triple(Lang.t("घर से निकलें", "Leave home"), Lang.t("समय पर निकलें। रास्ता खोलें, लोकेशन चालू करें।", "Leave on time. Open the way, share location."), b.sharingLocation || b.arrived || b.started),
+                Triple(Lang.t("पहुँचें · सुपरवाइज़र को कोड बताएँ", "Reach · tell the supervisor the code"),
+                    Lang.t("पहुँचने पर यहाँ हाज़िरी का कोड आएगा।", "The attendance code shows here when you arrive."), b.started),
+                Triple(Lang.t("काम चालू", "Work on"), Lang.t("काम पूरा करें। समय पूरा होने पर पैसा लें।", "Finish the work. Take your pay when time is over."), paidStep),
+                Triple(Lang.t("पैसा मिला → Job Done ⭐", "Paid → Job Done ⭐"), Lang.t("पैसा मिला तो Job Done दबाएँ और स्टार दें।", "Got paid? Tap Job Done and give stars."), b.doneByMe),
+            )
+            val now = steps.indexOfFirst { !it.third }.let { if (it < 0) steps.size - 1 else it }
+            box.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(20).toFloat(); setColor(android.graphics.Color.WHITE); setStroke(dp(1), 0xFFEAD9A8.toInt())
+                }
+                elevation = dp(3).toFloat()
+                setPadding(dp(14), dp(14), dp(14), dp(14))
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) }
+                addView(android.widget.TextView(context).apply {
+                    text = Lang.t("✓ आपका काम: ", "✓ Your job: ") + job.title + " · " + DayJobFormat.wageText(job)
+                    textSize = 16f; setTextColor(green); setTypeface(typeface, android.graphics.Typeface.BOLD)
+                })
+                addView(android.widget.TextView(context).apply {
+                    text = listOfNotNull(DayJobFormat.whenText(job.workDate, job.startTime), job.areaName ?: job.location).joinToString(" · ")
+                    textSize = 12f; setTextColor(grey); setPadding(0, dp(2), 0, dp(10))
+                })
+                steps.forEachIndexed { i, (title, hint, done) ->
+                    addView(LinearLayout(context).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        setPadding(0, dp(4), 0, dp(4))
+                        addView(android.widget.TextView(context).apply {
+                            text = if (done) "✓" else "${i + 1}"
+                            gravity = android.view.Gravity.CENTER
+                            textSize = 12f; setTypeface(typeface, android.graphics.Typeface.BOLD)
+                            setTextColor(when { done -> android.graphics.Color.WHITE; i == now -> ContextCompat.getColor(context, R.color.royal_on_gold); else -> grey })
+                            background = if (i == now && !done) android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                                intArrayOf(0xFFF7D886.toInt(), 0xFFC9922B.toInt())).apply { shape = android.graphics.drawable.GradientDrawable.OVAL }
+                            else android.graphics.drawable.GradientDrawable().apply {
+                                shape = android.graphics.drawable.GradientDrawable.OVAL
+                                setColor(if (done) green else 0xFFEFE8D6.toInt())
+                            }
+                            layoutParams = LinearLayout.LayoutParams(dp(26), dp(26))
+                        })
+                        addView(LinearLayout(context).apply {
+                            orientation = LinearLayout.VERTICAL
+                            setPadding(dp(10), dp(2), 0, 0)
+                            addView(android.widget.TextView(context).apply {
+                                text = title; textSize = if (i == now) 15f else 13f
+                                setTextColor(if (i == now || done) dark else grey)
+                                setTypeface(typeface, if (i == now) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+                            })
+                            if (i == now) {
+                                val code = b.startCode
+                                if (i == 2 && code != null) addView(android.widget.TextView(context).apply {
+                                    text = code; textSize = 24f; letterSpacing = 0.3f
+                                    setTextColor(green); setTypeface(typeface, android.graphics.Typeface.BOLD)
+                                    setPadding(dp(14), dp(2), dp(14), dp(2))
+                                    background = android.graphics.drawable.GradientDrawable().apply {
+                                        cornerRadius = dp(10).toFloat(); setColor(0xFFFBF3DC.toInt()); setStroke(dp(1), 0xFFC9922B.toInt(), dp(4).toFloat(), dp(3).toFloat())
+                                    }
+                                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) }
+                                }) else addView(android.widget.TextView(context).apply {
+                                    text = hint; textSize = 13f; setTextColor(dark)
+                                })
+                            }
+                        })
+                    })
+                }
+                addView(android.widget.TextView(context).apply {
+                    text = when (now) {
+                        1 -> Lang.t("रास्ता देखें ›", "See the way ›")
+                        2 -> Lang.t("हाज़िरी का कोड देखें ›", "See attendance code ›")
+                        4 -> Lang.t("Job Done करें ›", "Do Job Done ›")
+                        else -> Lang.t("काम खोलें ›", "Open job ›")
+                    }
+                    gravity = android.view.Gravity.CENTER
+                    textSize = 16f; setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setTextColor(ContextCompat.getColor(context, R.color.royal_on_gold))
+                    setBackgroundResource(R.drawable.bg_royal_pill_gold)
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(50)).apply { topMargin = dp(10) }
+                    setOnClickListener { openJob(job) }
+                })
+            })
+        }
+    }
+
+    /** Jobs the worker said no to, small and faded, under the new work. */
+    private fun showRejected(jobs: List<DayJob>) {
+        val box = binding.dayJobRejectedBox
+        box.removeAllViews()
+        box.visibility = if (jobs.isEmpty() || !isYesToday()) View.GONE else View.VISIBLE
+        if (jobs.isEmpty()) return
+        val dp = { v: Int -> DayJobUi.dp(this, v) }
+        box.addView(android.widget.TextView(this).apply {
+            text = Lang.t("आपने मना किया · ${jobs.size}", "You said no · ${jobs.size}")
+            textSize = 15f; setTextColor(0xFF9A8F72.toInt())
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        })
+        jobs.take(5).forEach { job ->
+            box.addView(android.widget.TextView(this).apply {
+                text = "${job.title} · ${DayJobFormat.wageText(job)}\n" + DayJobFormat.whenText(job.workDate, job.startTime)
+                textSize = 13f; setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+                setBackgroundResource(R.drawable.bg_royal_tile)
+                alpha = 0.55f
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) }
+                setOnClickListener { openJob(job) }
+            })
+        }
+    }
+
 
     /** ⚙: change work, alert hours, read aloud. */
     private fun openSettings() {
@@ -938,14 +1419,54 @@ class DayJobHomeActivity : AppCompatActivity() {
         }
     }
 
+    private var ripple: android.animation.ValueAnimator? = null
+
+    private fun stopRipple() { ripple?.cancel(); ripple = null }
+
+    /** Three gold rings that keep growing from where the worker is: "looking for work". */
+    private fun startRipple(googleMap: GoogleMap, me: LatLng, km: Int) {
+        stopRipple()
+        if (!isYesToday()) return
+        val max = km * 1000.0
+        val rings = (0 until 3).map {
+            googleMap.addCircle(CircleOptions().center(me).radius(1.0).strokeWidth(4f).strokeColor(0x00E8B33A).fillColor(0x00E8B33A))
+        }
+        ripple = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 3000; repeatCount = android.animation.ValueAnimator.INFINITE
+            interpolator = android.view.animation.LinearInterpolator()
+            addUpdateListener { a ->
+                val t = a.animatedValue as Float
+                rings.forEachIndexed { i, ring ->
+                    val f = (t + i / 3f) % 1f
+                    val alpha = ((1f - f) * 220).toInt().coerceIn(0, 255)
+                    runCatching {
+                        ring.radius = max * f
+                        ring.strokeColor = (alpha shl 24) or 0xE8B33A
+                        ring.fillColor = ((alpha / 7) shl 24) or 0xE8B33A
+                    }
+                }
+            }
+            start()
+        }
+    }
+
+    override fun onDestroy() {
+        stopRipple(); shine?.cancel(); blink?.cancel()
+        super.onDestroy()
+    }
+
     private fun showOnMap(jobs: List<DayJob>) {
         pendingMapJobs = jobs
         val googleMap = map ?: return
+        stopRipple()
         googleMap.clear()
         val me = center
         if (me != null) {
-            googleMap.addCircle(CircleOptions().center(me).radius(10_000.0).strokeWidth(2f)
+            val km = meta?.worker?.alertRadiusKm ?: DEFAULT_ALERT_KM
+            googleMap.addCircle(CircleOptions().center(me).radius(km * 1000.0).strokeWidth(2f)
                 .strokeColor(0x66FFBB02).fillColor(0x14FFBB02))
+            startRipple(googleMap, me, km)
+
             googleMap.addMarker(MarkerOptions().position(me).title(Lang.t("आप", "You"))
                 .anchor(0.5f, DayJobPins.pinAnchorY(this, 36, Lang.t("आप", "You"))).zIndex(2f)
                 .icon(DayJobPins.mapPin(this, ME_COLOUR, R.drawable.ic_day_job_person, 36, Lang.t("आप", "You"))))
