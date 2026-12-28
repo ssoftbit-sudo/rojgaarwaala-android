@@ -166,6 +166,7 @@ class DayJobPostActivity : AppCompatActivity() {
         lifecycleScope.launch {
             when (val result = repository.meta()) {
                 is DayJobOutcome.Ok -> {
+                    if (!isFinishing && DayJobUi.askJobDoneFirst(this@DayJobPostActivity, result.data.pendingDoneCompany) { finish() }) return@launch
                     if (result.data.voiceAvailable) addMicButton()
                     trades = result.data.trades
                     district = result.data.company?.district

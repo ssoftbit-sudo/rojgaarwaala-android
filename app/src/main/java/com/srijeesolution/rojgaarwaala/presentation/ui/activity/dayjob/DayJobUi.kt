@@ -183,6 +183,26 @@ internal object DayJobUi {
             .show()
     }
 
+    const val JOB_DONE_RED = 0xFFC62828.toInt()
+
+    /**
+     * A Job Done is waiting: say so before the company fills the whole form. True when it
+     * stopped them; [onClose] runs once the box is gone, whichever button was pressed.
+     */
+    fun askJobDoneFirst(context: Context, pending: List<Int>, onClose: () -> Unit = {}): Boolean {
+        val first = pending.firstOrNull() ?: return false
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(context, R.style.Theme_Rojgaarwaala_AlertDialog)
+            .setTitle(Lang.t("⚠️ पहले Job Done पूरा करें", "⚠️ Finish Job Done first"))
+            .setMessage(Lang.t("पिछले ${pending.size} काम का Job Done बाक़ी है। मज़दूरों को स्टार देकर Job Done दबाएँ, तभी नया काम डाल पाएँगे।",
+                "Job Done is pending for ${pending.size} jobs. Give the workers stars and press Job Done, then you can post new work."))
+            .setPositiveButton(Lang.t("काम खोलें", "Open the job")) { _, _ -> context.startActivity(DayJobDetailActivity.intent(context, first)) }
+            .setNegativeButton(Lang.t("बाद में", "Later"), null)
+            .setOnDismissListener { onClose() }
+            .show()
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setTextColor(JOB_DONE_RED)
+        return true
+    }
+
     fun toast(context: Context, message: String?) {
         if (!message.isNullOrBlank()) Toast.makeText(context, message, Toast.LENGTH_LONG).show()
     }

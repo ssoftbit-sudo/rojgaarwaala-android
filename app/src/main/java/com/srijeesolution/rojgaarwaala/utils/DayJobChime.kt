@@ -15,6 +15,14 @@ object DayJobChime {
     private var player: MediaPlayer? = null
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private var ringing: Runnable? = null
+    private var onEnd: (() -> Unit)? = null
+
+    /** The ringing is over, however it ended; told once. */
+    private fun ended() {
+        val told = onEnd
+        onEnd = null
+        told?.invoke()
+    }
 
     /** Gap between rings while new work waits for an answer. */
     private const val RING_GAP_MS = 4_500L
@@ -26,8 +34,9 @@ object DayJobChime {
      * New work: "टिंग" now, the words once, then "टिंग" every few seconds until the
      * worker answers (accept / reject / opens or swipes away the notification).
      */
-    fun ringUntilAnswered(context: Context, notificationId: Int, words: String?) {
+    fun ringUntilAnswered(context: Context, notificationId: Int, words: String?, onEnd: () -> Unit = {}) {
         stop()
+        this.onEnd = onEnd
         val app = context.applicationContext
         val manager = app.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         val until = System.currentTimeMillis() + RING_FOR_MS
@@ -35,7 +44,10 @@ object DayJobChime {
             override fun run() {
                 val stillShown = manager.activeNotifications.any { it.id == notificationId }
                 if (ringing !== this || !stillShown || System.currentTimeMillis() > until) {
-                    if (ringing === this) ringing = null
+                    if (ringing === this) {
+                        ringing = null
+                        ended()
+                    }
                     return
                 }
                 playThen(app) { if (ringing === this) main.postDelayed(this, RING_GAP_MS) }
@@ -54,6 +66,7 @@ object DayJobChime {
         ringing = null
         player?.release()
         player = null
+        ended()
     }
 
     fun playThen(context: Context, then: () -> Unit) {

@@ -1,6 +1,10 @@
 package com.srijeesolution.rojgaarwaala.presentation.adaptor
 
 import android.app.Dialog
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import com.srijeesolution.rojgaarwaala.utils.Lang
 import android.graphics.Color
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.ColorDrawable
@@ -36,6 +40,7 @@ class ImagePagerAdapter(
         val shimmer: View = itemView.findViewById(R.id.imageShimmer)
         val playPause: ImageView = itemView.findViewById(R.id.bannerPlayPause)
         val fullScreen: View = itemView.findViewById(R.id.bannerFullScreen)
+        val link: android.widget.TextView = itemView.findViewById(R.id.bannerLink)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ImageViewHolder {
@@ -47,6 +52,7 @@ class ImagePagerAdapter(
         holder.shimmer.visibility = View.VISIBLE
         holder.playPause.visibility = View.GONE
         holder.fullScreen.visibility = View.GONE
+        bindLink(holder, imageUrls?.getOrNull(position))
         val url = imageUrls?.getOrNull(position)?.imageUrl
         if (TextUtils.isEmpty(url)) return
 
@@ -79,6 +85,24 @@ class ImagePagerAdapter(
                 }
             })
             .into(holder.imageView)
+    }
+
+    /** A banner with a link gets a button; the button and the banner both open the website. */
+    private fun bindLink(holder: ImageViewHolder, banner: BannerList?) {
+        val link = banner?.linkUrl?.trim()?.takeIf { it.startsWith("https://", true) || it.startsWith("http://", true) }
+        holder.link.visibility = if (link == null) View.GONE else View.VISIBLE
+        if (link == null) {
+            holder.imageView.setOnClickListener(null)
+            holder.imageView.isClickable = false
+            return
+        }
+        holder.link.text = (banner.linkText?.takeIf { it.isNotBlank() } ?: Lang.t("आवेदन करें", "Apply")) + "  ↗"
+        val open = View.OnClickListener { v ->
+            runCatching { v.context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link))) }
+                .onFailure { Toast.makeText(v.context, Lang.t("लिंक नहीं खुला", "Could not open the link"), Toast.LENGTH_SHORT).show() }
+        }
+        holder.link.setOnClickListener(open)
+        holder.imageView.setOnClickListener(open)
     }
 
     private fun showPlaying(button: ImageView, playing: Boolean) {

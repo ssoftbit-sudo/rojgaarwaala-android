@@ -28,6 +28,24 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
+        <!-- Bottom left: opens the banner's website, when it has one. -->
+        <TextView
+            android:id="@+id/bannerLink"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_gravity="bottom|start"
+            android:layout_margin="6dp"
+            android:background="@drawable/bg_reel_apply"
+            android:elevation="4dp"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:textColor="#3A2600"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
         <!-- Bottom right: pause/play (animated banners only) and full screen. -->
         <LinearLayout
             android:layout_width="wrap_content"

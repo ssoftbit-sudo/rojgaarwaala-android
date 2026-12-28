@@ -103,6 +103,9 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
     @Inject
     lateinit var sharedPrefs: SharedPrefs
 
+    @Inject
+    lateinit var dayJobRepository: com.srijeesolution.rojgaarwaala.data.repository.DayJobRepository
+
     private var currentTabIndex = MainTabs.HOME
     private var notificationProcessed = false
 
@@ -150,7 +153,11 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         NotificationUtils.requestNotificationPermission(this)
         NotificationUtils.getFirebaseToken { token ->
             if (token.isNotEmpty()) {
+                val changed = sharedPrefs.getPrefs(SharedPrefsConstant.FCM_TOKEN, "") != token
                 sharedPrefs.setPrefsData(Pair(SharedPrefsConstant.FCM_TOKEN, token))
+                // The server links the token on any signed-in call. Make one now, so a new
+                // user gets alerts even if they close the app straight away.
+                if (changed) lifecycleScope.launch { dayJobRepository.meta() }
             }
         }
 

@@ -36,6 +36,9 @@ object DayJobSpeaker {
     private var engine: TextToSpeech? = null
     private var ready = false
     private var pending: String? = null
+
+    /** An alert speaks at alarm volume, so it is heard with the media volume down. */
+    private var asAlarm = false
     private var playing: android.widget.TextView? = null
     private var playingLabel: CharSequence = ""
 
@@ -87,6 +90,12 @@ object DayJobSpeaker {
     }
 
     private fun say(tts: TextToSpeech, text: String) {
+        tts.setAudioAttributes(
+            android.media.AudioAttributes.Builder()
+                .setUsage(if (asAlarm) android.media.AudioAttributes.USAGE_ALARM else android.media.AudioAttributes.USAGE_MEDIA)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build(),
+        )
         tts.speak(hindiWords(text), TextToSpeech.QUEUE_FLUSH, null, "day_job_alert")
     }
 
@@ -107,6 +116,7 @@ object DayJobSpeaker {
     fun speak(context: Context, text: String?, always: Boolean = false) {
         if (text.isNullOrBlank() || (!always && !isOn(context))) return
         resetButton()
+        asAlarm = !always
         val tts = engine
         if (tts != null && ready) say(tts, text) else {
             pending = text

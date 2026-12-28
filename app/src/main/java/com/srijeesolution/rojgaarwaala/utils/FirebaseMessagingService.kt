@@ -95,10 +95,13 @@ class FirebaseMessagingService : FirebaseMessagingService() {
         // New work, a team booking or the team's turn: read aloud when the server sends words for it.
         if (type?.startsWith("day_job_") == true) {
             val words = remoteMessage.data["speak"]
-            if (type in RING_TYPES) {
-                DayJobChime.ringUntilAnswered(this, shownId, words)
-            } else {
-                DayJobChime.playThen(this) { DayJobSpeaker.speak(this, words) }
+            val ring = type in RING_TYPES
+            if (!DayJobRingService.start(this, shownId, words, ring)) {
+                // No service allowed: the phone itself plays the notification sound, and the
+                // app rings for as long as Android lets it run.
+                sendNotification(title, body, type, id, applicationId, remoteMessage.data["booking_id"]?.toIntOrNull(), againAs = shownId)
+                if (ring) DayJobChime.ringUntilAnswered(this, shownId, words)
+                else DayJobChime.playThen(this) { DayJobSpeaker.speak(this, words) }
             }
             sendBroadcast(android.content.Intent(com.srijeesolution.rojgaarwaala.presentation.ui.activity.dayjob.DayJobFlash.ACTION_CHANGED).setPackage(packageName))
             if (type in RING_TYPES) {
@@ -121,6 +124,8 @@ class FirebaseMessagingService : FirebaseMessagingService() {
         id: String?,
         applicationId: String? = null,
         bookingId: Int? = null,
+        /** Post the same alert again, now on the channel that has a sound. */
+        againAs: Int? = null,
     ): Int {
         Log.d(TAG, "=== SENDING NOTIFICATION ===")
         Log.d(TAG, "Title: $title")
@@ -168,7 +173,7 @@ class FirebaseMessagingService : FirebaseMessagingService() {
         Log.d(TAG, "PendingIntent created: $pendingIntent")
 
         // 1 Day Job alerts ring their own "टिंग-टिंग" (DayJobChime), so their channel is silent.
-        val dayJob = type?.startsWith("day_job_") == true
+        val dayJob = type?.startsWith("day_job_") == true && againAs == null
         val channelId = if (dayJob) NotificationUtils.DAY_JOB_CHANNEL_ID else CHANNEL_ID
         val defaultSoundUri = android.provider.Settings.System.DEFAULT_NOTIFICATION_URI
         
@@ -194,7 +199,7 @@ class FirebaseMessagingService : FirebaseMessagingService() {
 
         // Show in-app bell on MainActivity when user opens the app
         val sharedPrefs = SharedPrefs(this)
-        InAppNotificationStore.add(
+        if (againAs == null) InAppNotificationStore.add(
             sharedPrefs,
             InAppNotification(
                 type = type.orEmpty(),
@@ -210,7 +215,7 @@ class FirebaseMessagingService : FirebaseMessagingService() {
         }
 
         // Use a unique notification ID to ensure proper handling
-        val notificationId = System.currentTimeMillis().toInt()
+        val notificationId = againAs ?: System.currentTimeMillis().toInt()
         // A leader picked this team member: answer right here, no need to open the app.
         if (type == "day_job_team_ask" && bookingId != null) {
             fun answer(action: String) = PendingIntent.getBroadcast(

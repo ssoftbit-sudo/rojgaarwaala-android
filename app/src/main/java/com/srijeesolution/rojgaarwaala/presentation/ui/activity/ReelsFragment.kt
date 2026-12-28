@@ -181,6 +181,7 @@ class ReelsFragment : Fragment() {
 
         pendingStartId = com.srijeesolution.rojgaarwaala.utils.ReelsPin.startId
         com.srijeesolution.rojgaarwaala.utils.ReelsPin.startId = null
+        reels.keepId = pendingStartId
         val startCategory = com.srijeesolution.rojgaarwaala.utils.ReelsPin.startCategoryId
             ?: arguments?.getInt(ARG_CATEGORY_ID)?.takeIf { it > 0 }
         com.srijeesolution.rojgaarwaala.utils.ReelsPin.startCategoryId = null
@@ -412,6 +413,8 @@ class ReelsFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        // The app was left open since long ago: bring a new list instead of the same reels.
+        if (reels.isStale()) reels.refresh()
         if (current >= 0 && !pausedByUser) player?.play()
     }
 

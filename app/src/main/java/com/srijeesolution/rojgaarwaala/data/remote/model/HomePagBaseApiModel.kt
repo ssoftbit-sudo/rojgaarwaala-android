@@ -48,6 +48,11 @@ data class CityItem(
 )
 
 data class BannerList(
+    /** A website the banner opens, e.g. a government vacancy's apply page. */
+    @SerializedName("link_url")
+    val linkUrl: String? = null,
+    @SerializedName("link_text")
+    val linkText: String? = null,
     @SerializedName("id")
     val id: Int? = null,
     @SerializedName("url")

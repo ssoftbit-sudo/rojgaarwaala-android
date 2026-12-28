@@ -32,7 +32,7 @@ object VideoNewTagUtils {
         sharedPrefs.setPrefsData(SharedPrefsConstant.VIEWED_VIDEO_IDS to viewed.joinToString(","))
     }
 
-    private fun isLocallyViewed(sharedPrefs: SharedPrefs, videoId: Int): Boolean {
+    fun isLocallyViewed(sharedPrefs: SharedPrefs, videoId: Int): Boolean {
         return getViewedIds(sharedPrefs).contains(videoId.toString())
     }
 

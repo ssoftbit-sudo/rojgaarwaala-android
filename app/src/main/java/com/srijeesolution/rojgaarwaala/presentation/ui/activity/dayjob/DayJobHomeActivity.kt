@@ -370,7 +370,9 @@ class DayJobHomeActivity : AppCompatActivity() {
         binding.dayJobSetLocation.setOnClickListener { pickLocation.launch(Intent(this, MapPinActivity::class.java)) }
         binding.dayJobRegisterCompany.setOnClickListener { openCompanyForm() }
         binding.dayJobCompanyEdit.setOnClickListener { openCompanyForm() }
-        binding.dayJobAddJob.setOnClickListener { returnRefresh.launch(Intent(this, DayJobPostActivity::class.java)) }
+        binding.dayJobAddJob.setOnClickListener {
+            if (!askJobDoneFirst()) returnRefresh.launch(Intent(this, DayJobPostActivity::class.java))
+        }
 
         setupMap()
         setMode(mode)
@@ -557,10 +559,22 @@ class DayJobHomeActivity : AppCompatActivity() {
                 }
                 val pending = meta.pendingDoneCompany
                 val doneNote = if (pending.isEmpty()) null
-                    else Lang.t("${pending.size} काम का Job Done बाक़ी है। यहाँ दबाकर मज़दूरों को स्टार दें, तभी नया काम डाल पाएँगे।", "Job Done is pending for ${pending.size} jobs. Tap here to rate workers before posting new work.")
+                    else "⚠️ " + Lang.t("${pending.size} काम का Job Done बाक़ी है। यहाँ दबाकर मज़दूरों को स्टार दें, तभी नया काम डाल पाएँगे।", "Job Done is pending for ${pending.size} jobs. Tap here to rate workers before posting new work.")
                 val shown = listOfNotNull(doneNote, note).joinToString("\n\n").ifBlank { null }
                 binding.dayJobCompanyNote.text = shown
                 binding.dayJobCompanyNote.visibility = if (shown == null) View.GONE else View.VISIBLE
+                // Job Done waiting: a solid red box that cannot be missed.
+                binding.dayJobCompanyNote.apply {
+                    val red = pending.isNotEmpty()
+                    val pad = if (red) DayJobUi.dp(context, 14) else 0
+                    background = if (red) android.graphics.drawable.GradientDrawable().apply {
+                        cornerRadius = DayJobUi.dp(context, 14).toFloat(); setColor(DayJobUi.JOB_DONE_RED)
+                    } else null
+                    setPadding(pad, pad, pad, pad)
+                    setTextColor(if (red) android.graphics.Color.WHITE else ContextCompat.getColor(context, R.color.text_secondary))
+                    setTypeface(null, if (red) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+                    textSize = if (red) 15f else 13f
+                }
                 binding.dayJobCompanyNote.setOnClickListener {
                     pending.firstOrNull()?.let { startActivity(DayJobDetailActivity.intent(this, it)) }
                 }
@@ -575,6 +589,8 @@ class DayJobHomeActivity : AppCompatActivity() {
             }
         }
     }
+
+    private fun askJobDoneFirst(): Boolean = DayJobUi.askJobDoneFirst(this, meta?.pendingDoneCompany.orEmpty())
 
     private fun agree(audience: String) {
         lifecycleScope.launch {
@@ -1412,10 +1428,10 @@ class DayJobHomeActivity : AppCompatActivity() {
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                 })
                 if (o.bookingIds.isNotEmpty()) addView(rebookButton(Lang.t("कल वाले लेबर बुलाएँ (${o.bookingIds.size})", "Call yesterday's workers (${o.bookingIds.size})")) {
-                    returnRefresh.launch(DayJobPostActivity.again(this@DayJobHomeActivity, o.id, callBack = true))
+                    if (!askJobDoneFirst()) returnRefresh.launch(DayJobPostActivity.again(this@DayJobHomeActivity, o.id, callBack = true))
                 })
                 addView(rebookButton(Lang.t("नए लेबर बुलाएँ", "Call new workers")) {
-                    returnRefresh.launch(DayJobPostActivity.again(this@DayJobHomeActivity, o.id, callBack = false))
+                    if (!askJobDoneFirst()) returnRefresh.launch(DayJobPostActivity.again(this@DayJobHomeActivity, o.id, callBack = false))
                 })
             })
         }

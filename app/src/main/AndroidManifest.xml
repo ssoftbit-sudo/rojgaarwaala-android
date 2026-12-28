@@ -82,6 +82,11 @@
             android:name=".utils.DayJobTrackingService"
             android:exported="false"
             android:foregroundServiceType="location" />
+        <!-- Rings and reads a 1 Day Job alert aloud with the app closed or the screen off. -->
+        <service
+            android:name=".utils.DayJobRingService"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
         <service
             android:name=".utils.FirebaseMessagingService"
             android:exported="false">
