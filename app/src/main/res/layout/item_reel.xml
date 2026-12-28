@@ -18,10 +18,22 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <!-- Also takes the taps: once = pause / play, twice = like. -->
     <View
+        android:id="@+id/reelTap"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/bg_reel_scrim" />
+
+    <!-- Shown while the user has paused the video. -->
+    <ImageView
+        android:id="@+id/reelPaused"
+        android:layout_width="84dp"
+        android:layout_height="84dp"
+        android:layout_gravity="center"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_reel_play"
+        android:visibility="gone" />
 
     <!-- Right side: Call (jobs only) and Share -->
     <LinearLayout
@@ -211,8 +223,9 @@
                 android:layout_width="54dp"
                 android:layout_height="54dp"
                 android:layout_marginStart="10dp"
-                android:background="@drawable/bg_reel_round_dark"
+                android:background="@drawable/bg_reel_call"
                 android:contentDescription="@string/ui_1c343874"
+                android:elevation="4dp"
                 android:padding="14dp"
                 android:src="@drawable/ic_reel_phone" />
         </LinearLayout>

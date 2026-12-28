@@ -5,7 +5,9 @@ import com.srijeesolution.rojgaarwaala.utils.Lang
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.GestureDetector
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -40,6 +42,7 @@ import com.srijeesolution.rojgaarwaala.data.remote.model.ReelItem
 import com.srijeesolution.rojgaarwaala.network.handler.ApiResult
 import com.srijeesolution.rojgaarwaala.presentation.viewmodel.HomePageViewModel
 import com.srijeesolution.rojgaarwaala.presentation.viewmodel.ReelsViewModel
+import com.srijeesolution.rojgaarwaala.utils.ConfettiView
 import com.srijeesolution.rojgaarwaala.utils.JobTitleCopy
 import com.srijeesolution.rojgaarwaala.utils.ReelText
 import com.srijeesolution.rojgaarwaala.utils.VideoNewTagUtils
@@ -68,7 +71,12 @@ class ReelsFragment : Fragment() {
         onLike = { pos -> react(pos, like = true) },
         onDislike = { pos -> react(pos, like = false) },
         reaction = { item -> reactionOf(item) },
+        onTap = ::togglePause,
+        onDoubleTap = ::likeByDoubleTap,
     )
+
+    /** The user paused this reel; it stays paused when the app comes back. */
+    private var pausedByUser = false
     private var cache: CacheDataSource.Factory? = null
     private val preloaded = mutableSetOf<String>()
     private val preloadJobs = mutableListOf<kotlinx.coroutines.Job>()
@@ -121,6 +129,8 @@ class ReelsFragment : Fragment() {
             setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
             player = this@ReelsFragment.player
         }
+
+        view.findViewById<ConfettiView>(R.id.reelsConfetti).emojis = listOf("❤️", "😍", "😊", "👍", "🎉")
 
         pager = view.findViewById<ViewPager2>(R.id.reelsPager).apply {
             adapter = this@ReelsFragment.adapter
@@ -234,12 +244,14 @@ class ReelsFragment : Fragment() {
         val item = adapter.items.getOrNull(position) ?: return
         if (position == current) return
         current = position
+        pausedByUser = false
         val p = player ?: return
         val pv = playerView ?: return
         (pv.parent as? ViewGroup)?.removeView(pv)
         p.stop()
         val url = item.playableUrl
         val holder = (pager?.getChildAt(0) as? RecyclerView)?.findViewHolderForAdapterPosition(position) as? ReelsAdapter.Holder
+        holder?.paused?.visibility = View.GONE
         if (url.isNullOrBlank() || holder == null) return
         holder.videoHost.addView(pv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         p.setMediaItem(MediaItem.fromUri(url))
@@ -313,6 +325,45 @@ class ReelsFragment : Fragment() {
         adapter.notifyItemChanged(position, ReelsAdapter.PAYLOAD_REACTION)
     }
 
+    /** One tap: pause, tap again: play. */
+    private fun togglePause(holder: ReelsAdapter.Holder) {
+        val p = player ?: return
+        if (holder.bindingAdapterPosition != current || p.mediaItemCount == 0) return
+        pausedByUser = !pausedByUser
+        p.playWhenReady = !pausedByUser
+        holder.paused.visibility = if (pausedByUser) View.VISIBLE else View.GONE
+    }
+
+    /** Two taps: like with emojis. Never takes a like back; the button does that. */
+    private fun likeByDoubleTap(holder: ReelsAdapter.Holder, x: Float, y: Float) {
+        val position = holder.bindingAdapterPosition
+        val item = adapter.items.getOrNull(position) ?: return
+        if (item.id == null || item.isStory) return
+        if (!reactionOf(item).liked) react(position, like = true)
+        // Not logged in: the login screen opened instead.
+        if (reactionOf(item).liked) showLikeBurst(x, y)
+    }
+
+    private fun showLikeBurst(x: Float, y: Float) {
+        val root = view ?: return
+        root.findViewById<ConfettiView>(R.id.reelsConfetti).spawnBurst(x, y)
+        root.findViewById<View>(R.id.reelsHeart).apply {
+            animate().cancel()
+            translationX = x - width / 2f
+            translationY = y - height / 2f
+            scaleX = 0.2f
+            scaleY = 0.2f
+            alpha = 1f
+            visibility = View.VISIBLE
+            animate().scaleX(1.15f).scaleY(1.15f).setStartDelay(0).setDuration(260)
+                .setInterpolator(android.view.animation.OvershootInterpolator())
+                .withEndAction {
+                    animate().alpha(0f).translationYBy(-dp(60).toFloat()).setStartDelay(250).setDuration(300)
+                        .withEndAction { visibility = View.INVISIBLE }
+                }
+        }
+    }
+
     private fun countView() {
         val item = adapter.items.getOrNull(current) ?: return
         val id = item.id ?: return
@@ -361,7 +412,7 @@ class ReelsFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        if (current >= 0) player?.play()
+        if (current >= 0 && !pausedByUser) player?.play()
     }
 
     override fun onDestroyView() {
@@ -395,6 +446,8 @@ private class ReelsAdapter(
     private val onLike: (Int) -> Unit,
     private val onDislike: (Int) -> Unit,
     private val reaction: (ReelItem) -> Reaction,
+    private val onTap: (Holder) -> Unit,
+    private val onDoubleTap: (Holder, Float, Float) -> Unit,
 ) : RecyclerView.Adapter<ReelsAdapter.Holder>() {
 
     data class Reaction(val liked: Boolean, val disliked: Boolean, val likes: Int, val dislikes: Int)
@@ -434,12 +487,32 @@ private class ReelsAdapter(
     override fun getItemCount() = items.size
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        Holder(LayoutInflater.from(parent.context).inflate(R.layout.item_reel, parent, false))
+        Holder(LayoutInflater.from(parent.context).inflate(R.layout.item_reel, parent, false)).also(::listenForTaps)
+
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun listenForTaps(holder: Holder) {
+        val detector = GestureDetector(holder.itemView.context, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(e: MotionEvent) = true
+
+            // "Confirmed" waits for a second tap, so a like never pauses the video.
+            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                onTap(holder)
+                return true
+            }
+
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                onDoubleTap(holder, e.x, e.y)
+                return true
+            }
+        })
+        holder.tap.setOnTouchListener { _, event -> detector.onTouchEvent(event) }
+    }
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val item = items[position]
         val ctx = holder.itemView.context
         holder.videoHost.removeAllViews()
+        holder.paused.visibility = View.GONE
         Glide.with(ctx).load(item.coverUrl).into(holder.cover)
 
         holder.badge.text = ReelText.badge(item)
@@ -476,6 +549,8 @@ private class ReelsAdapter(
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
         val cover: ImageView = view.findViewById(R.id.reelCover)
         val videoHost: FrameLayout = view.findViewById(R.id.reelVideoHost)
+        val tap: View = view.findViewById(R.id.reelTap)
+        val paused: ImageView = view.findViewById(R.id.reelPaused)
         val badge: TextView = view.findViewById(R.id.reelBadge)
         val ago: TextView = view.findViewById(R.id.reelAgo)
         val title: TextView = view.findViewById(R.id.reelTitle)

@@ -16,6 +16,26 @@
             android:orientation="vertical" />
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
+    <!-- Double tap like: emoji burst and one big heart where the finger was. -->
+    <com.srijeesolution.rojgaarwaala.utils.ConfettiView
+        android:id="@+id/reelsConfetti"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="false"
+        android:focusable="false"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/reelsHeart"
+        android:layout_width="140dp"
+        android:layout_height="140dp"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:text="❤️"
+        android:textColor="#FFFFFF"
+        android:textSize="88dp"
+        android:visibility="invisible" />
+
     <!-- Category chips over the reel: "सब" first, then each category. -->
     <HorizontalScrollView
         android:id="@+id/reelsChipsScroll"

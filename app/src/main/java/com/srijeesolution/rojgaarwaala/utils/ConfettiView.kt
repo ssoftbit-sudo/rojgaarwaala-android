@@ -41,6 +41,9 @@ class ConfettiView @JvmOverloads constructor(
 
     // default emoji and size
     var emoji: String = "😊"
+
+    /** When set, each particle picks one of these instead of [emoji]. */
+    var emojis: List<String> = emptyList()
     var emojiTextSizePx = dpToPx(28f)
 
     init {
@@ -104,8 +107,12 @@ class ConfettiView @JvmOverloads constructor(
             }
         }
 
-        // redraw and schedule next frame
         invalidate()
+        // Nothing left to draw: rest until the next burst.
+        if (particles.isEmpty()) {
+            running = false
+            return
+        }
         Choreographer.getInstance().postFrameCallback(this)
     }
 
@@ -139,6 +146,7 @@ class ConfettiView @JvmOverloads constructor(
      */
     fun spawnBurst(cx: Float, cy: Float) {
         if (width == 0 || height == 0) return
+        start()
         repeat(spawnCount) {
             if (particles.size >= maxParticles) return
             val angle = random.nextDouble(0.0, 2.0 * PI)
@@ -158,7 +166,7 @@ class ConfettiView @JvmOverloads constructor(
                     vy = vy,
                     vRot = vRot,
                     lifetime = life,
-                    emoji = emoji,
+                    emoji = if (emojis.isEmpty()) emoji else emojis.random(random),
                     sizePx = sizePx
                 )
             )
