@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The system splash draws its icon in a 288dp box. Inset 29% leaves the logo at 121dp,
-    which is exactly the size and place activity_splash draws it, so the hand-over
-    between the two is invisible.
+    Android 7 only (newer phones use drawable-v26). A % inset crashes there, so this is
+    the same 29% of the 288dp splash box written in dp.
 -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:drawable="@drawable/rojgaarwaala_logo_round_circle"
-    android:inset="29%" />
+    android:inset="83.5dp" />
