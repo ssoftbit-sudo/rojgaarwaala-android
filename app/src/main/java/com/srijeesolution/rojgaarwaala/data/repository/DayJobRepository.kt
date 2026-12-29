@@ -122,8 +122,9 @@ class DayJobRepository @Inject constructor() {
 
     suspend fun markNoShow(bookingId: Int): DayJobOutcome<Any?> = call { api.noShow(bookingId) }
 
-    suspend fun nearby(latitude: Double?, longitude: Double?): DayJobOutcome<DayJobListData> =
-        call { api.nearby(latitude, longitude) }
+    /** [isPin]: a saved place, not where the phone is now. */
+    suspend fun nearby(latitude: Double?, longitude: Double?, isPin: Boolean): DayJobOutcome<DayJobListData> =
+        call { api.nearby(latitude, longitude, if (isPin) 1 else null) }
 
     suspend fun mine(): DayJobOutcome<List<DayJob>> =
         call { api.mine() }.mapData { it.jobs }

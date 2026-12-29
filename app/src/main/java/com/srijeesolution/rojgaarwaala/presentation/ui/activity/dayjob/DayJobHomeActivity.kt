@@ -719,7 +719,7 @@ class DayJobHomeActivity : AppCompatActivity() {
         val lat = currentLat ?: savedLat
         val lng = currentLng ?: savedLng
         lifecycleScope.launch {
-            when (val result = repository.nearby(lat, lng)) {
+            when (val result = repository.nearby(lat, lng, isPin = currentLat == null)) {
                 is DayJobOutcome.Ok -> {
                     binding.dayJobSetLocation.visibility = View.GONE
                     val from = result.data

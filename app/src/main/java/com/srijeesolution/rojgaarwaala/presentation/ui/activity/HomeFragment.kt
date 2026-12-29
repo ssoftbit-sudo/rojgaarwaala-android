@@ -187,7 +187,7 @@ class HomeFragment : Fragment() {
     /** "● आपके 10 km में 3 काम खुले हैं" on the 1 दिन का काम card; silent when none or offline. */
     private fun showNearbyDayJobs() {
         viewLifecycleOwner.lifecycleScope.launch {
-            val result = dayJobRepository.nearby(null, null)
+            val result = dayJobRepository.nearby(null, null, isPin = true)
             val b = _binding ?: return@launch
             val count = (result as? com.srijeesolution.rojgaarwaala.data.repository.DayJobOutcome.Ok)
                 ?.data?.jobs?.count { it.myBooking?.status != "accepted" } ?: 0

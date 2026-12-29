@@ -128,7 +128,7 @@ class DayJobNearbyActivity : AppCompatActivity() {
         val lng = if (intent.hasExtra(EXTRA_LNG)) intent.getDoubleExtra(EXTRA_LNG, 0.0) else null
         loading.visibility = View.VISIBLE
         lifecycleScope.launch {
-            val result = repository.nearby(lat, lng)
+            val result = repository.nearby(lat, lng, isPin = true)
             loading.visibility = View.GONE
             when (result) {
                 is DayJobOutcome.Ok -> {

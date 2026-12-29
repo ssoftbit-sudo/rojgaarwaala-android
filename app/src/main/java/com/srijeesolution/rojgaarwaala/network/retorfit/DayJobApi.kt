@@ -69,6 +69,7 @@ interface DayJobApi {
     suspend fun nearby(
         @Query("latitude") latitude: Double?,
         @Query("longitude") longitude: Double?,
+        @Query("pin") pin: Int?,
     ): Response<DayJobEnvelope<DayJobListData>>
 
     @GET("day-jobs/zones")
