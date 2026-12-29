@@ -124,7 +124,7 @@
     <string name="profile_resume_choose">चुनें</string>
     <string name="profile_save">प्रोफ़ाइल सेव करें</string>
     <string name="profile_confirm">पक्का करें</string>
-    <string name="profile_required_to_continue">ऐप इस्तेमाल करने से पहले प्रोफ़ाइल पूरी करें</string>
+    <string name="profile_required_to_continue">आवेदन करने से पहले प्रोफ़ाइल पूरी करें</string>
     <string name="profile_saving">सेव हो रहा है...</string>
     <string name="profile_logout">लॉग आउट</string>
     <string name="profile_name_required">नाम ज़रूरी है</string>

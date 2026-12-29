@@ -24,7 +24,6 @@ import com.srijeesolution.rojgaarwaala.databinding.ActivityProfileBinding
 import com.srijeesolution.rojgaarwaala.network.handler.ApiError
 import com.srijeesolution.rojgaarwaala.network.handler.ApiResult
 import com.srijeesolution.rojgaarwaala.presentation.viewmodel.HomePageViewModel
-import com.srijeesolution.rojgaarwaala.utils.AuthNavigation
 import com.srijeesolution.rojgaarwaala.utils.ProfileGate
 import com.srijeesolution.rojgaarwaala.utils.SessionExpiry
 import com.srijeesolution.rojgaarwaala.utils.ProfileLocationStore
@@ -63,8 +62,8 @@ class ProfileFragment : Fragment() {
     private var selectedLat: Double? = null
     private var selectedLng: Double? = null
     private var selectedAddress: String = ""
-    private val fromOtp: Boolean
-        get() = arguments?.getBoolean(AuthNavigation.EXTRA_FROM_OTP, false) == true
+    private val forApply: Boolean
+        get() = arguments?.getBoolean(ProfileGate.EXTRA_FOR_APPLY, false) == true
     private var baselineFingerprint: String? = null
 
     @Inject
@@ -269,7 +268,7 @@ class ProfileFragment : Fragment() {
         val inTabs = activity is MainActivity
         binding.profileHeaderBar.visibility = View.VISIBLE
         // Profile is opened from More, not a bottom tab: it needs a back arrow too.
-        binding.profileBackButton.visibility = if (fromOtp) View.GONE else View.VISIBLE
+        binding.profileBackButton.visibility = View.VISIBLE
         if (inTabs) {
             com.srijeesolution.rojgaarwaala.utils.RoyalChrome.styleTabHeader(binding.profileHeaderBar, binding.profileBackButton)
             // Logout lives in Settings now.
@@ -300,11 +299,11 @@ class ProfileFragment : Fragment() {
 
         binding.updateProfileButton.text = saveButtonIdleLabel()
         binding.updateProfileButton.setOnClickListener {
-            if (fromOtp && !isProfileDirty() && ProfileGate.isComplete(sharedPrefs)) {
-                openAppHome()
+            if (forApply && !isProfileDirty() && ProfileGate.isComplete(sharedPrefs)) {
+                backToApply()
                 return@setOnClickListener
             }
-            if (fromOtp && !isProfileDirty()) {
+            if (forApply && !isProfileDirty()) {
                 Toast.makeText(
                     requireContext(),
                     getString(R.string.profile_required_to_continue),
@@ -366,7 +365,7 @@ class ProfileFragment : Fragment() {
     }
 
     private fun saveButtonIdleLabel(): String {
-        return getString(if (fromOtp) R.string.profile_confirm else R.string.profile_save)
+        return getString(if (forApply) R.string.profile_confirm else R.string.profile_save)
     }
 
     private fun profileFingerprint(): String {
@@ -436,9 +435,9 @@ class ProfileFragment : Fragment() {
                                 payload.message ?: getString(R.string.profile_updated),
                                 Toast.LENGTH_SHORT,
                             ).show()
-                            if (fromOtp) {
+                            if (forApply) {
                                 if (ProfileGate.isComplete(sharedPrefs)) {
-                                    openAppHome()
+                                    backToApply()
                                 } else {
                                     Toast.makeText(
                                         requireContext(),
@@ -732,10 +731,8 @@ class ProfileFragment : Fragment() {
         }
     }
 
-    private fun openAppHome() {
-        val intent = Intent(requireContext(), MainActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        startActivity(intent)
+    /** The profile is complete: back to the job being applied to. */
+    private fun backToApply() {
         requireActivity().finish()
     }
 
@@ -799,9 +796,9 @@ class ProfileFragment : Fragment() {
     companion object {
         const val EXTRA_SHOW_WORK_DETAILS = "show_work_details"
 
-        fun newInstance(fromOtp: Boolean = false): ProfileFragment {
+        fun newInstance(forApply: Boolean = false): ProfileFragment {
             return ProfileFragment().apply {
-                arguments = bundleOf(AuthNavigation.EXTRA_FROM_OTP to fromOtp)
+                arguments = bundleOf(ProfileGate.EXTRA_FOR_APPLY to forApply)
             }
         }
     }

@@ -1,6 +1,7 @@
 package com.srijeesolution.rojgaarwaala.presentation.ui.activity
 
 import com.srijeesolution.rojgaarwaala.utils.Lang
+import com.srijeesolution.rojgaarwaala.utils.ProfileGate
 
 import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
@@ -140,6 +141,7 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        showProfileReminder()
         showNearbyDayJobs()
         if (isEmployee) attendanceViewModel.loadDashboard()
         startPunchElapsedTicker()
@@ -237,11 +239,30 @@ class HomeFragment : Fragment() {
         binding.homeHeroLocation.setOnClickListener { main?.openLocationPicker() }
         setHeroLocation(main?.currentLocationText())
         homePageViewModel.profileUpdateLiveData.observe(viewLifecycleOwner) { result ->
-            val name = (result as? ApiResult.Success)?.data?.dataObj?.userDetails?.name
+            val user = (result as? ApiResult.Success)?.data?.dataObj?.userDetails
+            if (user != null) {
+                ProfileGate.remember(sharedPrefs, user)
+                showProfileReminder()
+            }
+            val name = user?.name
                 ?.trim()?.takeIf { it.isNotEmpty() && !it.startsWith("User_") }
             binding.homeHeroGreeting.text = if (name != null) Lang.t("नमस्ते, ${name.substringBefore(' ')} 👋", "Hello, ${name.substringBefore(' ')} 👋") else Lang.t("नमस्ते 👋", "Hello 👋")
         }
         homePageViewModel.getProfileData()
+        binding.profileReminder.setOnClickListener {
+            startActivity(Intent(requireContext(), ProfileActivity::class.java))
+        }
+        binding.profileReminderClose.setOnClickListener {
+            ProfileGate.closeReminder(sharedPrefs)
+            showProfileReminder()
+        }
+    }
+
+    private fun showProfileReminder() {
+        val b = _binding ?: return
+        b.profileReminder.visibility = if (ProfileGate.showReminder(sharedPrefs)) View.VISIBLE else View.GONE
+        b.profileReminderText.text = Lang.t("प्रोफ़ाइल पूरी करें, सही नौकरी पाएँ  ›", "Complete your profile, get the right jobs  ›")
+        b.profileReminderClose.contentDescription = Lang.t("बंद करें", "Close")
     }
 
     fun setHeroLocation(text: String?) {

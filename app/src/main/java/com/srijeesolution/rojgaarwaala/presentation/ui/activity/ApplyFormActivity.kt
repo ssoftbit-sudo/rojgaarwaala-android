@@ -18,6 +18,7 @@ import com.srijeesolution.rojgaarwaala.databinding.ActivityApplyFormBinding
 import com.srijeesolution.rojgaarwaala.presentation.viewmodel.ApplyViewModel
 import com.srijeesolution.rojgaarwaala.utils.ApplicationPackCopy
 import com.srijeesolution.rojgaarwaala.utils.ApplicationPaymentCopy
+import com.srijeesolution.rojgaarwaala.utils.ProfileGate
 import com.srijeesolution.rojgaarwaala.utils.JobTitleCopy
 import com.srijeesolution.rojgaarwaala.utils.sp.SharedPrefs
 import com.srijeesolution.rojgaarwaala.utils.sp.SharedPrefsConstant
@@ -37,6 +38,11 @@ class ApplyFormActivity : AppCompatActivity() {
 
   @Inject
   lateinit var sharedPrefs: SharedPrefs
+
+  /** Back from the profile without finishing it: back to the job. */
+  private val profileForApply = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+    if (!ProfileGate.isComplete(sharedPrefs)) finish()
+  }
 
   private val resumeBuilder = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
     val path = result.data?.getStringExtra(ResumeBuilderActivity.EXTRA_PDF_PATH) ?: return@registerForActivityResult
@@ -69,6 +75,12 @@ class ApplyFormActivity : AppCompatActivity() {
 
     setupClickListeners()
     observeViewModel()
+
+    // The one place that needs a finished profile.
+    if (savedInstanceState == null && !ProfileGate.isComplete(sharedPrefs)) {
+      Toast.makeText(this, R.string.profile_required_to_continue, Toast.LENGTH_LONG).show()
+      profileForApply.launch(ProfileGate.forApplyIntent(this))
+    }
   }
 
   override fun onResume() {

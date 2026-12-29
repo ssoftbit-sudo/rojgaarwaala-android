@@ -72,7 +72,7 @@ class RegisterActivity : AppCompatActivity() {
                         sharedPrefs.setPrefsData(Pair(SharedPrefsConstant.USER_LOGGED_IN_STATUS, true))
                         ProfileGate.remember(sharedPrefs, false)
                         sharedPrefs.removeSharedPrefs(SharedPrefsConstant.USER_SKIP_STATUS)
-                        val intent = ProfileGate.requiredProfileIntent(this)
+                        val intent = Intent(this, MainActivity::class.java)
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                         startActivity(intent)
                         finish()

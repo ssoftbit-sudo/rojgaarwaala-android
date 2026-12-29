@@ -243,11 +243,8 @@ class OtpActivity : AppCompatActivity() {
                         sharedPrefs.setPrefsData(Pair(SharedPrefsConstant.USER_LOGGED_IN_STATUS, true))
                         sharedPrefs.removeSharedPrefs(SharedPrefsConstant.USER_SKIP_STATUS)
                         Toast.makeText(this, Lang.t("लॉगिन हो गया!", "Logged in!"), Toast.LENGTH_SHORT).show()
-                        val next = if (ProfileGate.needsCompletion(apiResponse.data.dataObj?.userDetails)) {
-                            ProfileGate.requiredProfileIntent(this)
-                        } else {
-                            Intent(this, MainActivity::class.java)
-                        }
+                        // Straight to Home; the profile is asked for when they apply.
+                        val next = Intent(this, MainActivity::class.java)
                         next.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                         startActivity(next)
                         finish()

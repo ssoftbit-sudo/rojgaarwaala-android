@@ -9,7 +9,6 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.srijeesolution.rojgaarwaala.R
-import com.srijeesolution.rojgaarwaala.utils.ProfileGate
 import com.srijeesolution.rojgaarwaala.utils.sp.SharedPrefs
 import com.srijeesolution.rojgaarwaala.utils.sp.SharedPrefsConstant
 import dagger.hilt.android.AndroidEntryPoint
@@ -55,9 +54,6 @@ class SplashActivity : AppCompatActivity(),
     private fun navigateNext() {
         val loggedIn = sharedPrefs.getPrefs(SharedPrefsConstant.USER_LOGGED_IN_STATUS, false)
         val intent = when {
-            loggedIn && !ProfileGate.isComplete(sharedPrefs) -> {
-                ProfileGate.requiredProfileIntent(this)
-            }
             loggedIn -> {
                 Intent(this, MainActivity::class.java)
             }

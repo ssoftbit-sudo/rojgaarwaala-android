@@ -8,8 +8,8 @@ import com.srijeesolution.rojgaarwaala.utils.sp.SharedPrefs
 import com.srijeesolution.rojgaarwaala.utils.sp.SharedPrefsConstant
 
 /**
- * An active user must finish candidate profile (name, mobile, category, district,
- * map pin) before Home / Free Job / Apply are available. A resume is optional.
+ * Everything is open after login. The candidate profile (name, mobile, category,
+ * district, map pin) must be finished only to apply; Home shows a small reminder.
  */
 object ProfileGate {
     fun isComplete(sharedPrefs: SharedPrefs): Boolean {
@@ -34,8 +34,21 @@ object ProfileGate {
         sharedPrefs.removeSharedPrefs(SharedPrefsConstant.CANDIDATE_PROFILE_COMPLETE)
     }
 
-    fun requiredProfileIntent(context: Context): Intent {
-        return Intent(context, ProfileActivity::class.java)
-            .putExtra(AuthNavigation.EXTRA_FROM_OTP, true)
+    /** Opened from "Apply": closes by itself once the profile is saved complete. */
+    fun forApplyIntent(context: Context): Intent {
+        return Intent(context, ProfileActivity::class.java).putExtra(EXTRA_FOR_APPLY, true)
     }
+
+    const val EXTRA_FOR_APPLY = "extra_for_apply"
+
+    /** The Home reminder stays away for a week after it is closed. */
+    fun showReminder(sharedPrefs: SharedPrefs): Boolean = !isComplete(sharedPrefs) &&
+        System.currentTimeMillis() - sharedPrefs.getPrefs(KEY_REMINDER_CLOSED, 0L) > REMINDER_REST_MS
+
+    fun closeReminder(sharedPrefs: SharedPrefs) {
+        sharedPrefs.setPrefsData(Pair(KEY_REMINDER_CLOSED, System.currentTimeMillis()))
+    }
+
+    private const val KEY_REMINDER_CLOSED = "profile_reminder_closed_at"
+    private const val REMINDER_REST_MS = 7 * 24 * 60 * 60 * 1000L
 }
