@@ -5,9 +5,11 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.srijeesolution.rojgaarwaala.data.remote.model.ApplicationPackInfo
 import com.srijeesolution.rojgaarwaala.data.remote.model.VerifyPaymentRequest
 import com.srijeesolution.rojgaarwaala.domain.repository.JobApplicationRepository
 import com.srijeesolution.rojgaarwaala.network.handler.ApiResult
+import com.srijeesolution.rojgaarwaala.utils.ApplicationPackCopy
 import com.srijeesolution.rojgaarwaala.utils.ApplicationPaymentCopy
 import com.srijeesolution.rojgaarwaala.utils.PaymentErrorMapper
 import com.srijeesolution.rojgaarwaala.utils.PaymentVerifyDecision
@@ -33,6 +35,41 @@ class PaymentViewModel @Inject constructor(
   private val repository: JobApplicationRepository,
   private val savedState: SavedStateHandle,
 ) : ViewModel() {
+
+  private val _packs = MutableLiveData<ApplicationPackInfo?>()
+
+  /** Applications left and the packs to choose from. */
+  val packs: LiveData<ApplicationPackInfo?> = _packs
+
+  /** Applications left after this payment, for the last screen. */
+  var applicationsLeft: Int? = null
+    private set
+
+  fun loadPacks() {
+    viewModelScope.launch {
+      repository.getPacks().collectLatest { result ->
+        when (result) {
+          is ApiResult.Success -> _packs.value = result.data?.data
+          is ApiResult.Error -> _packs.value = null
+          is ApiResult.Loading -> Unit
+        }
+      }
+    }
+  }
+
+  /** A new visit to this screen for another job: forget how the last one ended. */
+  fun reset() {
+    if (awaitingGatewayResult) return
+    currentOrderId = null
+    _state.value = PaymentState.Idle
+  }
+
+  private fun rememberLeft(left: Int?) {
+    if (left != null) {
+      applicationsLeft = left
+      ApplicationPackCopy.lastBalance = left
+    }
+  }
 
   private val _state = MutableLiveData<PaymentState>(PaymentState.Idle)
   val state: LiveData<PaymentState> = _state
@@ -61,7 +98,8 @@ class PaymentViewModel @Inject constructor(
 
   private var awayPolling: Job? = null
 
-  fun startPayment(applicationId: Int) {
+  /** [applicationId] 0 buys the pack on its own. */
+  fun startPayment(applicationId: Int, packId: Int?) {
     when (_state.value) {
       is PaymentState.Preparing,
       is PaymentState.Verifying,
@@ -73,7 +111,8 @@ class PaymentViewModel @Inject constructor(
 
     _state.value = PaymentState.Preparing
     viewModelScope.launch {
-      repository.createPaymentOrder(applicationId).collectLatest { result ->
+      val order = if (applicationId > 0) repository.createPaymentOrder(applicationId, packId) else repository.orderPack(packId ?: 0)
+      order.collectLatest { result ->
         when (result) {
           is ApiResult.Loading -> Unit
 
@@ -87,6 +126,7 @@ class PaymentViewModel @Inject constructor(
               }
 
               data?.alreadyPaid == true -> {
+                rememberLeft(data.applicationsLeft)
                 _state.value = PaymentState.Paid
               }
 
@@ -121,8 +161,12 @@ class PaymentViewModel @Inject constructor(
 
     _state.value = PaymentState.Verifying
     viewModelScope.launch {
-      repository.verifyPayment(applicationId, VerifyPaymentRequest(currentOrderId))
-        .collectLatest { result ->
+      val answer = if (applicationId > 0) {
+        repository.verifyPayment(applicationId, VerifyPaymentRequest(currentOrderId))
+      } else {
+        repository.verifyPack(currentOrderId.orEmpty())
+      }
+      answer.collectLatest { result ->
           val data = (result as? ApiResult.Success)?.data?.data
           val reachedServer = result is ApiResult.Success
 
@@ -138,6 +182,7 @@ class PaymentViewModel @Inject constructor(
             PaymentVerifyDecision.Action.PAID -> {
               awaitingGatewayResult = false
               currentOrderId = null
+              rememberLeft(data?.applicationsLeft)
               _state.value = PaymentState.Paid
             }
 
@@ -184,11 +229,27 @@ class PaymentViewModel @Inject constructor(
       repeat(AWAY_POLL_MAX_ATTEMPTS) {
         delay(AWAY_POLL_INTERVAL_MS)
 
+        if (applicationId <= 0) {
+          // A pack on its own: paid once there are more applications than before.
+          val before = _packs.value?.balance ?: return@launch
+          val now = (repository.getPacks().firstOrNull { it !is ApiResult.Loading } as? ApiResult.Success)?.data?.data?.balance ?: 0
+          if (now > before) {
+            awaitingGatewayResult = false
+            currentOrderId = null
+            rememberLeft(now)
+            _state.value = PaymentState.Paid
+            _paidWhileAway.tryEmit(Unit)
+            return@launch
+          }
+          return@repeat
+        }
+
         val result = repository.getApplication(applicationId)
           .firstOrNull { it !is ApiResult.Loading }
         val application = (result as? ApiResult.Success)?.data?.data?.application
 
         if (ApplicationPaymentCopy.isPaid(application?.paymentStatus)) {
+          rememberLeft((repository.getPacks().firstOrNull { it !is ApiResult.Loading } as? ApiResult.Success)?.data?.data?.balance)
           awaitingGatewayResult = false
           currentOrderId = null
           _state.value = PaymentState.Paid

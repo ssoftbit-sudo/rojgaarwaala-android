@@ -1,5 +1,6 @@
 package com.srijeesolution.rojgaarwaala.domain.repository
 
+import com.srijeesolution.rojgaarwaala.data.remote.model.ApplicationPackResponse
 import com.srijeesolution.rojgaarwaala.data.remote.model.VerifyPaymentRequest
 import com.srijeesolution.rojgaarwaala.data.remote.model.JobApplicationApiResponse
 import com.srijeesolution.rojgaarwaala.network.handler.ApiResult
@@ -18,7 +19,15 @@ interface JobApplicationRepository {
         resume: MultipartBody.Part,
     ): Flow<ApiResult<JobApplicationApiResponse>>
 
-    fun createPaymentOrder(applicationId: Int): Flow<ApiResult<JobApplicationApiResponse>>
+    fun createPaymentOrder(applicationId: Int, packId: Int?): Flow<ApiResult<JobApplicationApiResponse>>
+
+    /** Applications left and the packs sold; [videoId] also tells whether that job needs one. */
+    fun getPacks(videoId: Int? = null): Flow<ApiResult<ApplicationPackResponse>>
+
+    /** A pack bought on its own, with no job application waiting. */
+    fun orderPack(packId: Int): Flow<ApiResult<JobApplicationApiResponse>>
+
+    fun verifyPack(orderId: String): Flow<ApiResult<JobApplicationApiResponse>>
 
     fun verifyPayment(applicationId: Int, request: VerifyPaymentRequest): Flow<ApiResult<JobApplicationApiResponse>>
 

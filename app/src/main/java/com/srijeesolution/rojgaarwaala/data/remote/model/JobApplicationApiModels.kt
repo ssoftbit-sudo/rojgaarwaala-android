@@ -28,6 +28,8 @@ data class JobApplicationApiData(
     @SerializedName("pending") val pending: Boolean? = null,
     @SerializedName("status") val paymentState: String? = null,
     @SerializedName("reason") val reason: String? = null,
+    // Applications left in the packs, once one was used or a pack was bought.
+    @SerializedName("applications_left") val applicationsLeft: Int? = null,
 )
 
 data class JobApplicationDto(
@@ -42,6 +44,8 @@ data class JobApplicationDto(
     @SerializedName("status") val status: String? = null,
     @SerializedName("payment_status") val paymentStatus: String? = null,
     @SerializedName("amount_paise") val amountPaise: Int? = null,
+    @SerializedName("from_pack") val fromPack: Boolean? = false,
+    @SerializedName("pack_returned") val packReturned: Boolean? = false,
     @SerializedName("applied_at") val appliedAt: String? = null,
     @SerializedName("paid_at") val paidAt: String? = null,
     @SerializedName("resume_url") val resumeUrl: String? = null,

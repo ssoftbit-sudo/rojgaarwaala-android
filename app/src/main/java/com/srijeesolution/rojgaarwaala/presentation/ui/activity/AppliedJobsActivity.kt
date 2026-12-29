@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.srijeesolution.rojgaarwaala.R
@@ -14,6 +15,7 @@ import com.srijeesolution.rojgaarwaala.data.remote.model.JobApplicationDto
 import com.srijeesolution.rojgaarwaala.databinding.ActivityAppliedJobsBinding
 import com.srijeesolution.rojgaarwaala.presentation.adaptor.AppliedJobsAdapter
 import com.srijeesolution.rojgaarwaala.presentation.viewmodel.JobApplicationsViewModel
+import com.srijeesolution.rojgaarwaala.utils.ApplicationPackCopy
 import com.srijeesolution.rojgaarwaala.utils.ApplicationPaymentCopy
 import com.srijeesolution.rojgaarwaala.utils.sp.SharedPrefs
 import com.srijeesolution.rojgaarwaala.utils.sp.SharedPrefsConstant
@@ -77,6 +79,29 @@ class AppliedJobsActivity : AppCompatActivity() {
             renderList()
         }
 
+        binding.packMore.text = Lang.t("और पैक लें", "Get a pack")
+        binding.packMore.setOnClickListener {
+            startActivity(Intent(this, PaymentActivity::class.java).putExtra(PaymentActivity.EXTRA_PACK_ONLY, true))
+        }
+        viewModel.packInfo.observe(this) { info ->
+            val balance = info?.balance ?: 0
+            binding.packCard.visibility = if (info != null && (balance > 0 || !info.packs.isNullOrEmpty())) View.VISIBLE else View.GONE
+            binding.packLeft.text = ApplicationPackCopy.left(balance)
+            val history = info?.history.orEmpty()
+            binding.packEnds.text = listOfNotNull(
+                info?.endsAt?.takeIf { balance > 0 }?.let { Lang.t("$it तक लगाएँ", "Use by $it") },
+                Lang.t("हिसाब देखें ›", "See history ›").takeIf { history.isNotEmpty() },
+            ).joinToString(" · ")
+            binding.packEnds.visibility = if (binding.packEnds.text.isNullOrBlank()) View.GONE else View.VISIBLE
+            binding.packInfoBox.setOnClickListener(if (history.isEmpty()) null else View.OnClickListener {
+                AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
+                    .setTitle(Lang.t("पैक का हिसाब", "Pack history"))
+                    .setMessage(history.joinToString("\n\n") { ApplicationPackCopy.move(it) })
+                    .setPositiveButton(Lang.t("ठीक है", "OK"), null)
+                    .show()
+            })
+        }
+
         viewModel.isLoading.observe(this) { loading ->
             binding.loadingProgress.visibility = if (loading) View.VISIBLE else View.GONE
         }
@@ -94,6 +119,7 @@ class AppliedJobsActivity : AppCompatActivity() {
         super.onResume()
         if (sharedPrefs.getPrefs(SharedPrefsConstant.USER_LOGGED_IN_STATUS, false)) {
             viewModel.refreshApplications(isLoggedIn = true)
+            viewModel.loadPacks()
         }
     }
 

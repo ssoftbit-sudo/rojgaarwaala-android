@@ -15,16 +15,17 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.srijeesolution.rojgaarwaala.R
+import com.srijeesolution.rojgaarwaala.data.remote.model.ApplicationPackInfo
+import com.srijeesolution.rojgaarwaala.databinding.ItemApplicationPackBinding
+import com.srijeesolution.rojgaarwaala.utils.ApplicationPackCopy
 import com.srijeesolution.rojgaarwaala.databinding.ActivityPaymentBinding
 import com.srijeesolution.rojgaarwaala.presentation.viewmodel.PaymentViewModel
 import com.srijeesolution.rojgaarwaala.presentation.viewmodel.PaymentViewModel.PaymentState
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import java.text.NumberFormat
-import java.util.Locale
 
 /**
- * Hosts the job application fee payment.
+ * Chooses and pays for an application pack, for one job application or on its own.
  *
  * Checkout happens on the gateway's own page inside a Custom Tab, so no card
  * data passes through this app. The tab is closed for the customer as soon as
@@ -38,7 +39,14 @@ class PaymentActivity : AppCompatActivity() {
   private val viewModel: PaymentViewModel by viewModels()
 
   private var applicationId: Int = 0
-  private var amountPaise: Int = DEFAULT_AMOUNT_PAISE
+  private var jobTitle: String? = null
+
+  /** Buying a pack with no job application waiting. */
+  private var packOnly = false
+  private var packInfo: ApplicationPackInfo? = null
+  private var chosenPackId: Int = 0
+
+  private val canVerify get() = applicationId > 0 || (packOnly && !viewModel.currentOrderId.isNullOrBlank())
 
   /** Guards against re-opening the tab when the activity is recreated. */
   private var paymentPageOpened = false
@@ -56,14 +64,17 @@ class PaymentActivity : AppCompatActivity() {
       ?: intent.data?.getQueryParameter("application_id")?.toIntOrNull()
       ?: savedInstanceState?.getInt(STATE_APPLICATION_ID, 0)
       ?: 0
-    amountPaise = intent.getIntExtra(EXTRA_AMOUNT_PAISE, DEFAULT_AMOUNT_PAISE)
+    jobTitle = intent.getStringExtra(EXTRA_JOB_TITLE) ?: savedInstanceState?.getString(STATE_JOB_TITLE)
+    packOnly = applicationId <= 0 && (isPackOnly(intent) || savedInstanceState?.getBoolean(STATE_PACK_ONLY) == true)
+    chosenPackId = savedInstanceState?.getInt(STATE_PACK_ID, 0) ?: 0
     paymentPageOpened = savedInstanceState?.getBoolean(STATE_PAGE_OPENED) ?: false
 
-    binding.priceText.text = formatAmount(amountPaise)
+    binding.noGuaranteeText.text = ApplicationPackCopy.noGuarantee()
     binding.backButton.setOnClickListener { finish() }
     binding.payButton.setOnClickListener { startPayment() }
 
     observeViewModel()
+    viewModel.loadPacks()
     handleReturn(intent)
 
     // Collected while stopped too: that is exactly when the tab is on top.
@@ -79,7 +90,7 @@ class PaymentActivity : AppCompatActivity() {
 
   override fun onStop() {
     super.onStop()
-    if (paymentPageOpened && applicationId > 0) {
+    if (paymentPageOpened && (applicationId > 0 || packOnly)) {
       viewModel.startAwayPolling(applicationId)
     }
   }
@@ -88,6 +99,9 @@ class PaymentActivity : AppCompatActivity() {
     super.onSaveInstanceState(outState)
     outState.putInt(STATE_APPLICATION_ID, applicationId)
     outState.putBoolean(STATE_PAGE_OPENED, paymentPageOpened)
+    outState.putBoolean(STATE_PACK_ONLY, packOnly)
+    outState.putInt(STATE_PACK_ID, chosenPackId)
+    outState.putString(STATE_JOB_TITLE, jobTitle)
   }
 
   override fun onNewIntent(intent: Intent) {
@@ -96,6 +110,13 @@ class PaymentActivity : AppCompatActivity() {
     setIntent(intent)
 
     // singleTask: a fresh launch from Apply arrives here when the screen exists.
+    if (intent.hasExtra(EXTRA_APPLICATION_ID) || intent.hasExtra(EXTRA_PACK_ONLY)) {
+      applicationId = 0
+      packOnly = isPackOnly(intent)
+      jobTitle = intent.getStringExtra(EXTRA_JOB_TITLE)
+      viewModel.reset()
+      viewModel.loadPacks()
+    }
     (intent.getStringExtra(EXTRA_APPLICATION_ID)?.toIntOrNull()
       ?: intent.data?.getQueryParameter("application_id")?.toIntOrNull())
       ?.let { applicationId = it }
@@ -123,9 +144,10 @@ class PaymentActivity : AppCompatActivity() {
   }
 
   private fun handleReturn(intent: Intent?) {
-    if (intent?.data?.scheme == RETURN_SCHEME && applicationId > 0) {
+    if (intent?.data?.scheme != RETURN_SCHEME) return
+    viewModel.rememberOrderId(intent.data?.getQueryParameter("order_id"))
+    if (canVerify) {
       paymentPageOpened = false
-      viewModel.rememberOrderId(intent.data?.getQueryParameter("order_id"))
       viewModel.verifyPayment(applicationId)
     }
   }
@@ -153,26 +175,96 @@ class PaymentActivity : AppCompatActivity() {
 
     // The customer swiped the Custom Tab away instead of being redirected.
     // Check anyway: they may well have paid before closing it.
-    if (paymentPageOpened && viewModel.awaitingGatewayResult && applicationId > 0) {
+    if (paymentPageOpened && viewModel.awaitingGatewayResult && canVerify) {
       paymentPageOpened = false
       viewModel.verifyPayment(applicationId)
     }
   }
 
   private fun startPayment() {
-    if (applicationId <= 0) {
+    if (applicationId <= 0 && !packOnly) {
       Toast.makeText(this, Lang.t("आवेदन नहीं मिला। फिर से आवेदन करें।", "Application not found. Please apply again."), Toast.LENGTH_LONG).show()
       return
     }
 
-    viewModel.startPayment(applicationId)
+    val info = packInfo
+    if (info == null) {
+      viewModel.loadPacks()
+      return
+    }
+    viewModel.startPayment(applicationId, if (usesOwn(info)) null else chosenPackId)
+  }
+
+  private fun isPackOnly(intent: Intent?): Boolean = intent?.getBooleanExtra(EXTRA_PACK_ONLY, false) == true ||
+    intent?.data?.getQueryParameter("order_id")?.startsWith("PACK") == true
+
+  /** Applications are left, so this job application needs no payment. */
+  private fun usesOwn(info: ApplicationPackInfo) = !packOnly && (info.balance ?: 0) > 0
+
+  private fun renderPacks(info: ApplicationPackInfo?) {
+    packInfo = info
+    binding.packLoading.visibility = View.GONE
+    binding.packList.removeAllViews()
+    if (info == null) {
+      showHint(Lang.t("पैक नहीं खुले। इंटरनेट देखें।", "Packs did not load. Check your internet."))
+      renderIdleButton()
+      return
+    }
+    val balance = info.balance ?: 0
+    ApplicationPackCopy.lastBalance = balance
+    val own = usesOwn(info)
+    binding.packTitle.text = if (own) Lang.t("आवेदन भेजें", "Send application") else Lang.t("आवेदन पैक चुनें", "Choose a pack")
+    binding.packSub.text = when {
+      own -> Lang.t("आपके पास $balance आवेदन हैं। इस नौकरी में 1 लगेगा, ${balance - 1} बचेंगे।", "You have $balance applications. This job uses 1, leaving ${balance - 1}.")
+      packOnly -> Lang.t("अभी $balance आवेदन बाकी हैं।", "You have $balance applications left.")
+      else -> Lang.t("पैसे देते ही 1 आवेदन इसी नौकरी में लगेगा, बाकी अगली नौकरियों के लिए बचेंगे।", "1 application goes to this job as soon as you pay; keep the rest for other jobs.")
+    }
+    val packs = info.packs.orEmpty()
+    if (packs.none { it.id == chosenPackId }) chosenPackId = packs.firstOrNull()?.id ?: 0
+    if (!own) packs.forEach { pack ->
+      val card = ItemApplicationPackBinding.inflate(layoutInflater, binding.packList, false)
+      card.packCount.text = ApplicationPackCopy.title(pack)
+      card.packEach.text = ApplicationPackCopy.each(pack)
+      card.packPrice.text = "₹${pack.rupees}"
+      val saving = ApplicationPackCopy.saving(pack, packs)
+      card.packSaving.visibility = if (saving == null) View.GONE else View.VISIBLE
+      card.packSaving.text = Lang.t("$saving% सस्ता", "$saving% cheaper")
+      card.root.isSelected = pack.id == chosenPackId
+      card.root.setBackgroundResource(if (pack.id == chosenPackId) R.drawable.bg_pack_chosen else R.drawable.bg_royal_tile)
+      card.root.setOnClickListener {
+        if (!binding.payButton.isEnabled) return@setOnClickListener
+        chosenPackId = pack.id
+        renderPacks(info)
+      }
+      binding.packList.addView(card.root)
+    }
+    renderIdleButton()
+  }
+
+  /** The button's words while nothing is being paid; a running payment keeps its own. */
+  private fun renderIdleButton() {
+    when (viewModel.state.value) {
+      null, is PaymentState.Idle, is PaymentState.NotPaid, is PaymentState.Error -> Unit
+      else -> return
+    }
+    val info = packInfo
+    val price = info?.packs?.firstOrNull { it.id == chosenPackId }?.rupees
+    val label = when {
+      info == null -> Lang.t("फिर कोशिश करें", "Try again")
+      usesOwn(info) -> Lang.t("हाँ, आवेदन भेजें", "Yes, send application")
+      price == null -> Lang.t("अभी कोई पैक नहीं", "No packs right now")
+      packOnly -> Lang.t("₹$price दें", "Pay ₹$price")
+      else -> Lang.t("₹$price दें और आवेदन भेजें", "Pay ₹$price and apply")
+    }
+    setPayButton(enabled = info == null || usesOwn(info) || price != null, label = label)
   }
 
   private fun observeViewModel() {
+    viewModel.packs.observe(this) { renderPacks(it) }
     viewModel.state.observe(this) { state ->
       when (state) {
         is PaymentState.Idle -> {
-          setPayButton(enabled = true, label = Lang.t("${formatAmount(amountPaise)} देकर आवेदन करें", "Pay ${formatAmount(amountPaise)} and apply"))
+          if (binding.packLoading.visibility == View.VISIBLE) setPayButton(enabled = false, label = Lang.t("रुकें…", "Wait…")) else renderIdleButton()
         }
 
         is PaymentState.Preparing -> {
@@ -260,26 +352,20 @@ class PaymentActivity : AppCompatActivity() {
   }
 
   private fun openStatusScreen() {
-    val intent = Intent(this, ApplicationStatusActivity::class.java)
-    intent.putExtra(EXTRA_APPLICATION_ID, applicationId.toString())
-    startActivity(intent)
+    startActivity(ApplySuccessActivity.intent(this, applicationId, jobTitle, viewModel.applicationsLeft))
     finish()
-  }
-
-  private fun formatAmount(paise: Int): String {
-    val rupees = paise / 100.0
-    val formatter = NumberFormat.getCurrencyInstance(Locale("en", "IN"))
-    formatter.maximumFractionDigits = if (paise % 100 == 0) 0 else 2
-    return formatter.format(rupees)
   }
 
   companion object {
     const val EXTRA_APPLICATION_ID = "application_id"
-    const val EXTRA_AMOUNT_PAISE = "amount_paise"
+    const val EXTRA_JOB_TITLE = "job_title"
+    const val EXTRA_PACK_ONLY = "pack_only"
 
     private const val RETURN_SCHEME = "rojgaarwaala"
-    private const val DEFAULT_AMOUNT_PAISE = 10000
     private const val STATE_APPLICATION_ID = "application_id"
+    private const val STATE_PACK_ONLY = "pack_only"
+    private const val STATE_PACK_ID = "pack_id"
+    private const val STATE_JOB_TITLE = "job_title"
     private const val STATE_PAGE_OPENED = "payment_page_opened"
   }
 }

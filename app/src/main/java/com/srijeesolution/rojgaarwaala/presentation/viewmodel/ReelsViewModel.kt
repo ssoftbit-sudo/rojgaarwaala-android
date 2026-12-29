@@ -9,7 +9,9 @@ import com.srijeesolution.rojgaarwaala.domain.repository.HomePageRepository
 import com.srijeesolution.rojgaarwaala.network.handler.ApiResult
 import com.srijeesolution.rojgaarwaala.utils.ReelsFeed
 import com.srijeesolution.rojgaarwaala.utils.VideoNewTagUtils
+import com.srijeesolution.rojgaarwaala.utils.ApplicationPackCopy
 import com.srijeesolution.rojgaarwaala.utils.sp.SharedPrefs
+import com.srijeesolution.rojgaarwaala.utils.sp.SharedPrefsConstant
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
@@ -20,7 +22,28 @@ import javax.inject.Inject
 class ReelsViewModel @Inject constructor(
     private val repository: HomePageRepository,
     private val sharedPrefs: SharedPrefs,
+    private val applications: com.srijeesolution.rojgaarwaala.domain.repository.JobApplicationRepository,
 ) : ViewModel() {
+
+    /** Applications left in the user's packs, for the pill on jobs that use one. */
+    private val _packBalance = MutableLiveData(ApplicationPackCopy.lastBalance)
+    val packBalance: LiveData<Int> = _packBalance
+
+    fun loadPackBalance() {
+        if (!sharedPrefs.getPrefs(SharedPrefsConstant.USER_LOGGED_IN_STATUS, false)) {
+            ApplicationPackCopy.lastBalance = 0
+            _packBalance.value = 0
+            return
+        }
+        viewModelScope.launch {
+            applications.getPacks().collectLatest { result ->
+                (result as? ApiResult.Success)?.data?.data?.balance?.let {
+                    ApplicationPackCopy.lastBalance = it
+                    _packBalance.value = it
+                }
+            }
+        }
+    }
 
     data class State(
         val items: List<ReelItem> = emptyList(),

@@ -39,6 +39,8 @@ class AppliedJobsAdapter(
             val badge = ApplicationPaymentCopy.listBadge(
                 application.paymentStatus,
                 application.amountPaise,
+                application.fromPack == true,
+                application.packReturned == true,
             )
             if (badge.isNullOrBlank()) {
                 binding.appliedJobPaymentBadge.visibility = View.GONE

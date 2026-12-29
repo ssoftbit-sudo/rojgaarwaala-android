@@ -52,7 +52,7 @@ class ApplicationStatusActivity : AppCompatActivity() {
             startActivity(
                 Intent(this, PaymentActivity::class.java).apply {
                     putExtra(PaymentActivity.EXTRA_APPLICATION_ID, application.id?.toString().orEmpty())
-                    putExtra(PaymentActivity.EXTRA_AMOUNT_PAISE, application.amountPaise ?: 0)
+                    putExtra(PaymentActivity.EXTRA_JOB_TITLE, application.jobTitle)
                 },
             )
         }
@@ -96,6 +96,8 @@ class ApplicationStatusActivity : AppCompatActivity() {
         val paymentLine = ApplicationPaymentCopy.statusPaymentLine(
             application.paymentStatus,
             application.amountPaise,
+            application.fromPack == true,
+            application.packReturned == true,
         )
         if (paymentLine.isBlank()) {
             binding.paymentStatusText.visibility = View.GONE

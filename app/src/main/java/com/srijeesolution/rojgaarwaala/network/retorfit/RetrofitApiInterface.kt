@@ -249,7 +249,21 @@ interface RetrofitApiInterface {
     ): Response<JobApplicationApiResponse>
 
     @POST(NetworkConstants.JOB_APPLICATION_ORDER)
-    suspend fun createJobApplicationOrder(@Path("id") id: Int): Response<JobApplicationApiResponse>
+    suspend fun createJobApplicationOrder(
+        @Path("id") id: Int,
+        @Body request: com.srijeesolution.rojgaarwaala.data.remote.model.PackOrderRequest,
+    ): Response<JobApplicationApiResponse>
+
+    @GET(NetworkConstants.APPLICATION_PACKS)
+    suspend fun getApplicationPacks(
+        @Query("video_id") videoId: Int? = null,
+    ): Response<com.srijeesolution.rojgaarwaala.data.remote.model.ApplicationPackResponse>
+
+    @POST(NetworkConstants.APPLICATION_PACK_ORDER)
+    suspend fun orderApplicationPack(@Body request: com.srijeesolution.rojgaarwaala.data.remote.model.PackOrderRequest): Response<JobApplicationApiResponse>
+
+    @POST(NetworkConstants.APPLICATION_PACK_VERIFY)
+    suspend fun verifyApplicationPack(@Body request: VerifyPaymentRequest): Response<JobApplicationApiResponse>
 
     @POST(NetworkConstants.JOB_APPLICATION_VERIFY)
     suspend fun verifyJobApplicationPayment(

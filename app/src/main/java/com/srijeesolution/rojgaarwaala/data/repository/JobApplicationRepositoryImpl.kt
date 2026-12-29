@@ -1,5 +1,7 @@
 package com.srijeesolution.rojgaarwaala.data.repository
 
+import com.srijeesolution.rojgaarwaala.data.remote.model.ApplicationPackResponse
+import com.srijeesolution.rojgaarwaala.data.remote.model.PackOrderRequest
 import com.srijeesolution.rojgaarwaala.data.remote.model.VerifyPaymentRequest
 import com.srijeesolution.rojgaarwaala.data.remote.model.JobApplicationApiResponse
 import com.srijeesolution.rojgaarwaala.domain.repository.JobApplicationRepository
@@ -39,10 +41,22 @@ class JobApplicationRepositoryImpl @Inject constructor() : JobApplicationReposit
         })
     }.flowOn(Dispatchers.IO)
 
-    override fun createPaymentOrder(applicationId: Int): Flow<ApiResult<JobApplicationApiResponse>> = flow {
+    override fun createPaymentOrder(applicationId: Int, packId: Int?): Flow<ApiResult<JobApplicationApiResponse>> = flow {
         emit(safeApiCall {
-            RetrofitApiService.create(BASE_URL).createJobApplicationOrder(applicationId)
+            RetrofitApiService.create(BASE_URL).createJobApplicationOrder(applicationId, PackOrderRequest(packId))
         })
+    }.flowOn(Dispatchers.IO)
+
+    override fun getPacks(videoId: Int?): Flow<ApiResult<ApplicationPackResponse>> = flow {
+        emit(safeApiCall { RetrofitApiService.create(BASE_URL).getApplicationPacks(videoId) })
+    }.flowOn(Dispatchers.IO)
+
+    override fun orderPack(packId: Int): Flow<ApiResult<JobApplicationApiResponse>> = flow {
+        emit(safeApiCall { RetrofitApiService.create(BASE_URL).orderApplicationPack(PackOrderRequest(packId)) })
+    }.flowOn(Dispatchers.IO)
+
+    override fun verifyPack(orderId: String): Flow<ApiResult<JobApplicationApiResponse>> = flow {
+        emit(safeApiCall { RetrofitApiService.create(BASE_URL).verifyApplicationPack(VerifyPaymentRequest(orderId)) })
     }.flowOn(Dispatchers.IO)
 
     override fun verifyPayment(

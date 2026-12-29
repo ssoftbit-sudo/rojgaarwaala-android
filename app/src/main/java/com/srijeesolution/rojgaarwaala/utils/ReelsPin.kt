@@ -28,6 +28,7 @@ object ReelsPin {
         location = v.location,
         createdAt = v.createdAt,
         canApply = true,
+        isFreeApply = v.isFreeApply,
         likes = v.likes,
         unlikes = v.unlikes,
         views = v.views,
@@ -44,6 +45,7 @@ object ReelsPin {
         location = v.location,
         createdAt = v.createdAt,
         canApply = true,
+        isFreeApply = v.isFreeApply,
         showNew = v.showNew,
         views = v.views,
     )

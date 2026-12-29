@@ -8,11 +8,15 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
+import com.srijeesolution.rojgaarwaala.R
+import com.srijeesolution.rojgaarwaala.data.remote.model.ApplicationPackInfo
 import com.srijeesolution.rojgaarwaala.data.remote.model.JobApplicationDto
 import com.srijeesolution.rojgaarwaala.databinding.ActivityApplyFormBinding
 import com.srijeesolution.rojgaarwaala.presentation.viewmodel.ApplyViewModel
+import com.srijeesolution.rojgaarwaala.utils.ApplicationPackCopy
 import com.srijeesolution.rojgaarwaala.utils.ApplicationPaymentCopy
 import com.srijeesolution.rojgaarwaala.utils.JobTitleCopy
 import com.srijeesolution.rojgaarwaala.utils.sp.SharedPrefs
@@ -73,6 +77,20 @@ class ApplyFormActivity : AppCompatActivity() {
       videoId = videoId.takeIf { it > 0 },
       scheduledImageId = scheduledImageId.takeIf { it > 0 },
     )
+    viewModel.loadPackInfo(videoId)
+  }
+
+  /** Before the form is filled: what applying to this job takes. */
+  private fun showPackHint(info: ApplicationPackInfo?) {
+    val balance = info?.balance ?: 0
+    val cheapest = info?.packs?.firstOrNull()
+    binding.packHint.text = when {
+      info?.requiresPayment != true || ApplicationPaymentCopy.isPaid(existingApplication?.paymentStatus) -> ""
+      balance > 0 -> Lang.t("आपके पास $balance आवेदन हैं। इस नौकरी में 1 लगेगा।", "You have $balance applications. This job uses 1.")
+      cheapest != null -> Lang.t("यह आवेदन पैक से होगा: ₹${cheapest.rupees} में ${cheapest.applications} नौकरियों में आवेदन।", "This job needs a pack: apply to ${cheapest.applications} jobs for ₹${cheapest.rupees}.")
+      else -> ""
+    }
+    binding.packHint.visibility = if (binding.packHint.text.isNullOrBlank()) View.GONE else View.VISIBLE
   }
 
   private fun setupClickListeners() {
@@ -95,7 +113,7 @@ class ApplyFormActivity : AppCompatActivity() {
 
     binding.payNowButton.setOnClickListener {
       val application = existingApplication ?: return@setOnClickListener
-      openPayment(application.id, application.amountPaise)
+      openPayment(application.id)
     }
   }
 
@@ -119,6 +137,24 @@ class ApplyFormActivity : AppCompatActivity() {
       return
     }
 
+    val info = viewModel.packInfo.value
+    val balance = info?.balance ?: 0
+    if (info?.requiresPayment == true && balance > 0) {
+      AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
+        .setTitle(Lang.t("आवेदन भेजें?", "Send application?"))
+        .setMessage(
+          Lang.t("इस नौकरी में 1 आवेदन लगेगा, ${balance - 1} बचेंगे।", "This job uses 1 application, leaving ${balance - 1}.") +
+            "\n\n" + ApplicationPackCopy.noGuarantee(),
+        )
+        .setPositiveButton(Lang.t("हाँ, भेजें", "Yes, send")) { _, _ -> send(name, phone, email) }
+        .setNegativeButton(Lang.t("अभी नहीं", "Not now"), null)
+        .show()
+    } else {
+      send(name, phone, email)
+    }
+  }
+
+  private fun send(name: String, phone: String, email: String) {
     binding.submitButton.isEnabled = false
     binding.submitButton.text = Lang.t("भेज रहे हैं…", "Sending…")
 
@@ -134,8 +170,11 @@ class ApplyFormActivity : AppCompatActivity() {
   }
 
   private fun observeViewModel() {
+    viewModel.packInfo.observe(this) { showPackHint(it) }
+
     viewModel.existingApplication.observe(this) { application ->
       existingApplication = application
+      showPackHint(viewModel.packInfo.value)
       showExistingApplication(application)
     }
 
@@ -153,7 +192,9 @@ class ApplyFormActivity : AppCompatActivity() {
 
         val applicationId = viewModel.applicationId.value?.toIntOrNull()
         if (viewModel.requiresPayment.value == true) {
-          openPayment(applicationId, viewModel.amountPaise.value)
+          openPayment(applicationId)
+        } else if (viewModel.applicationsLeft != null) {
+          startActivity(ApplySuccessActivity.intent(this, applicationId ?: 0, jobTitle, viewModel.applicationsLeft))
         } else {
           openStatus(applicationId)
         }
@@ -187,6 +228,7 @@ class ApplyFormActivity : AppCompatActivity() {
     binding.alreadyAppliedPayment.text = ApplicationPaymentCopy.applyPaymentDetail(
       application.paymentStatus,
       application.amountPaise,
+      application.fromPack == true,
     )
     binding.payNowButton.visibility =
       if (ApplicationPaymentCopy.needsPayment(application.paymentStatus, application.amountPaise)) {
@@ -205,12 +247,12 @@ class ApplyFormActivity : AppCompatActivity() {
     )
   }
 
-  private fun openPayment(applicationId: Int?, amountPaise: Int?) {
+  private fun openPayment(applicationId: Int?) {
     if (applicationId == null || applicationId <= 0) return
     startActivity(
       Intent(this, PaymentActivity::class.java).apply {
         putExtra(PaymentActivity.EXTRA_APPLICATION_ID, applicationId.toString())
-        putExtra(PaymentActivity.EXTRA_AMOUNT_PAISE, amountPaise ?: 0)
+        putExtra(PaymentActivity.EXTRA_JOB_TITLE, existingApplication?.jobTitle ?: jobTitle)
       },
     )
   }

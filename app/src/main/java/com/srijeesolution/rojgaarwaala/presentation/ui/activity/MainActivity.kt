@@ -748,6 +748,11 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         if (notificationProcessed) return
 
         intent?.let {
+            if (it.getBooleanExtra(EXTRA_OPEN_REELS, false)) {
+                it.removeExtra(EXTRA_OPEN_REELS)
+                selectTab(MainTabs.REELS)
+                return
+            }
             var notificationType = it.getStringExtra("notification_type")
             var notificationId = it.getStringExtra("notification_id")
 
@@ -808,6 +813,7 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
                         openJobStatusScreen()
                     }
                 }
+                "application_pack" -> openJobStatusScreen()
                 "day_job_new", "day_job_accepted", "day_job_full", "day_job_live",
                 "day_job_cancelled", "day_job_booking_cancelled", "day_job_expired",
                 "day_job_confirm", "day_job_confirmed", "day_job_paid_question", "day_job_no_show",
@@ -950,6 +956,8 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
     }
 
     companion object {
+        /** "दूसरी नौकरी देखें" after applying. */
+        const val EXTRA_OPEN_REELS = "open_reels"
         private const val MENU_ADD_JOB = 1
         private const val STATE_TAB = "main_tab"
         private const val MENU_JOB_STATUS = 6

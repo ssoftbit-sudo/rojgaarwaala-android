@@ -43,8 +43,10 @@ object ApplicationPaymentCopy {
     return "₹$rupees"
   }
 
-  fun listBadge(paymentStatus: String?, amountPaise: Int?): String? {
+  fun listBadge(paymentStatus: String?, amountPaise: Int?, fromPack: Boolean = false, packReturned: Boolean = false): String? {
     return when {
+      packReturned -> Lang.t("1 आवेदन वापस मिला", "1 application given back")
+      fromPack && isPaid(paymentStatus) -> Lang.t("पैक से 1 लगा", "1 from pack")
       isPaid(paymentStatus) && (amountPaise ?: 0) > 0 -> Lang.t("${rupeesLabel(amountPaise)} दिए", "Paid ${rupeesLabel(amountPaise)}")
       isPaid(paymentStatus) -> Lang.t("पैसे दिए", "Paid")
       paymentStatus.equals(PAYMENT_PENDING, ignoreCase = true) -> Lang.t("पेमेंट बाक़ी", "Payment pending")
@@ -55,13 +57,14 @@ object ApplicationPaymentCopy {
 
   fun alreadyAppliedTitle(): String = Lang.t("आपने इस काम पर आवेदन कर दिया है।", "You have already applied for this job.")
 
-  fun applyPaymentDetail(paymentStatus: String?, amountPaise: Int?): String {
+  fun applyPaymentDetail(paymentStatus: String?, amountPaise: Int?, fromPack: Boolean = false): String {
     val amount = rupeesLabel(amountPaise)
     return when {
+      fromPack && isPaid(paymentStatus) -> Lang.t("आपके पैक से 1 आवेदन लगा।", "1 application from your pack was used.")
       isPaid(paymentStatus) -> Lang.t("पेमेंट: $amount दिए", "Payment: paid $amount")
       paymentStatus.equals(PAYMENT_FAILED, ignoreCase = true) ->
-        Lang.t("पेमेंट फ़ेल हुआ। आवेदन पूरा करने के लिए $amount दें।", "Payment failed. Pay $amount to complete your application.")
-      else -> Lang.t("पेमेंट बाक़ी है। आवेदन पूरा करने के लिए $amount दें।", "Payment pending. Pay $amount to complete your application.")
+        Lang.t("पेमेंट फ़ेल हुआ। पैक से आवेदन पूरा करें।", "Payment failed. Complete your application with a pack.")
+      else -> Lang.t("आवेदन अभी नहीं गया। पैक से पूरा करें।", "Not sent yet. Complete your application with a pack.")
     }
   }
 
@@ -78,7 +81,9 @@ object ApplicationPaymentCopy {
     }
   }
 
-  fun statusPaymentLine(paymentStatus: String?, amountPaise: Int?): String {
+  fun statusPaymentLine(paymentStatus: String?, amountPaise: Int?, fromPack: Boolean = false, packReturned: Boolean = false): String {
+    if (packReturned) return Lang.t("1 आवेदन आपके पैक में वापस मिला।", "1 application was given back to your pack.")
+    if (fromPack && isPaid(paymentStatus)) return Lang.t("आपके पैक से 1 आवेदन लगा।", "1 application from your pack was used.")
     val amount = if ((amountPaise ?: 0) > 0) " (${rupeesLabel(amountPaise)})" else ""
     return when {
       isPaid(paymentStatus) -> Lang.t("पेमेंट: दिए$amount", "Payment: paid$amount")

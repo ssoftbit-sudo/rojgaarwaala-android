@@ -62,6 +62,7 @@ data class BannerList(
 )
 
 data class TopVideo(
+    @SerializedName("is_free_apply") val isFreeApply: Boolean? = null,
     @SerializedName("id")
     val id: Int? = null,
     @SerializedName("title")
@@ -163,6 +164,7 @@ data class VideoDetailsResponse(
 )
 
 data class VideoDetailsData(
+    @SerializedName("is_free_apply") val isFreeApply: Boolean? = null,
     @SerializedName("id")
     val id: Int? = null,
     @SerializedName("title")

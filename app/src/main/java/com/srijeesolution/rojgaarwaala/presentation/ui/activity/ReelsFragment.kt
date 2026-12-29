@@ -42,6 +42,7 @@ import com.srijeesolution.rojgaarwaala.data.remote.model.ReelItem
 import com.srijeesolution.rojgaarwaala.network.handler.ApiResult
 import com.srijeesolution.rojgaarwaala.presentation.viewmodel.HomePageViewModel
 import com.srijeesolution.rojgaarwaala.presentation.viewmodel.ReelsViewModel
+import com.srijeesolution.rojgaarwaala.utils.ApplicationPackCopy
 import com.srijeesolution.rojgaarwaala.utils.ConfettiView
 import com.srijeesolution.rojgaarwaala.utils.JobTitleCopy
 import com.srijeesolution.rojgaarwaala.utils.ReelText
@@ -150,6 +151,9 @@ class ReelsFragment : Fragment() {
             reels.refresh(null)
         }
 
+        reels.packBalance.observe(viewLifecycleOwner) {
+            if (adapter.itemCount > 0) adapter.notifyItemRangeChanged(0, adapter.itemCount, ReelsAdapter.PAYLOAD_PACK)
+        }
         reels.state.observe(viewLifecycleOwner) { s ->
             val firstLoad = adapter.itemCount == 0 || s.items.firstOrNull()?.id != adapter.items.firstOrNull()?.id
             adapter.submit(s.items)
@@ -415,6 +419,7 @@ class ReelsFragment : Fragment() {
         super.onResume()
         // The app was left open since long ago: bring a new list instead of the same reels.
         if (reels.isStale()) reels.refresh()
+        reels.loadPackBalance()
         if (current >= 0 && !pausedByUser) player?.play()
     }
 
@@ -457,10 +462,17 @@ private class ReelsAdapter(
 
     companion object {
         const val PAYLOAD_REACTION = "reaction"
+        const val PAYLOAD_PACK = "pack"
     }
 
     override fun onBindViewHolder(holder: Holder, position: Int, payloads: MutableList<Any>) {
-        if (payloads.contains(PAYLOAD_REACTION)) bindReaction(holder, items[position]) else onBindViewHolder(holder, position)
+        when {
+            payloads.isEmpty() -> onBindViewHolder(holder, position)
+            else -> {
+                if (payloads.contains(PAYLOAD_REACTION)) bindReaction(holder, items[position])
+                if (payloads.contains(PAYLOAD_PACK)) bindPack(holder, items[position])
+            }
+        }
     }
 
     private fun bindReaction(holder: Holder, item: ReelItem) {
@@ -511,6 +523,13 @@ private class ReelsAdapter(
         holder.tap.setOnTouchListener { _, event -> detector.onTouchEvent(event) }
     }
 
+    /** Applications left, on jobs that use one. */
+    private fun bindPack(holder: Holder, item: ReelItem) {
+        val left = ApplicationPackCopy.lastBalance
+        holder.pack.visibility = if (left > 0 && !item.isStory && item.isFreeApply == false) View.VISIBLE else View.GONE
+        holder.pack.text = ApplicationPackCopy.left(left)
+    }
+
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val item = items[position]
         val ctx = holder.itemView.context
@@ -518,6 +537,7 @@ private class ReelsAdapter(
         holder.paused.visibility = View.GONE
         Glide.with(ctx).load(item.coverUrl).into(holder.cover)
 
+        bindPack(holder, item)
         holder.badge.text = ReelText.badge(item)
         holder.badge.setBackgroundResource(R.drawable.bg_reel_badge)
         holder.badge.background.mutate().setTint(ReelText.badgeColor(item))
@@ -556,6 +576,7 @@ private class ReelsAdapter(
         val paused: ImageView = view.findViewById(R.id.reelPaused)
         val badge: TextView = view.findViewById(R.id.reelBadge)
         val ago: TextView = view.findViewById(R.id.reelAgo)
+        val pack: TextView = view.findViewById(R.id.reelPack)
         val title: TextView = view.findViewById(R.id.reelTitle)
         val sub: TextView = view.findViewById(R.id.reelSub)
         val place: TextView = view.findViewById(R.id.reelPlace)

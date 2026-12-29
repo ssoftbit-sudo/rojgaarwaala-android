@@ -8,9 +8,11 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.srijeesolution.rojgaarwaala.data.remote.model.ApplicationPackInfo
 import com.srijeesolution.rojgaarwaala.data.remote.model.JobApplicationDto
 import com.srijeesolution.rojgaarwaala.domain.repository.JobApplicationRepository
 import com.srijeesolution.rojgaarwaala.network.handler.ApiResult
+import com.srijeesolution.rojgaarwaala.utils.ApplicationPackCopy
 import com.srijeesolution.rojgaarwaala.utils.ApplicationPaymentCopy
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -49,6 +51,27 @@ class ApplyViewModel @Inject constructor(
 
   private val _existingApplication = MutableLiveData<JobApplicationDto?>()
   val existingApplication: LiveData<JobApplicationDto?> = _existingApplication
+
+  private val _packInfo = MutableLiveData<ApplicationPackInfo?>()
+
+  /** Whether this job needs an application from a pack, and how many are left. */
+  val packInfo: LiveData<ApplicationPackInfo?> = _packInfo
+
+  /** Applications left after sending with one; null when none was used. */
+  var applicationsLeft: Int? = null
+    private set
+
+  fun loadPackInfo(videoId: Int?) {
+    val video = videoId?.takeIf { it > 0 } ?: return
+    viewModelScope.launch {
+      repository.getPacks(video).collectLatest { result ->
+        (result as? ApiResult.Success)?.data?.data?.let {
+          _packInfo.value = it
+          ApplicationPackCopy.lastBalance = it.balance ?: 0
+        }
+      }
+    }
+  }
 
   private val _checkingExisting = MutableLiveData(false)
   val checkingExisting: LiveData<Boolean> = _checkingExisting
@@ -127,6 +150,7 @@ class ApplyViewModel @Inject constructor(
               } else {
                 _applicationId.value = appId.toString()
                 _requiresPayment.value = data?.requiresPayment ?: false
+                applicationsLeft = data?.applicationsLeft
                 _amountPaise.value = data?.amountPaise ?: data?.application?.amountPaise ?: 0
                 _submitResult.value = true
               }

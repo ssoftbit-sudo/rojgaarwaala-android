@@ -260,6 +260,10 @@
             android:theme="@style/AppTheme.NoSplash"
             android:windowSoftInputMode="adjustPan|stateHidden"/>
         <activity
+            android:name=".presentation.ui.activity.ApplySuccessActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme.NoSplash" />
+        <activity
             android:name=".presentation.ui.activity.PaymentActivity"
             android:exported="true"
             android:launchMode="singleTask"

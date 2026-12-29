@@ -4,9 +4,11 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.srijeesolution.rojgaarwaala.data.remote.model.ApplicationPackInfo
 import com.srijeesolution.rojgaarwaala.data.remote.model.JobApplicationDto
 import com.srijeesolution.rojgaarwaala.domain.repository.JobApplicationRepository
 import com.srijeesolution.rojgaarwaala.network.handler.ApiResult
+import com.srijeesolution.rojgaarwaala.utils.ApplicationPackCopy
 import com.srijeesolution.rojgaarwaala.utils.sp.SharedPrefs
 import com.srijeesolution.rojgaarwaala.utils.sp.SharedPrefsConstant
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,6 +24,20 @@ class JobApplicationsViewModel @Inject constructor(
 
     private val _applications = MutableLiveData<List<JobApplicationDto>>(emptyList())
     val applications: LiveData<List<JobApplicationDto>> = _applications
+
+    private val _packInfo = MutableLiveData<ApplicationPackInfo?>()
+    val packInfo: LiveData<ApplicationPackInfo?> = _packInfo
+
+    fun loadPacks() {
+        viewModelScope.launch {
+            repository.getPacks().collectLatest { result ->
+                (result as? ApiResult.Success)?.data?.data?.let {
+                    _packInfo.value = it
+                    ApplicationPackCopy.lastBalance = it.balance ?: 0
+                }
+            }
+        }
+    }
 
     private val _badgeCount = MutableLiveData(0)
     val badgeCount: LiveData<Int> = _badgeCount

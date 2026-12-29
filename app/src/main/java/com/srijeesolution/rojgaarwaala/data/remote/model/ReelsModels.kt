@@ -35,6 +35,7 @@ data class ReelItem(
     @SerializedName("created_at") val createdAt: String? = null,
     @SerializedName("publish_date") val publishDate: String? = null,
     @SerializedName("can_apply") val canApply: Boolean? = null,
+    @SerializedName("is_free_apply") val isFreeApply: Boolean? = null,
     @SerializedName("show_new") val showNew: Boolean? = null,
     @SerializedName("likes") val likes: Int? = null,
     @SerializedName("unlikes") val unlikes: Int? = null,
