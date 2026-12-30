@@ -127,12 +127,15 @@ class DayJobDetailActivity : AppCompatActivity() {
         super.onStop()
     }
 
+    /** The booking being shared when the screen was last drawn. */
+    private var sharingShown = 0
+
     private fun quietReload() {
         val id = intent.getIntExtra(EXTRA_ID, 0)
         lifecycleScope.launch {
             val fresh = (repository.show(id) as? DayJobOutcome.Ok)?.data ?: return@launch
-            // Only redraw when something changed, so the screen does not jump.
-            if (fresh != job) render(fresh)
+            // Only redraw when something changed, so the screen does not jump. Sharing is known only to this phone.
+            if (fresh != job || sharingShown != com.srijeesolution.rojgaarwaala.utils.DayJobTrackingService.activeBooking) render(fresh)
         }
     }
 
@@ -151,6 +154,7 @@ class DayJobDetailActivity : AppCompatActivity() {
 
     private fun render(job: DayJob) {
         this.job = job
+        sharingShown = com.srijeesolution.rojgaarwaala.utils.DayJobTrackingService.activeBooking
         setResult(RESULT_OK)
         val isOwner = job.bookings != null
         val booked = job.myBooking?.status == "accepted"
@@ -485,11 +489,17 @@ class DayJobDetailActivity : AppCompatActivity() {
             })
         }
         // On the way: nothing is shared until the worker taps this.
-        val sharingHere = com.srijeesolution.rojgaarwaala.utils.DayJobTrackingService.activeBooking(this) == booking.id
+        val sharingHere = com.srijeesolution.rojgaarwaala.utils.DayJobTrackingService.activeBooking == booking.id
         when {
             booking.arrived -> actions.addView(note(Lang.t("✓ आप काम की जगह पहुँच गए।", "✓ You reached the work place."), R.color.day_job_green))
-            // Once on the way the company keeps seeing them until they arrive; no stop button.
-            sharingHere -> actions.addView(note(Lang.t("● कंपनी आपको नक्शे पर देख रही है। पहुँचते ही अपने-आप बंद हो जाएगा।", "● The company can see you on the map. It stops on its own when you arrive."), R.color.day_job_green))
+            // Google Play needs a way to stop: this ends only the sharing, never the booking.
+            sharingHere -> {
+                actions.addView(note(Lang.t("● कंपनी आपको नक्शे पर देख रही है। पहुँचते ही अपने-आप बंद हो जाएगा।", "● The company can see you on the map. It stops on its own when you arrive."), R.color.day_job_green))
+                actions.addView(button(Lang.t("लोकेशन बंद करें", "Stop sharing location"), 1) {
+                    com.srijeesolution.rojgaarwaala.utils.DayJobTrackingService.stop(this)
+                    DayJobUi.toast(this, Lang.t("लोकेशन बंद हो गई। आपका काम बुक है।", "Location sharing stopped. Your job is still booked."))
+                })
+            }
             booking.canShareLocation -> {
                 actions.addView(button(Lang.t("🛵  घर से निकल पड़ा", "🛵  Left home"), 0) { askToShare(booking.id, job.id) })
                 actions.addView(note(Lang.t("दबाने पर कंपनी देख पाएगी कि आप आ रहे हैं", "The company will see you are coming")).apply { gravity = Gravity.CENTER })
@@ -1240,7 +1250,7 @@ class DayJobDetailActivity : AppCompatActivity() {
     private fun askToShare(bookingId: Int, jobId: Int) {
         AlertDialog.Builder(this, R.style.Theme_Rojgaarwaala_AlertDialog)
             .setTitle(Lang.t("काम पर निकल रहे हैं?", "Leaving for work?"))
-            .setMessage(Lang.t("रास्ते में कंपनी आपको नक्शे पर देख सकेगी। काम की जगह पहुँचते ही लोकेशन भेजना अपने-आप बंद हो जाएगा।", "The company can see you on the map on the way. Location sharing stops when you reach the site."))
+            .setMessage(Lang.t("रास्ते में कंपनी आपको नक्शे पर देख सकेगी। ऐप बंद होने पर भी लोकेशन जाती रहेगी। काम की जगह पहुँचते ही यह अपने-आप बंद हो जाएगी। आप इसे कभी भी बंद कर सकते हैं।", "The company can see you on the map on the way, even when the app is closed. Sharing stops when you reach the site, and you can stop it any time."))
             .setPositiveButton(Lang.t("हाँ, निकल पड़ा", "Yes, leaving")) { _, _ ->
                 val fine = android.Manifest.permission.ACCESS_FINE_LOCATION
                 if (androidx.core.content.ContextCompat.checkSelfPermission(this, fine) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
