@@ -46,4 +46,17 @@ class AppUpdatePolicyTest {
   fun `missing config values do not prompt`() {
     assertEquals(Prompt.NONE, AppUpdatePolicy.decide(47, null, null, null))
   }
+
+  @Test
+  fun `server starting text and blanks give way to the app's own words`() {
+    assertEquals(null, AppUpdatePolicy.customText("Update required"))
+    assertEquals(null, AppUpdatePolicy.customText(" A new version of Rojgaarwaala is available. Please update to continue using the app. "))
+    assertEquals(null, AppUpdatePolicy.customText("  "))
+    assertEquals(null, AppUpdatePolicy.customText(null))
+  }
+
+  @Test
+  fun `text written by admin is shown as is`() {
+    assertEquals("आज ही अपडेट करें", AppUpdatePolicy.customText(" आज ही अपडेट करें "))
+  }
 }

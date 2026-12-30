@@ -36,4 +36,9 @@ object SharedPrefsConstant {
     const val PUNCH_FACTORY_LNG = "punch_factory_lng"
     const val PUNCH_FACTORY_RADIUS = "punch_factory_radius"
     const val EXACT_ALARM_PROMPTED = "exact_alarm_prompted"
+    /** The update admin last required of this phone; blocks an old app without the server too. */
+    const val REQUIRED_UPDATE_MIN_CODE = "required_update_min_code"
+    const val REQUIRED_UPDATE_TITLE = "required_update_title"
+    const val REQUIRED_UPDATE_MESSAGE = "required_update_message"
+    const val REQUIRED_UPDATE_STORE_URL = "required_update_store_url"
 }

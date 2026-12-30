@@ -34,4 +34,16 @@ object AppUpdatePolicy {
       Prompt.NONE
     }
   }
+
+  /**
+   * What admin wrote for the dialog, or null when the field is empty or still holds the
+   * English text the server starts with, so the app can use its own words in its language.
+   */
+  fun customText(serverText: String?): String? =
+    serverText?.trim()?.takeIf { it.isNotEmpty() && it !in SERVER_DEFAULTS }
+
+  private val SERVER_DEFAULTS = setOf(
+    "Update required",
+    "A new version of Rojgaarwaala is available. Please update to continue using the app.",
+  )
 }

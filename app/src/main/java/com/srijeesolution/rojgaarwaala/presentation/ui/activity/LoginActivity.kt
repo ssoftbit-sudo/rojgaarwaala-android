@@ -12,6 +12,7 @@ import com.srijeesolution.rojgaarwaala.databinding.ActivityLoginBinding
 import com.srijeesolution.rojgaarwaala.network.handler.ApiError
 import com.srijeesolution.rojgaarwaala.network.handler.ApiResult
 import com.srijeesolution.rojgaarwaala.presentation.viewmodel.HomePageViewModel
+import com.srijeesolution.rojgaarwaala.utils.AppUpdateChecker
 import com.srijeesolution.rojgaarwaala.utils.sp.SharedPrefs
 import com.srijeesolution.rojgaarwaala.utils.sp.SharedPrefsConstant
 import dagger.hilt.android.AndroidEntryPoint
@@ -31,6 +32,7 @@ class LoginActivity : AppCompatActivity() {
         setContentView(binding.root)
         homePageViewModel = ViewModelProvider(this)[HomePageViewModel::class.java]
 
+        lifecycle.addObserver(AppUpdateChecker(this, sharedPrefs))
         observeSendOtp()
         binding.submitButton.setOnClickListener {
             requestOtp()
