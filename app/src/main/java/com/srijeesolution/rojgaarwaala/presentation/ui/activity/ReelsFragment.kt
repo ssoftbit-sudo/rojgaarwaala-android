@@ -199,6 +199,14 @@ class ReelsFragment : Fragment() {
                 pager?.setCurrentItem(0, false)
                 pager?.post { play(pager?.currentItem ?: 0) }
             }
+            // Not in the first list: never jump to it later, in the middle of scrolling.
+            if (!s.loading && s.items.isNotEmpty()) pendingStartId = null
+        }
+
+        reels.openFailed.observe(viewLifecycleOwner) { failed ->
+            if (!failed) return@observe
+            reels.openFailedShown()
+            android.widget.Toast.makeText(requireContext(), Lang.t("यह वीडियो नहीं खुल सका, दूसरे वीडियो देखें", "This video could not be opened, see other videos"), android.widget.Toast.LENGTH_LONG).show()
         }
 
         home.categoriesLiveData.observe(viewLifecycleOwner) { result ->
@@ -211,7 +219,6 @@ class ReelsFragment : Fragment() {
 
         pendingStartId = com.srijeesolution.rojgaarwaala.utils.ReelsPin.startId
         com.srijeesolution.rojgaarwaala.utils.ReelsPin.startId = null
-        reels.keepId = pendingStartId
         val startCategory = com.srijeesolution.rojgaarwaala.utils.ReelsPin.startCategoryId
             ?: arguments?.getInt(ARG_CATEGORY_ID)?.takeIf { it > 0 }
         com.srijeesolution.rojgaarwaala.utils.ReelsPin.startCategoryId = null
@@ -271,7 +278,7 @@ class ReelsFragment : Fragment() {
         }
     }
 
-    private fun play(position: Int) {
+    private fun play(position: Int, tries: Int = 0) {
         val item = adapter.items.getOrNull(position) ?: return
         if (position == current) return
         current = position
@@ -286,6 +293,12 @@ class ReelsFragment : Fragment() {
         VideoCacheManager.stopPrefetch()
         val url = item.playableUrl
         val holder = (pager?.getChildAt(0) as? RecyclerView)?.findViewHolderForAdapterPosition(position) as? ReelsAdapter.Holder
+        if (holder == null && !url.isNullOrBlank() && tries < 40) {
+            // The page is not laid out yet (a tapped video comes before the first layout).
+            current = -1
+            pager?.postDelayed({ if (current == -1 && pager?.currentItem == position) play(position, tries + 1) }, 50)
+            return
+        }
         holder?.paused?.visibility = View.GONE
         if (url.isNullOrBlank() || holder == null) {
             preloadAfter(position)

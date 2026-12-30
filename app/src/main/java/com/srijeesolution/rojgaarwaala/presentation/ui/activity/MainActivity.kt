@@ -149,6 +149,8 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
         // so the toolbar and bottom bar match it.
         selectTab(savedInstanceState?.getInt(STATE_TAB, MainTabs.HOME) ?: MainTabs.HOME)
 
+        // Rebuilt by Android: its notification was already opened the first time.
+        if (savedInstanceState != null) notificationProcessed = true
         handleNotificationNavigation(intent)
         checkForBackgroundNotification()
     }
@@ -503,6 +505,8 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // Otherwise onResume reads the first notification again and opens its video.
+        setIntent(intent)
         notificationProcessed = false
         handleNotificationNavigation(intent)
     }
@@ -587,9 +591,8 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
                 }
                 "vdp", "video_published" -> {
                     // Opens in Reels (the old player is no longer used for this).
-                    val id = notificationId?.toIntOrNull()
-                    com.srijeesolution.rojgaarwaala.utils.ReelsPin.openVideoId = id
-                    com.srijeesolution.rojgaarwaala.utils.ReelsPin.startId = id
+                    com.srijeesolution.rojgaarwaala.utils.ReelsPin.videoIdOf(notificationId, it.getStringExtra("video_id"))
+                        ?.let(com.srijeesolution.rojgaarwaala.utils.ReelsPin::openAt)
                     selectTab(MainTabs.REELS)
                 }
                 "clp" -> {
@@ -669,6 +672,7 @@ class MainActivity : AppCompatActivity(), com.srijeesolution.rojgaarwaala.utils.
             it.removeExtra("id")
             it.removeExtra("from_notification")
             it.removeExtra("from_inbox")
+            it.data = null
             notificationProcessed = true
         }
     }

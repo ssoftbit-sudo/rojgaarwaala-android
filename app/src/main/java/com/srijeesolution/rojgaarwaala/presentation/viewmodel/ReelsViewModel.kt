@@ -70,6 +70,15 @@ class ReelsViewModel @Inject constructor(
     fun refresh(categoryId: Int? = _state.value?.categoryId) {
         feed = ReelsFeed()
         loadedAt = 0L
+        val tapped = com.srijeesolution.rojgaarwaala.utils.ReelsPin.openItem
+        com.srijeesolution.rojgaarwaala.utils.ReelsPin.openItem = null
+        if (tapped != null) {
+            // It plays at once; the rest of the list joins behind it.
+            pinned = tapped
+            _state.value = State(items = listOf(tapped), loading = true, categoryId = categoryId)
+            load(1)
+            return
+        }
         _state.value = State(loading = true, categoryId = categoryId)
         val openId = com.srijeesolution.rojgaarwaala.utils.ReelsPin.openVideoId
         com.srijeesolution.rojgaarwaala.utils.ReelsPin.openVideoId = null
@@ -80,17 +89,20 @@ class ReelsViewModel @Inject constructor(
                     is ApiResult.Success -> {
                         pinned = r.data?.data?.takeIf { !it.videoUrl.isNullOrBlank() || !it.stream_url.isNullOrBlank() }
                             ?.let(com.srijeesolution.rojgaarwaala.utils.ReelsPin::fromDetails)
+                        _openFailed.value = pinned == null
                         load(1)
                     }
-                    is ApiResult.Error -> load(1)
+                    is ApiResult.Error -> { _openFailed.value = true; load(1) }
                     is ApiResult.Loading -> Unit
                 }
             }
         }
     }
 
-    /** The video tapped on home, which Reels must open at even if watched before. */
-    var keepId: Int? = null
+    /** The notification's video could not be opened (removed, or no internet): say so. */
+    private val _openFailed = MutableLiveData(false)
+    val openFailed: LiveData<Boolean> = _openFailed
+    fun openFailedShown() { _openFailed.value = false }
 
     fun loadMoreIfNeeded(position: Int) {
         val s = _state.value ?: return
@@ -108,16 +120,17 @@ class ReelsViewModel @Inject constructor(
                         val data = result.data?.data
                         feed.accept(page, data?.items.orEmpty(), data?.pagination?.hasMore == true)
                         // सब: home's टॉप वीडियो lead, same order as on home.
-                        // Watched ones do not lead again; the one just tapped on home always stays.
+                        // Watched ones do not lead again; the one just tapped is pinned before them.
                         if (page == 1) {
                             loadedAt = System.currentTimeMillis()
                             leadTop = com.srijeesolution.rojgaarwaala.utils.ReelsPin.topVideos.filter { v ->
-                                v.id == keepId || !VideoNewTagUtils.isLocallyViewed(sharedPrefs, v.id ?: 0)
+                                !VideoNewTagUtils.isLocallyViewed(sharedPrefs, v.id ?: 0)
                             }
                         }
                         val top = if (categoryId == null) leadTop else emptyList()
-                        val lead = listOfNotNull(pinned).filter { categoryId == null || it.categoryId == categoryId } + top.filter { it.id != pinned?.id && isRecent(it.createdAt) }
-                        _state.postValue(State(items = com.srijeesolution.rojgaarwaala.utils.ReelsPin.merge(lead, feed.items), categoryId = categoryId))
+                        val first = pinned?.takeIf { categoryId == null || it.categoryId == categoryId }
+                        val items = com.srijeesolution.rojgaarwaala.utils.ReelsPin.withPinned(first, top.filter { isRecent(it.createdAt) }, feed.items)
+                        _state.postValue(State(items = items, categoryId = categoryId))
                     }
                     is ApiResult.Error -> _state.postValue(_state.value?.copy(loading = false, error = true))
                     is ApiResult.Loading -> Unit

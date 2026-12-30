@@ -111,7 +111,7 @@ class HomeFragment : Fragment() {
             onViewMoreClick = { openTopVideosList() },
             onVideoClick = { video ->
                 // Reels opens at this video; the old player stays for other screens.
-                com.srijeesolution.rojgaarwaala.utils.ReelsPin.startId = video.id
+                com.srijeesolution.rojgaarwaala.utils.ReelsPin.openAt(com.srijeesolution.rojgaarwaala.utils.ReelsPin.fromTop(video))
                 (activity as? MainActivity)?.selectTabFromFragment(com.srijeesolution.rojgaarwaala.utils.MainTabs.REELS)
             },
         )
