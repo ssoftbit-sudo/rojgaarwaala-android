@@ -16,7 +16,7 @@ class RojgaarwalaApplication : Application(), DefaultLifecycleObserver {
     override fun onCreate() {
         super<Application>.onCreate()
         instance = this
-        Lang.ensureDefault(this)
+        setDefaultLanguage()
 
         try {
             FirebaseApp.initializeApp(this)
@@ -71,5 +71,29 @@ class RojgaarwalaApplication : Application(), DefaultLifecycleObserver {
         fun activityNotVisible() {
             isActivityVisible = false
         }
+    }
+
+    /**
+     * On Android 13+ a language set here, before any screen exists, is stored but never reaches
+     * the running app: on an English phone the whole first launch stayed in English after
+     * choosing Hindi. So it is set when the first screen opens, which Android then redraws.
+     */
+    private fun setDefaultLanguage() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
+            Lang.ensureDefault(this)
+            return
+        }
+        registerActivityLifecycleCallbacks(object : android.app.Application.ActivityLifecycleCallbacks {
+            override fun onActivityCreated(activity: android.app.Activity, state: android.os.Bundle?) {
+                unregisterActivityLifecycleCallbacks(this)
+                Lang.ensureDefault(activity)
+            }
+            override fun onActivityStarted(activity: android.app.Activity) = Unit
+            override fun onActivityResumed(activity: android.app.Activity) = Unit
+            override fun onActivityPaused(activity: android.app.Activity) = Unit
+            override fun onActivityStopped(activity: android.app.Activity) = Unit
+            override fun onActivitySaveInstanceState(activity: android.app.Activity, state: android.os.Bundle) = Unit
+            override fun onActivityDestroyed(activity: android.app.Activity) = Unit
+        })
     }
 }

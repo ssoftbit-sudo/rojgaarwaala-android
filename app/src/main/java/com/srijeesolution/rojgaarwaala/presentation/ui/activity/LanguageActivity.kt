@@ -17,6 +17,9 @@ class LanguageActivity : AppCompatActivity() {
 
     private var choice = Lang.HINDI
 
+    /** The language was just changed; the redrawn screen goes on to login. */
+    private var leaving = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_language)
@@ -43,23 +46,36 @@ class LanguageActivity : AppCompatActivity() {
 
         go.setOnClickListener {
             markChosen(this)
-            startActivity(Intent(this, LoginActivity::class.java))
-            finish()
-            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
-            // Set after leaving, so the login screen opens straight in the chosen language.
+            if (choice == Lang.current()) {
+                openLogin()
+                return@setOnClickListener
+            }
+            // Set while this screen is still open: Android redraws it in the new language and
+            // login opens from there. Set while leaving, login stayed in the old language.
+            leaving = true
             Lang.set(choice)
+            go.postDelayed({ if (!isFinishing && !isDestroyed) openLogin() }, 1_500)
         }
+        if (savedInstanceState?.getBoolean(STATE_LEAVING) == true) openLogin()
+    }
+
+    private fun openLogin() {
+        startActivity(Intent(this, LoginActivity::class.java))
+        finish()
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(STATE_CHOICE, choice)
+        outState.putBoolean(STATE_LEAVING, leaving)
     }
 
     companion object {
         private const val PREFS = "language_choice"
         private const val KEY_CHOSEN = "chosen"
         private const val STATE_CHOICE = "choice"
+        private const val STATE_LEAVING = "leaving"
 
         fun isChosen(context: Context): Boolean =
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_CHOSEN, false)
