@@ -36,6 +36,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.viewpager2.widget.ViewPager2
 import com.bumptech.glide.Glide
+import com.bumptech.glide.Priority
 import com.srijeesolution.rojgaarwaala.R
 import com.srijeesolution.rojgaarwaala.data.remote.model.Category
 import com.srijeesolution.rojgaarwaala.data.remote.model.ReelItem
@@ -81,6 +82,24 @@ class ReelsFragment : Fragment() {
     private var cache: CacheDataSource.Factory? = null
     private val preloaded = mutableSetOf<String>()
     private val preloadJobs = mutableListOf<kotlinx.coroutines.Job>()
+    private val preloadWriters = java.util.concurrent.ConcurrentHashMap<String, CacheWriter>()
+
+    /** The reel holding the player; its cover stays on top until the video really moves. */
+    private var playing: ReelsAdapter.Holder? = null
+    private val revealWhenMoving = object : Runnable {
+        override fun run() {
+            val p = player ?: return
+            val holder = playing ?: return
+            if (!p.isPlaying) return
+            if (p.currentPosition < BLANK_START_MS) {
+                holder.itemView.postDelayed(this, 50)
+                return
+            }
+            holder.showVideo()
+            // Only now, so the next reels never slow down the one on screen.
+            preloadAfter(current)
+        }
+    }
 
     /** Local like/dislike counts after the user taps, keyed by video id. */
     private val counts = mutableMapOf<Int, Pair<Int, Int>>()
@@ -121,12 +140,20 @@ class ReelsFragment : Fragment() {
                 override fun onPlaybackStateChanged(state: Int) {
                     if (state == Player.STATE_READY) countView()
                 }
+
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    if (isPlaying) playing?.itemView?.post(revealWhenMoving)
+                }
+
+                override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                    playing?.wait?.visibility = View.GONE
+                }
             })
         }
         playerView = PlayerView(requireContext()).apply {
             useController = false
             resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-            // Keep the poster visible until the first frame instead of a black box.
+            // The cover lies on top until the video moves, see revealWhenMoving.
             setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
             player = this@ReelsFragment.player
         }
@@ -139,7 +166,6 @@ class ReelsFragment : Fragment() {
             registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) {
                     play(position)
-                    preloadAfter(position)
                     reels.loadMoreIfNeeded(position)
                 }
             })
@@ -252,12 +278,21 @@ class ReelsFragment : Fragment() {
         pausedByUser = false
         val p = player ?: return
         val pv = playerView ?: return
+        playing?.showCover(waiting = false)
+        playing = null
         (pv.parent as? ViewGroup)?.removeView(pv)
         p.stop()
+        stopPreloading()
+        VideoCacheManager.stopPrefetch()
         val url = item.playableUrl
         val holder = (pager?.getChildAt(0) as? RecyclerView)?.findViewHolderForAdapterPosition(position) as? ReelsAdapter.Holder
         holder?.paused?.visibility = View.GONE
-        if (url.isNullOrBlank() || holder == null) return
+        if (url.isNullOrBlank() || holder == null) {
+            preloadAfter(position)
+            return
+        }
+        playing = holder
+        holder.showCover(waiting = true)
         holder.videoHost.addView(pv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         p.setMediaItem(MediaItem.fromUri(url))
         p.prepare()
@@ -279,16 +314,31 @@ class ReelsFragment : Fragment() {
     /** Put the first ~1.5 MB of the next two reels in the cache so they start at once. */
     private fun preloadAfter(position: Int) {
         val factory = cacheFactory()
+        // The pager already loads the next cover; get the one after it too.
+        adapter.items.getOrNull(position + 2)?.coverUrl?.let { Glide.with(this).load(it).priority(Priority.LOW).preload() }
         (position + 1..position + 2).mapNotNull { adapter.items.getOrNull(it)?.playableUrl }
             .filter { preloaded.add(it) }
             .forEach { url ->
                 preloadJobs += viewLifecycleOwner.lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
                     runCatching {
                         val spec = DataSpec.Builder().setUri(url).setLength(PRELOAD_BYTES).build()
-                        CacheWriter(factory.createDataSourceForDownloading(), spec, null, null).cache()
+                        val writer = CacheWriter(factory.createDataSourceForDownloading(), spec, null, null)
+                        preloadWriters[url] = writer
+                        writer.cache()
                     }
+                    preloadWriters.remove(url)
                 }
             }
+    }
+
+    /** The reel on screen gets the whole connection; what was cached so far is kept. */
+    private fun stopPreloading() {
+        preloadWriters.forEach { (url, writer) ->
+            writer.cancel()
+            preloaded.remove(url)
+        }
+        preloadJobs.forEach { it.cancel() }
+        preloadJobs.clear()
     }
 
     private fun reactionOf(item: ReelItem): ReelsAdapter.Reaction {
@@ -424,8 +474,8 @@ class ReelsFragment : Fragment() {
     }
 
     override fun onDestroyView() {
-        preloadJobs.forEach { it.cancel() }
-        preloadJobs.clear()
+        stopPreloading()
+        playing = null
         player?.release()
         player = null
         playerView = null
@@ -439,6 +489,9 @@ class ReelsFragment : Fragment() {
     companion object {
         private const val ARG_CATEGORY_ID = "category_id"
         private const val PRELOAD_BYTES = 1_500_000L
+
+        /** Many job videos fade in from white; the cover hides that part. */
+        private const val BLANK_START_MS = 400L
 
         fun forCategory(categoryId: Int?) = ReelsFragment().apply {
             arguments = bundleOf(ARG_CATEGORY_ID to (categoryId ?: 0))
@@ -535,7 +588,8 @@ private class ReelsAdapter(
         val ctx = holder.itemView.context
         holder.videoHost.removeAllViews()
         holder.paused.visibility = View.GONE
-        Glide.with(ctx).load(item.coverUrl).into(holder.cover)
+        holder.showCover(waiting = false)
+        Glide.with(ctx).load(item.coverUrl).priority(Priority.IMMEDIATE).into(holder.cover)
 
         bindPack(holder, item)
         holder.badge.text = ReelText.badge(item)
@@ -590,5 +644,17 @@ private class ReelsAdapter(
         val dislikeIcon: ImageView = view.findViewById(R.id.reelDislikeIcon)
         val likeCount: TextView = view.findViewById(R.id.reelLikeCount)
         val dislikeCount: TextView = view.findViewById(R.id.reelDislikeCount)
+        val wait: View = view.findViewById(R.id.reelWait)
+
+        fun showCover(waiting: Boolean) {
+            cover.animate().cancel()
+            cover.alpha = 1f
+            wait.visibility = if (waiting) View.VISIBLE else View.GONE
+        }
+
+        fun showVideo() {
+            wait.visibility = View.GONE
+            cover.animate().alpha(0f).setDuration(200).start()
+        }
     }
 }

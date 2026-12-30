@@ -5,18 +5,28 @@
     android:layout_height="match_parent"
     android:background="#000000">
 
-    <ImageView
-        android:id="@+id/reelCover"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@null"
-        android:scaleType="fitCenter" />
-
     <!-- The one shared player is moved into the reel on screen. -->
     <FrameLayout
         android:id="@+id/reelVideoHost"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
+
+    <!-- Above the video until it really plays: many videos open on a blank white frame. -->
+    <ImageView
+        android:id="@+id/reelCover"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter" />
+
+    <ProgressBar
+        android:id="@+id/reelWait"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_gravity="center"
+        android:indeterminateTint="#F6D27A"
+        android:visibility="gone" />
 
     <!-- Also takes the taps: once = pause / play, twice = like. -->
     <View

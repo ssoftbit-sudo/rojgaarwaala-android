@@ -32,7 +32,16 @@ object VideoCacheManager {
     private val preloadExecutor = Executors.newFixedThreadPool(3) // 3 background threads
     private val preloadedVideos = ConcurrentHashMap.newKeySet<String>() // Track preloaded videos safely
     private val inFlightPrefetch = ConcurrentHashMap.newKeySet<String>()
-    
+
+    /** Goes up when a video is about to play; prefetches begun before that stop. */
+    @Volatile
+    private var prefetchRound = 0
+
+    /** Gives the whole connection to the video on screen. What was cached so far is kept. */
+    fun stopPrefetch() {
+        prefetchRound++
+    }
+
     /**
      * Get or create the singleton cache instance
      */
@@ -71,11 +80,12 @@ object VideoCacheManager {
             return
         }
 
+        val round = prefetchRound
         candidates.forEach { videoUrl ->
             if (!inFlightPrefetch.add(videoUrl)) return@forEach
             preloadExecutor.execute {
                 try {
-                    prefetchSingleVideo(appContext, videoUrl)
+                    prefetchSingleVideo(appContext, videoUrl, round)
                 } finally {
                     inFlightPrefetch.remove(videoUrl)
                 }
@@ -83,9 +93,9 @@ object VideoCacheManager {
         }
     }
 
-    private fun prefetchSingleVideo(context: Context, videoUrl: String) {
+    private fun prefetchSingleVideo(context: Context, videoUrl: String, round: Int) {
         try {
-            if (preloadedVideos.contains(videoUrl)) {
+            if (round != prefetchRound || preloadedVideos.contains(videoUrl)) {
                 return
             }
             val prefetchBytes = getAdaptivePrefetchBytes(context)
@@ -104,7 +114,7 @@ object VideoCacheManager {
                 .setLength(prefetchBytes)
                 .build()
 
-            readToCache(cacheDataSource, dataSpec, prefetchBytes)
+            if (!readToCache(cacheDataSource, dataSpec, prefetchBytes, round)) return
             preloadedVideos.add(videoUrl)
             Log.d(TAG, "Cache warmed for: $videoUrl (${prefetchBytes / 1024}KB)")
         } catch (e: Exception) {
@@ -120,16 +130,19 @@ object VideoCacheManager {
         }
     }
 
+    /** False when it was stopped before the end. */
     private fun readToCache(
         dataSource: DataSource,
         dataSpec: DataSpec,
-        maxBytes: Long
-    ) {
+        maxBytes: Long,
+        round: Int,
+    ): Boolean {
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         var totalRead = 0L
         try {
             dataSource.open(dataSpec)
             while (totalRead < maxBytes) {
+                if (round != prefetchRound) return false
                 val toRead = minOf(buffer.size.toLong(), maxBytes - totalRead).toInt()
                 val read = dataSource.read(buffer, 0, toRead)
                 if (read == C.RESULT_END_OF_INPUT) break
@@ -138,6 +151,7 @@ object VideoCacheManager {
         } finally {
             dataSource.close()
         }
+        return true
     }
 
     /**
